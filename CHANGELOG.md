@@ -1,0 +1,56 @@
+# Changelog
+
+All notable changes are listed here, newest first.
+
+## v2.4.0: Simpler person page, parents linked and never added
+
+- The person page now shows only the search bar, the photo and name, the family tree, the bio and an Edit button below the bio. The facts block, the lists of spouse, parents, brothers and sisters and sons and daughters, the legends and the Living or Passed away text are gone. The grey dot stays.
+- The Edit button opens a small menu: Edit details, Add spouse, Add son or daughter. Members and the admin see it, visitors do not.
+- There is no way to add a parent any more. A father or mother can only be linked from people already in the tree, and the mother must already be the father's spouse. "Add brother or sister" and the "+ Add a person" button are removed: everyone is added as a son or daughter, or as a spouse.
+- A son or daughter can be added to a father or to a mother. The list can also link a child who is missing a parent.
+- Year of death, birthplace and work are no longer shown. They are in the Edit form only.
+- The Worker (`worker/worker.js`) refuses new people with no parent or spouse. Update it in Cloudflare before pushing the site.
+
+## v2.3.0: Search and link people
+
+- The Add spouse, parent, brother or sister, and son or daughter buttons now open a search box. Pick someone already in the tree, and they are linked at once with no name asked. Or add a new person, with the typed name filled in.
+- Each person in the list shows "Son of …" or "Daughter of …". Typing matches part of a name and the father's name.
+- Spouse list hides close family and people of the same gender. Parent list shows the right gender and avoids loops.
+- A question box asks "Are they married?" when a parent is added to a child who has another parent, and asks before adding an additional spouse.
+- A parent can't be younger than their child (same year is allowed, missing years are skipped).
+- The Edit form uses the same search box for Father, Mother and Spouses.
+- Members can link people too. The link is sent as a suggestion and the admin approves it. The Worker (`worker/worker.js`) has a new "link" kind and must be updated in Cloudflare before the site is pushed.
+- Adoption is not included. It will be added separately.
+
+## v2.2.0: Year of birth and delete rule
+
+- All spellings of the surname are now "Itoo" in `data/tree.json` (62 words changed in 59 names and 2 bios, all "Yetoo"), done with `tools/rename_surname.py`, which shows a dry run first, keeps a backup and keeps the file's line endings.
+- The Worker (`worker/worker.js`) now refuses a suggestion with no year of birth. The new version must be pasted into Cloudflare.
+- Year of birth is now compulsory when adding or editing a person, including in member suggestions and when approving them. The form explains that it is never shown and that an approximate year is fine.
+- A person can't be deleted while a child has no other parent. The message names the children, who must be deleted first. The delete confirmation now says it can't be undone.
+- New `CONTEXT.md` keeps the running state, decisions and discussion log of the project.
+- 126 more people added from manuscript pages 4 and 5, with notes, places and family links.
+
+## v2.1.0: Member suggestions
+
+- Family members with a personal code can suggest new people and edits of details. Nothing appears in the tree until the admin approves it.
+- New "Review suggestions" and "Member codes" screens for the admin.
+- A small Cloudflare Worker (`worker/worker.js`) stores waiting suggestions. Free plans only. Setup steps are in `worker/SETUP.md`.
+- Photos are not accepted in suggestions.
+
+## v2.0.0: Saved family data
+
+- New people must be connected to someone already in the tree (a parent, spouse or child). The form refuses to save otherwise, and an existing person can't be left with no connection.
+- The family data now lives in `data/tree.json`. The admin signs in with a GitHub token and every save is committed to that file. Visitors can read but not edit.
+- "Start an empty tree" and "Restore the original family" are hidden from the menu. The code is kept behind a switch.
+
+## v1.1.0: Family tree launch
+
+- Welcome page with a "View the family tree" button.
+- Family tree of 110 people across 9 generations, with places, work and bios.
+- Person pages with a visual tree of parents, brothers and sisters, spouses and children, plus tappable lists.
+- More than one spouse supported, with a clear couple frame and labels.
+- Living and passed-away markers, with placeholder portraits.
+- Add and edit people, photos, bios and family links. Backup download and load.
+- Phone first layout, with a two-column laptop layout.
+- Birth year and age are stored for ordering but never shown.

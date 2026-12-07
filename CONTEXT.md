@@ -1,0 +1,60 @@
+# Project context
+
+The project's memory. Read this and `PROJECT_RULES.md` first. Update this file after every discussion, and put agreed rules in `PROJECT_RULES.md`. The full dated log of earlier chats is in `CONTEXT-HISTORY.md` (only needed for old details).
+
+To start a new chat, upload: `CONTEXT.md`, `PROJECT_RULES.md`, `TESTING.md`, `tree.html`, `style.css`, `worker/worker.js`. Add `data/tree.json` only if the task needs the real data.
+
+## Current state (6 December 2026)
+
+- Live and stable (owner's words): v2.4.0. It contains the work of v2.2.0 (year of birth, delete rule, surname "Itoo") and v2.3.0 (search and link people), never released separately. Release to create: tag `v2.4.0`, title `v2.4.0: Simpler person page and linked parents`, label None (steps in `PROJECT_RULES.md`, "Releases and rollback").
+- Files: `index.html`, `tree.html` (no data inside), `style.css`, `data/tree.json` (the family data, 255 people when last seen), `worker/worker.js` and `worker/SETUP.md` (Cloudflare Worker for member suggestions), `tools/rename_surname.py` (one-off, already used), documents.
+- Root: Mugi Itoo (p109). Everyone else descends from him or married in.
+- The family data was damaged once: `data/tree.json` on GitHub contained only the text "Incoming branch content, verbatim." (a merge conflict). It was restored from GitHub history or from the 255-person copy. Do not push `data/tree.json` from the computer, and pull before every push.
+- Data facts: 176 of the 255 people have no year of birth (each is asked for one when edited). 123 people have only a father listed.
+- Tests: there is no saved test script. Each change was checked in a simulated browser (jsdom, GitHub and Worker mocked) with about 150 checks. Hand checks on a real phone and laptop are still the owner's job (`TESTING.md`).
+
+## Decisions made
+
+**Page and menu**
+- Person page shows only: search bar, photo and name (grey dot if passed away), family tree (scrolls sideways), About with the bio (full width, wraps), and an Edit button below the bio. No facts block, no lists, no legends, no Living or Passed away text.
+- Edit button is for the admin and signed-in members only. It opens a menu: Edit details, Add spouse (or Add another spouse), Add son or daughter. Nothing else adds people. No "+ Add a person" button (only "+ Add the first person" on an empty tree).
+- Birth year and death year are stored but never shown. Birthplace, work and death place appear only in the Edit form.
+
+**Adding and linking people**
+- A new person can only be a son or daughter of someone in the tree, or a spouse (who may be from another family). A new spouse's own parents, brothers and sisters can never be added.
+- No option to add a parent or a brother or sister. A father or mother is only linked from people already in the tree, and the mother must already be the father's spouse. A person may have only a father or only a mother.
+- A son or daughter can be added to a father or a mother. The son or daughter list also offers existing children who have only one parent, when the person is that parent's spouse.
+- A search box with a tappable list is used everywhere (matches any part of the name and the father's name; shows "Son of …" or "Daughter of …"). Picking an existing person links them at once, with no name or year asked.
+- Spouse list hides the person, ancestors, descendants, brothers and sisters, current spouses and people of the same gender. Cousins may marry (no warning). Adding a second spouse asks for confirmation.
+- Age rule: a parent can't be strictly younger than the child (same year allowed, missing years skipped, no years shown in the message). Only new or changed links are checked.
+- Adoption is not built. A person has at most two parents. The owner will ask for it separately (idea discussed: a second list of adoptive parents, shown in its own frame).
+
+**Year of birth, delete, members, release**
+- Year of birth is required when adding or editing (admin and members), checked in the form, in the save function, on approval, and in the Worker. Approximate years are fine. Linking an existing person needs no year.
+- Only the admin can delete. Deleted is deleted, with one confirmation. A person can't be deleted while a child has no other parent (delete those children first).
+- Members can suggest new people, edits and links. The admin approves. Every rule is checked again on approval. Old "add a parent" suggestions can only be rejected.
+- Every change needs the full `TESTING.md` run, and the Worker must be updated in Cloudflare before the site is pushed when the Worker changes. A release holds code only; roll back by copying back only `tree.html`, `style.css`, `index.html` and `worker/worker.js`, never the whole repository.
+- Surname is "Itoo" everywhere (names and bios). Person IDs such as `rayaan-rasool-yetoo-1110` are internal and stay.
+- There is no rule about the surname of adopted sons or ghar damaad. The old rule was removed on 7 December 2026 and is not enforced.
+- A spouse with no parents and no children is allowed (approved by the owner, 7 December 2026). Deleting a person is not blocked for this reason.
+- The owner updates the data by hand, one person at a time. Counts in the documents (people, no birth year, only a father) may be out of date and are not a problem.
+- Ahad Bhat cleanup done (7 December 2026): `p10` is now "Ab Ahad Itoo", with Khadim Ded (`p94`) as his only parent. `p95` and the empty duplicate `ahad-bhat-otje` were deleted. The other "Ab Ahad Itoo" (`ab-ahad-itoo-fst7`, son of `p124`) is a different person.
+
+## Next up
+
+Full descriptions are in GitHub Issues. Copy the issue number here when it exists (GitHub gives it automatically).
+
+**Release v2.4.1 (fix)**
+- **Bug: Children's connecting line is drawn under the middle of the siblings row** (label bug, low priority, display only). When a person with several brothers or sisters is selected, the line to their children is drawn at the middle of the siblings row instead of under the selected person and his wife. Example: Muzaffar Rasool Itoo (selected, far left) and his children Zaid, Sadia and Hadia, whose line ends under Akhter Itoo. Seen on phone and laptop. No effect on the data. Issue number: to add.
+
+**Release v2.5.0 (feature)**
+- **Feature: Adoption, adoptive parents** (label enhancement). Rules are NOT agreed yet. All the open questions are in the issue. Do not build anything until the owner has answered them, and then put the agreed rules in `PROJECT_RULES.md`. Needs a Worker update in Cloudflare if members can suggest adoptive links. Issue number: to add.
+
+## Open questions
+
+- Safeguard idea: make the site refuse to save an empty or much smaller tree, so an empty save can never overwrite the data. Not built.
+- Save the test scripts in the repository (for example `tools/tests`) so a new chat can rerun them. Not done.
+- Manuscript pages 1 to 3 are still to be added. Suli (Sultan Ahmad) and his five children are held back until confirmed.
+- Other names (Mohd, Gh., Begum and so on) are not standardised yet (page 5 draft sheet "Names to standardise"). Needs the owner's approval per rename.
+- `README.md` says to keep the repository private; `PROJECT_RULES.md` says privacy is on hold and the repository is public. The owner should decide which is right. Privacy (private repository and Cloudflare Access) is on hold.
+- Adoption: rules still to be agreed. See "Next up" and the GitHub issue.
