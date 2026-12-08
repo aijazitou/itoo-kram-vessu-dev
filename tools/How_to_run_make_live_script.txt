@@ -2,7 +2,11 @@ Navigate to PS D:\Personal\Kashmiri\itoo-kram-vessu-dev\
 
 Execute:
 
-python tools\make_live.py --write --live "D:\Personal\Kashmiri\itoo-kram-vessu"
+python tools\make_live.py --write
+
+
+TO CHECK:
+python tools\make_live.py --check "D:\Personal\Kashmiri\itoo-kram-vessu"
 
 ==========================================================
 You see:

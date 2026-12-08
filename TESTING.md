@@ -131,7 +131,7 @@ Run this after every change, before creating a release. Test on a phone-sized sc
 
 - [ ] The menu does not show "Start an empty tree" or "Restore the original family".
 - [ ] As admin, the menu order is: Review suggestions, Member codes, Download a backup file, Load a backup file, (Use changes saved in this browser, if present), Suggestions key, Sign out of admin, About this site.
-- [ ] As a signed-in member, the menu shows exactly: Sign out of member, About this site.
+- [ ] As a signed-in member, the menu shows exactly: Sign out, About this site.
 - [ ] Visitors and members see no backup download or load.
 - [ ] "About this site" is a blue underlined link, last, above the grey note.
 

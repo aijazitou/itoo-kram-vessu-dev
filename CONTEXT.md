@@ -56,6 +56,7 @@ Work is built and tested on the dev copy first. When it works, the changes are c
 - Adoption is not built. A person has at most two parents. The owner will ask for it separately (idea discussed: a second list of adoptive parents, shown in its own frame).
 
 **Menu (8 December 2026)**
+- The member button reads "Sign out" (was "Sign out of member"). "Sign out of admin" stays. Part of v2.4.1; hand check pending.
 - Backup download and load are admin only. The owner knows `data/tree.json` is still public on GitHub.
 - Order and rules are in `PROJECT_RULES.md`, "Behaviour rules". Built in the dev files; hand checks pending.
 - This change is part of v2.4.1. The connecting line fix will be added to the same release later.

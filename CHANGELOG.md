@@ -8,6 +8,7 @@ All notable changes are listed here, newest first.
 - Download a backup file is now for the admin only.
 - New menu order. "About this site" is always last.
 - Signed-in members no longer see Admin sign-in.
+- The member menu button "Sign out of member" is now "Sign out". The admin button is unchanged.
 - Moved "View the family tree" above "Help us complete the tree" on `index.html` and tightened vertical spacing so the button is visible on big phones while keeping "The family tree is created and maintained by Aijaz Itoo." at the bottom and leaving "Help us complete the tree" unchanged.
 
 ## v2.4.0: Simpler person page, parents linked and never added

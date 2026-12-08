@@ -58,7 +58,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - Spouse links are always two-way.
 - Backup download and backup load are for the admin only (changed by the owner, 8 December 2026). Visitors and members never see them.
 - The menu has an "About this site" link back to `index.html`. It is always the last item, above the grey note, and stays a blue underlined link.
-- Menu order. Visitor: Member sign-in, Admin sign-in, About this site. Signed-in member: Sign out of member, About this site (no Admin sign-in). Admin: Review suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, About this site.
+- Menu order. Visitor: Member sign-in, Admin sign-in, About this site. Signed-in member: Sign out, About this site (no Admin sign-in). Admin: Review suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, About this site.
 
 ## Year of birth rule
 
