@@ -56,8 +56,9 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - The home page is Mugi Itoo (person p109). The leaf button always goes there. On phones a list button shows everyone.
 - Adding a spouse or a son or daughter from the Edit menu fills in the family links automatically.
 - Spouse links are always two-way.
-- Backup download must keep working for everyone. Backup load is for the admin only.
-- The menu has an "About this site" link back to `index.html`.
+- Backup download and backup load are for the admin only (changed by the owner, 8 December 2026). Visitors and members never see them.
+- The menu has an "About this site" link back to `index.html`. It is always the last item, above the grey note, and stays a blue underlined link.
+- Menu order. Visitor: Member sign-in, Admin sign-in, About this site. Signed-in member: Sign out of member, About this site (no Admin sign-in). Admin: Review suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, About this site.
 
 ## Year of birth rule
 
@@ -104,12 +105,12 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 
 - "Start an empty tree" and "Restore the original family" are hidden from the menu for now. Members must not be able to wipe or reset the tree.
 - The code is kept. Setting `SHOW_RESET_TOOLS` to `true` in `tree.html` shows the two buttons again. While it is `false`, the actions also do nothing if called.
-- "Download a backup file" and "Load a backup file" stay visible.
+- "Download a backup file" and "Load a backup file" stay visible to the admin only.
 - "+ Add the first person" (list) is hidden while the tree has people.
 
 ## Saving and admin rules
 
-- Visitors can only read the tree. The Add, Edit, Delete and Load-a-backup buttons are hidden for them, and the code refuses those actions too.
+- Visitors can only read the tree. The Add, Edit, Delete, Download-a-backup and Load-a-backup buttons are hidden for them, and the code refuses those actions too.
 - Only the admin can change the tree. The admin signs in from the menu by pasting a GitHub access token. The token is kept only in that browser (localStorage) and must never be written into any file, committed, or shared.
 - Each save by the admin is one commit to `data/tree.json` on branch `main`, using the GitHub API. The admin reads the data through the API, so changes show at once. Visitors see them after GitHub Pages rebuilds, usually within a minute or two.
 - If a save fails, the site says so and keeps retrying on the next change. The browser warns before leaving with unsaved changes.

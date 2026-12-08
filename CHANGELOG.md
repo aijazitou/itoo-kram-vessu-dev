@@ -2,6 +2,12 @@
 
 All notable changes are listed here, newest first.
 
+## v2.4.1: Menu order and admin-only backup (not released yet)
+
+- Download a backup file is now for the admin only.
+- New menu order. "About this site" is always last.
+- Signed-in members no longer see Admin sign-in.
+
 ## v2.4.0: Simpler person page, parents linked and never added
 
 - The person page now shows only the search bar, the photo and name, the family tree, the bio and an Edit button below the bio. The facts block, the lists of spouse, parents, brothers and sisters and sons and daughters, the legends and the Living or Passed away text are gone. The grey dot stays.

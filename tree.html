@@ -92,19 +92,19 @@
 <dialog id="menu" aria-labelledby="menuTitle">
   <div class="dhead"><h2 id="menuTitle">Menu</h2><button class="dclose" type="button" data-close aria-label="Close menu">×</button></div>
   <div class="menuitems">
-    <button class="btn ghost" type="button" id="mExport">Download a backup file</button>
+    <button class="btn ghost" type="button" id="mMemberIn" hidden>Member sign-in</button>
+    <button class="btn ghost" type="button" id="mMemberOut" hidden>Sign out of member</button>
+    <button class="btn ghost" type="button" id="mAdminIn">Admin sign-in</button>
+    <button class="btn ghost" type="button" id="mReview" hidden>Review suggestions</button>
+    <button class="btn ghost" type="button" id="mCodes" hidden>Member codes</button>
+    <button class="btn ghost admin-only" type="button" id="mExport">Download a backup file</button>
     <button class="btn ghost admin-only" type="button" id="mImport">Load a backup file</button>
     <button class="btn ghost" type="button" id="mLocal" hidden>Use changes saved in this browser</button>
     <button class="btn ghost" type="button" id="mEmpty" hidden>Start an empty tree</button>
     <button class="btn ghost" type="button" id="mSample" hidden>Restore the original family</button>
-    <a class="btn ghost" href="index.html">About this site</a>
-    <button class="btn ghost" type="button" id="mMemberIn" hidden>Member sign-in</button>
-    <button class="btn ghost" type="button" id="mMemberOut" hidden>Sign out of member</button>
-    <button class="btn ghost" type="button" id="mReview" hidden>Review suggestions</button>
-    <button class="btn ghost" type="button" id="mCodes" hidden>Member codes</button>
-    <button class="btn ghost" type="button" id="mAdminIn">Admin sign-in</button>
     <button class="btn ghost" type="button" id="mAdminKey" hidden>Suggestions key</button>
     <button class="btn ghost" type="button" id="mAdminOut" hidden>Sign out of admin</button>
+    <a class="btn ghost" href="index.html">About this site</a>
     <p class="admin-only">You are signed in as admin. Every change you save is added to the family tree on GitHub and shows for everyone after about a minute.</p>
     <p class="visitor-only" id="visNote"></p>
   </div>
@@ -148,7 +148,7 @@ const syncAdminUI=()=>{
   document.body.classList.toggle('is-member',!!member&&!isAdmin());
   const has=(()=>{try{return !!localStorage.getItem(OLD_KEY)}catch(e){return false}})();
   q('mLocal').hidden=!(isAdmin()&&has);
-  q('mAdminIn').hidden=isAdmin();q('mAdminOut').hidden=!isAdmin();
+  q('mAdminIn').hidden=isAdmin()||(on&&!!member);q('mAdminOut').hidden=!isAdmin();
   q('mMemberIn').hidden=!(on&&!isAdmin()&&!member);
   q('mMemberOut').hidden=!(on&&member&&!isAdmin());
   q('mReview').hidden=!(on&&isAdmin()&&adminKey);
@@ -589,6 +589,7 @@ function replaceAll(list,sample){if(!isAdmin())return;P=list.map(norm);reindex()
 document.getElementById('menuBtn').onclick=()=>menu.showModal();
 menu.querySelector('[data-close]').onclick=()=>menu.close();
 document.getElementById('mExport').onclick=()=>{
+  if(!isAdmin())return;
   const blob=new Blob([JSON.stringify({app:'itoo-family-tree',version:1,people:P},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='family-tree-backup-'+new Date().toISOString().slice(0,10)+'.json';

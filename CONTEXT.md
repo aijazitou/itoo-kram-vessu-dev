@@ -55,6 +55,11 @@ Work is built and tested on the dev copy first. When it works, the changes are c
 - Age rule: a parent can't be strictly younger than the child (same year allowed, missing years skipped, no years shown in the message). Only new or changed links are checked.
 - Adoption is not built. A person has at most two parents. The owner will ask for it separately (idea discussed: a second list of adoptive parents, shown in its own frame).
 
+**Menu (8 December 2026)**
+- Backup download and load are admin only. The owner knows `data/tree.json` is still public on GitHub.
+- Order and rules are in `PROJECT_RULES.md`, "Behaviour rules". Built in the dev files; hand checks pending.
+- This change is part of v2.4.1. The connecting line fix will be added to the same release later.
+
 **Year of birth, delete, members, release**
 - Year of birth is required when adding or editing (admin and members), checked in the form, in the save function, on approval, and in the Worker. Approximate years are fine. Linking an existing person needs no year.
 - Only the admin can delete. Deleted is deleted, with one confirmation. A person can't be deleted while a child has no other parent (delete those children first).
@@ -70,7 +75,8 @@ Work is built and tested on the dev copy first. When it works, the changes are c
 
 Full descriptions are in GitHub Issues. Copy the issue number here when it exists (GitHub gives it automatically).
 
-**Release v2.4.1 (fix)**
+**Release v2.4.1 (menu change and fix)**
+- **Menu order and admin-only backup.** Built, not released.
 - **Tool: `tools/make_live.py`** (label enhancement). Written and tested on a simulated folder. To do: add it to the dev repository, add `live-build/` to `.gitignore`, try it on the next real release, then close the issue. Issue number: to add.
 - **Bug: Children's connecting line is drawn under the middle of the siblings row** (label bug, low priority, display only). When a person with several brothers or sisters is selected, the line to their children is drawn at the middle of the siblings row instead of under the selected person and his wife. Example: Muzaffar Rasool Itoo (selected, far left) and his children Zaid, Sadia and Hadia, whose line ends under Akhter Itoo. Seen on phone and laptop. No effect on the data. Issue number: to add.
 
