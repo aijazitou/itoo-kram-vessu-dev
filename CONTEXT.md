@@ -49,7 +49,7 @@ Work is built and tested on the dev copy first. When it works, the changes are c
 **Adding and linking people**
 - A new person can only be a son or daughter of someone in the tree, or a spouse (who may be from another family). A new spouse's own parents, brothers and sisters can never be added.
 - No option to add a parent or a brother or sister. A father or mother is only linked from people already in the tree, and the mother must already be the father's spouse. A person may have only a father or only a mother.
-- A son or daughter can be added to a father or a mother. The son or daughter list also offers existing children who have only one parent, when the person is that parent's spouse.
+- A son or daughter can be added to a father or to a mother. The son or daughter list also offers existing children who have only one parent, when the person is that parent's spouse.
 - A search box with a tappable list is used everywhere (matches any part of the name and the father's name; shows "Son of …" or "Daughter of …"). Picking an existing person links them at once, with no name or year asked.
 - Spouse list hides the person, ancestors, descendants, brothers and sisters, current spouses and people of the same gender. Cousins may marry (no warning). Adding a second spouse asks for confirmation.
 - Age rule: a parent can't be strictly younger than the child (same year allowed, missing years skipped, no years shown in the message). Only new or changed links are checked.
@@ -59,6 +59,10 @@ Work is built and tested on the dev copy first. When it works, the changes are c
 - Backup download and load are admin only. The owner knows `data/tree.json` is still public on GitHub.
 - Order and rules are in `PROJECT_RULES.md`, "Behaviour rules". Built in the dev files; hand checks pending.
 - This change is part of v2.4.1. The connecting line fix will be added to the same release later.
+
+**Welcome page (8 December 2026)**
+- On `index.html`, the order is: "View the family tree" button, then the "Help us complete the tree" box, then "The family tree is created and maintained by Aijaz Itoo." at the bottom.
+- The "Help us complete the tree" text and box stay unchanged. Vertical spacing and leaf/button sizing are tightened so "View the family tree" is visible on big phones without scrolling first (it is fine if "Help us complete the tree" sits below the fold on smaller screens).
 
 **Year of birth, delete, members, release**
 - Year of birth is required when adding or editing (admin and members), checked in the form, in the save function, on approval, and in the Worker. Approximate years are fine. Linking an existing person needs no year.
@@ -78,6 +82,7 @@ Full descriptions are in GitHub Issues. Copy the issue number here when it exist
 **Release v2.4.1 (menu change and fix)**
 - **Menu order and admin-only backup.** Built, not released.
 - **Connecting line fix.** Built in `tree.html` and `style.css` (8 December 2026), not released. Hand checks pending.
+- **Welcome page CTA placement and spacing (`index.html`).** Updated on 8 December 2026 so "View the family tree" sits above "Help us complete the tree" and is visible on big phones while "The family tree is created and maintained by Aijaz Itoo." stays at the bottom; hand checks pending.
 - **Tool: `tools/make_live.py`** (label enhancement). Written and tested on a simulated folder. To do: add it to the dev repository, add `live-build/` to `.gitignore`, try it on the next real release, then close the issue. Issue number: to add.
 - **Bug: Children's connecting line is drawn under the middle of the siblings row** (label bug, low priority, display only). When a person with several brothers or sisters is selected, the line to their children is drawn at the middle of the siblings row instead of under the selected person and his wife. Example: Muzaffar Rasool Itoo (selected, far left) and his children Zaid, Sadia and Hadia, whose line ends under Akhter Itoo. Seen on phone and laptop. No effect on the data. Issue number: to add.
 

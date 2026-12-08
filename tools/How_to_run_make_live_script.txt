@@ -2,7 +2,7 @@ Navigate to PS D:\Personal\Kashmiri\itoo-kram-vessu-dev\
 
 Execute:
 
-PS D:\Personal\Kashmiri\itoo-kram-vessu-dev> python tools
+python tools\make_live.py --write --live "D:\Personal\Kashmiri\itoo-kram-vessu"
 
 ==========================================================
 You see:
