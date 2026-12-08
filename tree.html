@@ -135,7 +135,7 @@ function cleanLinks(){ // drop links that point to missing people
    into this browser) can save: each save becomes a commit that updates data/tree.json. */
 const REPO={owner:'aijazitou',repo:'itoo-kram-vessu',branch:'main',path:'data/tree.json'};
 const API=`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.path}`;
-const TOKEN_KEY='itoo-admin-token', OLD_KEY='itoo-family-tree-v2', KEY_KEY='itoo-admin-key', MEMBER_KEY='itoo-member';
+const TOKEN_KEY='itoo-dev-admin-token', OLD_KEY='itoo-family-tree-v2', KEY_KEY='itoo-admin-key', MEMBER_KEY='itoo-member';
 /* Address of the suggestions Worker on Cloudflare (see worker/SETUP.md). Leave empty to switch suggestions off. */
 const WORKER_URL='https://itoo-suggestions-dev.nvr4getmi.workers.dev/';
 let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
