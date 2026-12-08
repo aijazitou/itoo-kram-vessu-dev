@@ -137,7 +137,7 @@ const REPO={owner:'aijazitou',repo:'itoo-kram-vessu',branch:'main',path:'data/tr
 const API=`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.path}`;
 const TOKEN_KEY='itoo-admin-token', OLD_KEY='itoo-family-tree-v2', KEY_KEY='itoo-admin-key', MEMBER_KEY='itoo-member';
 /* Address of the suggestions Worker on Cloudflare (see worker/SETUP.md). Leave empty to switch suggestions off. */
-const WORKER_URL='https://itoo-suggestions.nvr4getmi.workers.dev/';
+const WORKER_URL='https://itoo-suggestions-dev.nvr4getmi.workers.dev/';
 let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
 let adminKey='';try{adminKey=localStorage.getItem(KEY_KEY)||''}catch(e){}
 let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
