@@ -15,6 +15,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - `worker/worker.js`: the Cloudflare Worker that holds suggestions waiting for approval. `worker/SETUP.md` explains how to set it up.
 - `CONTEXT.md`: the running memory of the project: current state, decisions, open questions and a dated log of each discussion. Update it after every discussion, so nobody has to read old chats.
 - `family-tree-backup.json`: an older copy of the family data, kept as a spare.
+- `tools/make_live.py`: builds the live files from the dev files (dev repository only). See "Dev and live copies" below. `tools/rename_surname.py` was a one-off.
 - No build step. The site must be opened from a web address (GitHub Pages), because it loads `data/tree.json`; it does not work when opened as a file.
 
 ## Design
@@ -167,6 +168,14 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - Before each release, use "Download a backup file" and keep the file privately on the computer (not in the repository), named like `tree-backup-v2.4.0-2026-12-06.json`.
 - Do not push `data/tree.json` from the computer, and pull before every push, so the data on GitHub is never overwritten.
 
+## Dev and live copies
+
+- New features and fixes are built and tested in the dev repository `itoo-kram-vessu-dev` first, with its own Worker (`itoo-suggestions-dev`), its own KV namespace, its own token and its own admin key. The live repository `itoo-kram-vessu` receives only finished, tested code. Details and names are in `CONTEXT.md`.
+- Only `tree.html`, `style.css`, `index.html` and `worker/worker.js` are copied from dev to live. Never copy `data/tree.json` between the repositories. Live data may be copied into dev when a task needs it, never the other way.
+- Five values in `tree.html` differ between dev and live (repository name, Worker address and the three browser storage names). The live files are built with `python tools/make_live.py --write` and checked with `python tools/make_live.py --check <live repository folder>`, so they are never edited by hand.
+- If `worker/worker.js` changed, update the live Worker in Cloudflare (Edit code, Deploy) before the live site is pushed.
+- Never write a key, token or member code in any file of either repository.
+
 ## Process for every change
 
 1. Read this file, `CONTEXT.md` and `TESTING.md`.
@@ -174,7 +183,8 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 3. Run ALL the checks in `TESTING.md`, not only those for the new feature, so that nothing already working is broken. Report what was checked, and list separately what could not be checked and needs the owner to test by hand.
 4. Update this file if a new rule was agreed, and update `CONTEXT.md` with what was discussed and decided.
 5. Update `CHANGELOG.md`.
-6. The owner commits, pushes and creates the release.
+6. The change is made and tested in the dev repository. For a release, build and check the live files as described in "Dev and live copies".
+7. The owner commits, pushes and creates the release.
 
 ## Open items
 

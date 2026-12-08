@@ -138,8 +138,27 @@ Run this after every change, before creating a release. Test on a phone-sized sc
 - [ ] "Load a backup file" restores the tree from that file.
 - [ ] Reloading the page keeps saved changes (they come from `data/tree.json`).
 
+## Dev and live copies
+
+Run this before copying from dev to live. `python tools/make_live.py --check <folder>` does the value and secret checks for you.
+
+- [ ] `python tools/make_live.py` (dry run) lists the 5 changes, says "All checks passed on the live files" and writes nothing.
+- [ ] After `--write`, `live-build/` holds exactly `tree.html`, `style.css`, `index.html` and `worker/worker.js`.
+- [ ] `python tools/make_live.py --check <live repository folder>` says OK before pushing the live repository.
+- [ ] The same `--check` run on the dev folder fails and lists the dev values (proof that the check works).
+
+- [ ] Only `tree.html`, `style.css`, `index.html` and `worker/worker.js` are copied. `data/tree.json` is not copied.
+- [ ] In the files for the live repository, `REPO.repo` is `itoo-kram-vessu` and `WORKER_URL` is `https://itoo-suggestions.nvr4getmi.workers.dev/` (no "dev" in either).
+- [ ] In the files for the live repository, `TOKEN_KEY`, `KEY_KEY` and `MEMBER_KEY` are `itoo-admin-token`, `itoo-admin-key` and `itoo-member` (no "dev").
+- [ ] No token, ADMIN_KEY or member code is in any file.
+- [ ] If `worker/worker.js` changed, it has been pasted into the live Worker in Cloudflare and deployed before the live site is pushed.
+- [ ] On the dev site: a save makes one commit in `itoo-kram-vessu-dev` and none in `itoo-kram-vessu`.
+- [ ] On the dev site: a member code made on the dev Worker is refused on the live site, and the other way round.
+- [ ] Signing in as admin on dev does not sign you out of the live site (the storage names differ).
+
 ## Before a release
 
 - [ ] Everything above passes.
 - [ ] `PROJECT_RULES.md` is up to date.
 - [ ] `CHANGELOG.md` has an entry for the version.
+- [ ] The checks in "Dev and live copies" pass.

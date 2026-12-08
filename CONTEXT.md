@@ -7,11 +7,37 @@ To start a new chat, upload: `CONTEXT.md`, `PROJECT_RULES.md`, `TESTING.md`, `tr
 ## Current state (6 December 2026)
 
 - Live and stable (owner's words): v2.4.0. It contains the work of v2.2.0 (year of birth, delete rule, surname "Itoo") and v2.3.0 (search and link people), never released separately. Release to create: tag `v2.4.0`, title `v2.4.0: Simpler person page and linked parents`, label None (steps in `PROJECT_RULES.md`, "Releases and rollback").
-- Files: `index.html`, `tree.html` (no data inside), `style.css`, `data/tree.json` (the family data, 255 people when last seen), `worker/worker.js` and `worker/SETUP.md` (Cloudflare Worker for member suggestions), `tools/rename_surname.py` (one-off, already used), documents.
+- Files: `index.html`, `tree.html` (no data inside), `style.css`, `data/tree.json` (the family data, 255 people when last seen), `worker/worker.js` and `worker/SETUP.md` (Cloudflare Worker for member suggestions), `tools/rename_surname.py` (one-off, already used), `tools/make_live.py` (builds the live files from the dev files; dev repository only), documents.
 - Root: Mugi Itoo (p109). Everyone else descends from him or married in.
 - The family data was damaged once: `data/tree.json` on GitHub contained only the text "Incoming branch content, verbatim." (a merge conflict). It was restored from GitHub history or from the 255-person copy. Do not push `data/tree.json` from the computer, and pull before every push.
 - Data facts: 176 of the 255 people have no year of birth (each is asked for one when edited). 123 people have only a father listed.
 - Tests: there is no saved test script. Each change was checked in a simulated browser (jsdom, GitHub and Worker mocked) with about 150 checks. Hand checks on a real phone and laptop are still the owner's job (`TESTING.md`).
+
+## Dev and live copies (set up 8 December 2026)
+
+Work is built and tested on the dev copy first. When it works, the changes are copied to the live copy. No keys, tokens or codes are written here.
+
+| | Dev | Live |
+|---|---|---|
+| Repository | `itoo-kram-vessu-dev` | `itoo-kram-vessu` |
+| Site | `https://aijazitou.github.io/itoo-kram-vessu-dev/` | `https://aijazitou.github.io/itoo-kram-vessu/` |
+| Cloudflare Worker | `itoo-suggestions-dev` (`https://itoo-suggestions-dev.nvr4getmi.workers.dev/`) | `itoo-suggestions` (`https://itoo-suggestions.nvr4getmi.workers.dev/`) |
+| Cloudflare KV namespace (binding `KV`) | `itoo-suggestions-dev` | `itoo-suggestions` |
+| GitHub token | its own, limited to the dev repository | its own, limited to the live repository |
+| Admin key (`ADMIN_KEY`) | different from live | different from dev |
+
+- Five lines in `tree.html` differ between dev and live. Dev: `REPO.repo='itoo-kram-vessu-dev'`, `WORKER_URL` ending `itoo-suggestions-dev.nvr4getmi.workers.dev/`, `TOKEN_KEY='itoo-dev-admin-token'`, `KEY_KEY='itoo-dev-admin-key'`, `MEMBER_KEY='itoo-dev-member'`. Live: `itoo-kram-vessu`, `itoo-suggestions.nvr4getmi.workers.dev/`, `itoo-admin-token`, `itoo-admin-key`, `itoo-member`. `OLD_KEY` is the same in both.
+- Why the storage names differ: the Worker and the browser only see the site address without the path, so both sites share one address and one browser storage. Different names keep the sign-ins apart.
+- `SITE_ORIGIN` in both Workers is `https://aijazitou.github.io` (no path), the same for both.
+- Copy from dev to live only `tree.html`, `style.css`, `index.html` and `worker/worker.js`. Never copy `data/tree.json` between the repositories. Live data can be copied into dev when a task needs it, never the other way.
+- The five live values are never edited by hand: the script sets them and checks them. The checks are in `TESTING.md`, "Dev and live copies".
+- Method for the copy: the script `tools/make_live.py` (decided 8 December 2026, in the dev repository only). Steps:
+  1. In the dev repository folder run `python tools/make_live.py` (dry run: shows the 5 changes and the result of its checks, writes nothing).
+  2. Run `python tools/make_live.py --write`. The four live files appear in `live-build/` (add `live-build/` to `.gitignore` in the dev repository).
+  3. Copy those four files into the live repository folder. Do not copy anything else, and never `data/tree.json`.
+  4. Run `python tools/make_live.py --check <live repository folder>`. It must say OK.
+  5. If `worker/worker.js` changed, paste it into the live Worker in Cloudflare and deploy it first. Then pull, commit and push the live repository.
+- The script stops without writing anything if a dev value is missing or edited, if dev text or something that looks like a token is left in a live file, or if the output folder holds other files. It keeps the files' line endings. It was tested on a simulated dev folder (10 cases). It has not yet been used on a real release.
 
 ## Decisions made
 
@@ -45,6 +71,7 @@ To start a new chat, upload: `CONTEXT.md`, `PROJECT_RULES.md`, `TESTING.md`, `tr
 Full descriptions are in GitHub Issues. Copy the issue number here when it exists (GitHub gives it automatically).
 
 **Release v2.4.1 (fix)**
+- **Tool: `tools/make_live.py`** (label enhancement). Written and tested on a simulated folder. To do: add it to the dev repository, add `live-build/` to `.gitignore`, try it on the next real release, then close the issue. Issue number: to add.
 - **Bug: Children's connecting line is drawn under the middle of the siblings row** (label bug, low priority, display only). When a person with several brothers or sisters is selected, the line to their children is drawn at the middle of the siblings row instead of under the selected person and his wife. Example: Muzaffar Rasool Itoo (selected, far left) and his children Zaid, Sadia and Hadia, whose line ends under Akhter Itoo. Seen on phone and laptop. No effect on the data. Issue number: to add.
 
 **Release v2.5.0 (feature)**

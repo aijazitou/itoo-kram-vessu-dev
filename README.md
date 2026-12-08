@@ -10,6 +10,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India.
 - `data/tree.json`: the family data. The site loads it, and the admin's saves update it.
 - `worker/`: the Cloudflare Worker for member suggestions, and `SETUP.md` with the setup steps.
 - `family-tree-backup.json`: an older copy of the family data, kept as a spare.
+- `tools/`: helper scripts. `make_live.py` builds the live files from the dev files and exists in the dev repository only.
 
 ## How it works
 
