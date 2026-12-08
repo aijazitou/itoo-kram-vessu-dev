@@ -41,8 +41,13 @@ SWAPS = [
     ("MEMBER_KEY='itoo-dev-member'", "MEMBER_KEY='itoo-member'"),
 ]
 
+# Dev only colour (blue), so the dev site can't be mistaken for live. Removed from the live files.
+DEV_STYLE = re.compile(r'<style id="dev-colour">[^\r\n]*?</style>')
+DEV_THEME = 'name="theme-color" content="#1F66B0"'
+LIVE_THEME = {"tree.html": "#C44716", "index.html": "#A53410"}
+
 # Text that must NOT remain in any live file.
-FORBIDDEN = ["itoo-kram-vessu-dev", "itoo-suggestions-dev", "itoo-dev-"]
+FORBIDDEN = ["itoo-kram-vessu-dev", "itoo-suggestions-dev", "itoo-dev-", "dev-colour", "#1F66B0"]
 
 # Things that look like secrets. A live file must never contain one.
 SECRET_PATTERNS = [
@@ -119,12 +124,20 @@ def build(src):
         changes.append((dev, live))
     files["tree.html"] = tree
 
-    # Count the lines that differ from the dev file. The 5 values sit on 3 lines.
+    for rel, colour in LIVE_THEME.items():
+        text = files[rel]
+        if len(DEV_STYLE.findall(text)) != 1 or text.count(DEV_THEME) != 1:
+            sys.exit("Stopped: the dev colour lines in %s are missing or edited. Nothing was written." % rel)
+        files[rel] = DEV_STYLE.sub("", text).replace(DEV_THEME, 'name="theme-color" content="%s"' % colour)
+        changes.append(("dev colour in " + rel, "live colour"))
+    tree = files["tree.html"]
+
+    # Count the lines that differ from the dev file. The 5 values sit on 3 lines, the colour on 2 more.
     old_lines = read(os.path.join(src, "tree.html")).split("\n")
     new_lines = tree.split("\n")
     changed = sum(1 for a, b in zip(old_lines, new_lines) if a != b)
-    if len(old_lines) != len(new_lines) or changed != 3:
-        sys.exit("Stopped: expected exactly 3 changed lines in tree.html, got %d. Nothing was written." % changed)
+    if len(old_lines) != len(new_lines) or changed != 5:
+        sys.exit("Stopped: expected exactly 5 changed lines in tree.html, got %d. Nothing was written." % changed)
     return files, changes
 
 
@@ -134,10 +147,10 @@ def cmd_build(src, out, do_write):
     print("Dev folder : %s" % src)
     print("Live folder: %s" % out)
     print()
-    print("Changes in tree.html (5 values on 3 lines):")
+    print("Changes (5 values in tree.html, and the colour):")
     for dev, live in changes:
         print("  %s\n    -> %s" % (dev, live))
-    print("style.css, index.html and worker/worker.js are copied unchanged.")
+    print("style.css and worker/worker.js are copied unchanged.")
     print("data/tree.json is not copied.")
     print()
     if problems:
@@ -186,7 +199,7 @@ def cmd_check(folder):
             print("  - " + p)
         print("Do not push this folder.")
         return 1
-    print("OK: the five live values are correct, no dev text or token was found in the four files.")
+    print("OK: the five live values are correct, no dev text, dev colour or token was found in the four files.")
     print("This does not look at data/tree.json.")
     return 0
 
