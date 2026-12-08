@@ -1,0 +1,29 @@
+Navigate to PS D:\Personal\Kashmiri\itoo-kram-vessu-dev\
+
+Execute:
+
+PS D:\Personal\Kashmiri\itoo-kram-vessu-dev> python tools
+
+==========================================================
+You see:
+
+PS D:\Personal\Kashmiri\itoo-kram-vessu-dev> python tools\make_live.py --write
+Dev folder : D:\Personal\Kashmiri\itoo-kram-vessu-dev
+Live folder: D:\Personal\Kashmiri\itoo-kram-vessu-dev\live-build
+
+Changes in tree.html (5 values on 3 lines):
+  repo:'itoo-kram-vessu-dev'
+    -> repo:'itoo-kram-vessu'
+  itoo-suggestions-dev.nvr4getmi.workers.dev
+    -> itoo-suggestions.nvr4getmi.workers.dev
+  TOKEN_KEY='itoo-dev-admin-token'
+    -> TOKEN_KEY='itoo-admin-token'
+  KEY_KEY='itoo-dev-admin-key'
+    -> KEY_KEY='itoo-admin-key'
+  MEMBER_KEY='itoo-dev-member'
+    -> MEMBER_KEY='itoo-member'
+style.css, index.html and worker/worker.js are copied unchanged.
+data/tree.json is not copied.
+
+All checks passed on the live files.
+

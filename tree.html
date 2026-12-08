@@ -318,8 +318,20 @@ function treeHTML(p,par,sps,sib,ch){
   const unit=`<div class="ft-item">${sps.length?couple(parts.join(link)):`<div class="ft-row">${meNode}</div>`}</div>`;
   const older=sib.filter(x=>byBorn(x,p)<0), younger=sib.filter(x=>byBorn(x,p)>=0);
   const item=x=>`<div class="ft-item">${fnode(x)}</div>`;
-  const kidsRow=ch.length?`<span class="ft-stem"></span><div class="ft-row">${ch.map(item).join('')}</div>`:'';
-  return `<div class="ftwrap" id="ftwrap"><div class="ft">${parents}<div class="ft-row">${older.map(item).join('')}${unit}${younger.map(item).join('')}</div>${kidsRow}</div></div>`;
+  const kidsRow=ch.length?`<div class="ft-kids"><span class="ft-stem"></span><div class="ft-row">${ch.map(item).join('')}</div></div>`:'';
+  return `<div class="ftwrap" id="ftwrap"><div class="ft"><div class="ft-top">${parents}<div class="ft-row">${older.map(item).join('')}${unit}${younger.map(item).join('')}</div></div>${kidsRow}</div></div>`;
+}
+
+/* put the children under the selected person (and spouse), not under the middle of the brothers and sisters row */
+function alignKids(){
+  const fw=document.getElementById('ftwrap'),top=fw&&fw.querySelector('.ft-top'),kb=fw&&fw.querySelector('.ft-kids');
+  if(!kb||!fw.clientWidth)return;
+  top.style.marginLeft=kb.style.marginLeft='0px';
+  const t=top.getBoundingClientRect(),u=top.querySelector('.me').closest('.ft-item').getBoundingClientRect(),k=kb.getBoundingClientRect().width;
+  const c=u.left+u.width/2-t.left, left=Math.min(0,c-k/2), right=Math.max(t.width,c+k/2);
+  const s=getComputedStyle(fw), room=fw.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);
+  const x=Math.max(0,(room-(right-left))/2)-left;
+  top.style.marginLeft=x+'px';kb.style.marginLeft=(x+c-k/2)+'px';
 }
 
 function renderPerson(p){
@@ -359,6 +371,7 @@ function route(){
     document.getElementById('crumb').innerHTML=`<b>${esc(p.name)}</b>`;
     document.title=p.name+' · Qom-i-ITOO Vessu';
     detail.scrollTop=0;scrollTo(0,0);
+    alignKids();
     const fw=document.getElementById('ftwrap'),me=fw&&fw.querySelector('.me');
     if(me) fw.scrollLeft=me.offsetLeft+me.offsetWidth/2-fw.clientWidth/2;
   }else{
@@ -1026,6 +1039,7 @@ document.getElementById('listBtn').onclick=()=>{location.hash='#/'};
 document.getElementById('qs').onclick=()=>{location.hash='#/';setTimeout(()=>qEl.focus(),60)};
 qEl.addEventListener('input',()=>renderList(curId()));
 addEventListener('hashchange',route);
+addEventListener('resize',alignKids);
 addEventListener('resize',()=>{ if(isWide()&&!curId()) route() });
 [ed,menu,adminDlg,memberDlg,reviewDlg,codesDlg,pk,em].forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close() })); /* tap outside to close */
 boot();

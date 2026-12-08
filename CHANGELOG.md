@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## v2.4.1: Menu order and admin-only backup (not released yet)
 
+- Fixed: the line to the children now starts under the selected person and spouse, not under the middle of the brothers and sisters.
 - Download a backup file is now for the admin only.
 - New menu order. "About this site" is always last.
 - Signed-in members no longer see Admin sign-in.

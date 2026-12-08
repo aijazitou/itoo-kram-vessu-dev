@@ -151,6 +151,7 @@ body[data-view="list"] .crumb{display:none}
 .ft-legend i{display:inline-block;width:22px;height:4px;border-radius:2px}
 .ft-legend .g{background:var(--sun)}
 .ft-legend .b{background:var(--line);border:1px solid #D9BFAA;height:4px}
+.ft>.ft-top,.ft>.ft-kids{display:flex;flex-direction:column;align-items:center;align-self:flex-start;width:max-content}
 .ft-stem{width:3px;height:14px;background:var(--line);flex:none}
 .ft-item{position:relative;display:flex;flex-direction:column;align-items:center}
 .ft-item::before,.ft-item::after{content:"";position:absolute;top:0;width:50%;height:14px;border-top:3px solid var(--line)}

@@ -77,6 +77,7 @@ Full descriptions are in GitHub Issues. Copy the issue number here when it exist
 
 **Release v2.4.1 (menu change and fix)**
 - **Menu order and admin-only backup.** Built, not released.
+- **Connecting line fix.** Built in `tree.html` and `style.css` (8 December 2026), not released. Hand checks pending.
 - **Tool: `tools/make_live.py`** (label enhancement). Written and tested on a simulated folder. To do: add it to the dev repository, add `live-build/` to `.gitignore`, try it on the next real release, then close the issue. Issue number: to add.
 - **Bug: Children's connecting line is drawn under the middle of the siblings row** (label bug, low priority, display only). When a person with several brothers or sisters is selected, the line to their children is drawn at the middle of the siblings row instead of under the selected person and his wife. Example: Muzaffar Rasool Itoo (selected, far left) and his children Zaid, Sadia and Hadia, whose line ends under Akhter Itoo. Seen on phone and laptop. No effect on the data. Issue number: to add.
 

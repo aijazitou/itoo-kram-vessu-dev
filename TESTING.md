@@ -34,6 +34,7 @@ Run this after every change, before creating a release. Test on a phone-sized sc
 - [ ] A spouse sits in a gold frame with "Husband" or "Wife", and never looks like a sibling.
 - [ ] A person with two spouses shows "First wife" and "Second wife" (try Ismail Itoo or Karim Itoo).
 - [ ] Half brothers and half sisters are labelled.
+- [ ] The line to the children starts under the selected person and spouse (try Muzaffar Rasool Itoo, and a person at each end of a long siblings row), also after turning the phone.
 - [ ] A visitor sees no Edit button. The admin and a signed-in member see it.
 - [ ] The Edit button opens a menu with exactly: Edit details, Add spouse (or Add another spouse), Add son or daughter.
 - [ ] The list has no "+ Add a person" button.
@@ -61,7 +62,7 @@ Run this after every change, before creating a release. Test on a phone-sized sc
 
 ## Visitor and admin (needs the site on its web address)
 
-- [ ] As a visitor (not signed in): no "+ Add a person", "Edit details" or "+ Add" buttons are visible, and the menu shows "Admin sign-in" and no "Load a backup file".
+- [ ] As a visitor (not signed in): no "+ Add a person", "Edit details" or "+ Add" buttons are visible, and the menu shows exactly: Member sign-in, Admin sign-in, About this site.
 - [ ] A wrong token in "Admin sign-in" is refused with a clear message.
 - [ ] A correct token signs in. The Add and Edit buttons appear.
 - [ ] Saving a change shows "Saved to the family tree on GitHub" and creates a commit that changes `data/tree.json`.
@@ -129,7 +130,10 @@ Run this after every change, before creating a release. Test on a phone-sized sc
 ## Masked features
 
 - [ ] The menu does not show "Start an empty tree" or "Restore the original family".
-- [ ] The menu still shows the backup download, backup load and "About this site".
+- [ ] As admin, the menu order is: Review suggestions, Member codes, Download a backup file, Load a backup file, (Use changes saved in this browser, if present), Suggestions key, Sign out of admin, About this site.
+- [ ] As a signed-in member, the menu shows exactly: Sign out of member, About this site.
+- [ ] Visitors and members see no backup download or load.
+- [ ] "About this site" is a blue underlined link, last, above the grey note.
 
 ## Data and backup
 
