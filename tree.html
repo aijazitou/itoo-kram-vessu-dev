@@ -108,6 +108,7 @@
     <a class="btn ghost" href="index.html">About this site</a>
     <p class="admin-only">You are signed in as admin. Every change you save is added to the family tree on GitHub and shows for everyone after about a minute.</p>
     <p class="visitor-only" id="visNote"></p>
+    <p class="version" id="verNote"></p>
   </div>
 </dialog>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -261,6 +262,7 @@ function genMap(){
   return g;
 }
 const byBorn=(a,b)=>(a.born??9999)-(b.born??9999)||a.name.localeCompare(b.name);
+const VERSION='2.5.0'; /* shown at the bottom of the menu: change it at every release */
 const HOME_ID='p109'; /* Mugi Itoo: the page the site opens on */
 const rootId=()=>{if(!P.length)return null;const g=genMap();return [...P].sort((a,b)=>g[a.id]-g[b.id]||byBorn(a,b))[0].id};
 let toastT;
@@ -1035,6 +1037,7 @@ document.addEventListener('click',e=>{
 });
 document.getElementById('addPerson').onclick=()=>openEditor({});
 document.getElementById('back').onclick=()=>{history.length>1?history.back():location.hash='#/'};
+document.getElementById('verNote').textContent='Version '+VERSION;
 document.getElementById('home').onclick=()=>{const h=homeId();h?go(h):route()};
 document.getElementById('listBtn').onclick=()=>{location.hash='#/'};
 document.getElementById('qs').onclick=()=>{location.hash='#/';setTimeout(()=>qEl.focus(),60)};

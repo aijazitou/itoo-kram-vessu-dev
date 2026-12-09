@@ -8,12 +8,13 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 
 ## Files
 
-- `index.html`: welcome page with a large, centred "View the family tree" button.
+- `index.html`: welcome page with a large, centred "View the family tree" button, above the "Help us complete the tree" box. The maintainer line is at the bottom.
 - `tree.html`: the family tree (person pages, editing, menu). Opens on the home person. It contains no family data.
 - `data/tree.json`: the family data. This is the single source of truth. The site loads it when it opens.
 - `style.css`: styling for `tree.html`.
 - `worker/worker.js`: the Cloudflare Worker that holds suggestions waiting for approval. `worker/SETUP.md` explains how to set it up.
-- `CONTEXT.md`: the running memory of the project: current state, decisions, open questions and a dated log of each discussion. Update it after every discussion, so nobody has to read old chats.
+- `MANUAL_TESTS.md`: the short list of checks the owner does by hand on real devices and the real services. `TESTING.md` is the full list and points to it.
+- `CONTEXT.md`: the running memory of the project: current state, decisions, and open questions. The dated log of earlier chats is in `CONTEXT-HISTORY.md`. Update it after every discussion, so nobody has to read old chats.
 - `family-tree-backup.json`: an older copy of the family data, kept as a spare.
 - `tools/make_live.py`: builds the live files from the dev files (dev repository only). See "Dev and live copies" below. `tools/rename_surname.py` was a one-off.
 - No build step. The site must be opened from a web address (GitHub Pages), because it loads `data/tree.json`; it does not work when opened as a file.
@@ -58,6 +59,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - Spouse links are always two-way.
 - Backup download and backup load are for the admin only (changed by the owner, 8 December 2026). Visitors and members never see them.
 - The menu has an "About this site" link back to `index.html`. It is always the last item, above the grey note, and stays a blue underlined link.
+- The menu ends with a small grey line "Version X.Y.Z", shown to everyone, below "About this site". The number is `const VERSION` in `tree.html`, set by hand at every release and the same on dev and live. It is not part of the five dev/live values.
 - Menu order. Visitor: Member sign-in, Admin sign-in, About this site. Signed-in member: Sign out, About this site (no Admin sign-in). Admin: Review suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, About this site.
 
 ## Year of birth rule
@@ -116,7 +118,6 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - If a save fails, the site says so and keeps retrying on the next change. The browser warns before leaving with unsaved changes.
 - The token should be a fine-grained token limited to this one repository, with "Contents: Read and write" only, and it should expire (for example after 90 days).
 - Photos are stored inside `data/tree.json` as small pictures (about 360 pixels). Keep them small. If the file grows past about 1 MB, move photos to separate files.
-- Planned next step: when more people need to add details, use an approval flow (a small relay that creates a request for the admin to approve) and keep the same data file.
 
 ## Suggestions and approval
 
@@ -128,7 +129,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - The review screen does not show anyone's year of birth. For edits it only says that the year of birth changed.
 - A suggestion is kept (not deleted) if saving to GitHub fails during approval.
 - Everything uses free plans only: GitHub Pages and Cloudflare Workers and KV. Do not add anything that needs a paid plan.
-- `WORKER_URL` in `tree.html` holds the address of the live Worker. If it is ever emptied, the site works as before and members cannot sign in.
+- `WORKER_URL` in `tree.html` holds the address of that copy's Worker (dev or live). If it is ever emptied, the site works as before and members cannot sign in.
 - A member code works on any number of devices. There is no device limit, by choice, to keep things simple. A code that has spread is handled by removing it and creating a new one. Every suggestion still needs the admin's approval.
 - The Worker's settings live in Cloudflare, not in the repository: the KV binding named `KV`, the variable `SITE_ORIGIN`, and the secret `ADMIN_KEY`. Never write `ADMIN_KEY` or any token into a file.
 
@@ -157,7 +158,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - Versions look like `v1.2.0`. A new feature raises the middle number and resets the last to 0. A fix raises the last number. A major redesign raises the first number.
 - Commit as often as needed. Create a release only when a feature is finished and `TESTING.md` passes.
 - Release title format: `v1.2.0: Short feature name`. Release label: None.
-- Update `CHANGELOG.md` with each release.
+- Update `CHANGELOG.md` with each release, and set `const VERSION` in `tree.html` to the same number.
 
 ## Releases and rollback
 
@@ -174,6 +175,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - New features and fixes are built and tested in the dev repository `itoo-kram-vessu-dev` first, with its own Worker (`itoo-suggestions-dev`), its own KV namespace, its own token and its own admin key. The live repository `itoo-kram-vessu` receives only finished, tested code. Details and names are in `CONTEXT.md`.
 - Only `tree.html`, `style.css`, `index.html` and `worker/worker.js` are copied from dev to live. Never copy `data/tree.json` between the repositories. Live data may be copied into dev when a task needs it, never the other way.
 - Five values in `tree.html` differ between dev and live (repository name, Worker address and the three browser storage names). The live files are built with `python tools/make_live.py --write` and checked with `python tools/make_live.py --check <live repository folder>`, so they are never edited by hand.
+- The dev site is blue and the live site uses the autumn colours. `tools/make_live.py` removes the dev colour from `tree.html` and `index.html` and sets the live theme colour.
 - If `worker/worker.js` changed, update the live Worker in Cloudflare (Edit code, Deploy) before the live site is pushed.
 - Never write a key, token or member code in any file of either repository.
 
@@ -202,5 +204,6 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 
 ## Current version
 
-- v2.4.0: Simpler person page, parents linked and never added (stable, 6 December 2026). It also contains the work of v2.2.0 (year of birth, delete rule, surname) and v2.3.0 (search and link people), which were never released separately. Before it: v2.3.0 Search and link people, v2.2.0 Year of birth and delete rule, v2.1.0 Member suggestions, v2.0.0 Saved family data, v1.1.0 Family tree launch.
+- v2.4.1: Menu tidy-up and tree line fix (released 8 December 2026).
+- Before it: v2.4.0: Simpler person page, parents linked and never added (6 December 2026). It also contains the work of v2.2.0 (year of birth, delete rule, surname) and v2.3.0 (search and link people), which were never released separately. Before it: v2.3.0 Search and link people, v2.2.0 Year of birth and delete rule, v2.1.0 Member suggestions, v2.0.0 Saved family data, v1.1.0 Family tree launch.
 - When the Worker changes, update Cloudflare first (Edit code, Deploy) and push the site afterwards. The Worker still accepts everything older versions of the site send.

@@ -4,9 +4,9 @@ The project's memory. Read this and `PROJECT_RULES.md` first. Update this file a
 
 To start a new chat, upload: `CONTEXT.md`, `PROJECT_RULES.md`, `TESTING.md`, `tree.html`, `style.css`, `worker/worker.js`. Add `data/tree.json` only if the task needs the real data.
 
-## Current state (6 December 2026)
+## Current state (8 December 2026)
 
-- Live and stable (owner's words): v2.4.0. It contains the work of v2.2.0 (year of birth, delete rule, surname "Itoo") and v2.3.0 (search and link people), never released separately. Release to create: tag `v2.4.0`, title `v2.4.0: Simpler person page and linked parents`, label None (steps in `PROJECT_RULES.md`, "Releases and rollback").
+- Released: `v2.4.1: Menu tidy-up and tree line fix` (8 December 2026). The owner tested it by hand and everything looked OK. Before it: v2.4.0, which contains the work of v2.2.0 and v2.3.0.
 - Files: `index.html`, `tree.html` (no data inside), `style.css`, `data/tree.json` (the family data, 255 people when last seen), `worker/worker.js` and `worker/SETUP.md` (Cloudflare Worker for member suggestions), `tools/rename_surname.py` (one-off, already used), `tools/make_live.py` (builds the live files from the dev files; dev repository only), documents.
 - Root: Mugi Itoo (p109). Everyone else descends from him or married in.
 - The family data was damaged once: `data/tree.json` on GitHub contained only the text "Incoming branch content, verbatim." (a merge conflict). It was restored from GitHub history or from the 255-person copy. Do not push `data/tree.json` from the computer, and pull before every push.
@@ -27,17 +27,18 @@ Work is built and tested on the dev copy first. When it works, the changes are c
 | Admin key (`ADMIN_KEY`) | different from live | different from dev |
 
 - Five lines in `tree.html` differ between dev and live. Dev: `REPO.repo='itoo-kram-vessu-dev'`, `WORKER_URL` ending `itoo-suggestions-dev.nvr4getmi.workers.dev/`, `TOKEN_KEY='itoo-dev-admin-token'`, `KEY_KEY='itoo-dev-admin-key'`, `MEMBER_KEY='itoo-dev-member'`. Live: `itoo-kram-vessu`, `itoo-suggestions.nvr4getmi.workers.dev/`, `itoo-admin-token`, `itoo-admin-key`, `itoo-member`. `OLD_KEY` is the same in both.
+- The dev site is blue and the live site uses the autumn colours. `tools/make_live.py` removes the dev colour from `tree.html` and `index.html` and sets the live theme colour.
 - Why the storage names differ: the Worker and the browser only see the site address without the path, so both sites share one address and one browser storage. Different names keep the sign-ins apart.
 - `SITE_ORIGIN` in both Workers is `https://aijazitou.github.io` (no path), the same for both.
 - Copy from dev to live only `tree.html`, `style.css`, `index.html` and `worker/worker.js`. Never copy `data/tree.json` between the repositories. Live data can be copied into dev when a task needs it, never the other way.
 - The five live values are never edited by hand: the script sets them and checks them. The checks are in `TESTING.md`, "Dev and live copies".
 - Method for the copy: the script `tools/make_live.py` (decided 8 December 2026, in the dev repository only). Steps:
-  1. In the dev repository folder run `python tools/make_live.py` (dry run: shows the 5 changes and the result of its checks, writes nothing).
+  1. In the dev repository folder run `python tools/make_live.py` (dry run: shows the 5 value changes, the colour changes and the result of its checks, writes nothing).
   2. Run `python tools/make_live.py --write`. The four live files appear in `live-build/` (add `live-build/` to `.gitignore` in the dev repository).
   3. Copy those four files into the live repository folder. Do not copy anything else, and never `data/tree.json`.
   4. Run `python tools/make_live.py --check <live repository folder>`. It must say OK.
   5. If `worker/worker.js` changed, paste it into the live Worker in Cloudflare and deploy it first. Then pull, commit and push the live repository.
-- The script stops without writing anything if a dev value is missing or edited, if dev text or something that looks like a token is left in a live file, or if the output folder holds other files. It keeps the files' line endings. It was tested on a simulated dev folder (10 cases). It has not yet been used on a real release.
+- The script stops without writing anything if a dev value is missing or edited, if dev text or something that looks like a token is left in a live file, or if the output folder holds other files. It keeps the files' line endings. It was tested on a simulated dev folder (10 cases).
 
 ## Decisions made
 
@@ -56,10 +57,9 @@ Work is built and tested on the dev copy first. When it works, the changes are c
 - Adoption is not built. A person has at most two parents. The owner will ask for it separately (idea discussed: a second list of adoptive parents, shown in its own frame).
 
 **Menu (8 December 2026)**
-- The member button reads "Sign out" (was "Sign out of member"). "Sign out of admin" stays. Part of v2.4.1; hand check pending.
+- The member button reads "Sign out" (was "Sign out of member"). "Sign out of admin" stays. Released in v2.4.1.
 - Backup download and load are admin only. The owner knows `data/tree.json` is still public on GitHub.
-- Order and rules are in `PROJECT_RULES.md`, "Behaviour rules". Built in the dev files; hand checks pending.
-- This change is part of v2.4.1. The connecting line fix will be added to the same release later.
+- Order and rules are in `PROJECT_RULES.md`, "Behaviour rules". Released in v2.4.1.
 
 **Welcome page (8 December 2026)**
 - On `index.html`, the order is: "View the family tree" button, then the "Help us complete the tree" box, then "The family tree is created and maintained by Aijaz Itoo." at the bottom.
@@ -80,15 +80,18 @@ Work is built and tested on the dev copy first. When it works, the changes are c
 
 Full descriptions are in GitHub Issues. Copy the issue number here when it exists (GitHub gives it automatically).
 
-**Release v2.4.1 (menu change and fix)**
-- **Menu order and admin-only backup.** Built, not released.
-- **Connecting line fix.** Built in `tree.html` and `style.css` (8 December 2026), not released. Hand checks pending.
-- **Welcome page CTA placement and spacing (`index.html`).** Updated on 8 December 2026 so "View the family tree" sits above "Help us complete the tree" and is visible on big phones while "The family tree is created and maintained by Aijaz Itoo." stays at the bottom; hand checks pending.
-- **Tool: `tools/make_live.py`** (label enhancement). Written and tested on a simulated folder. To do: add it to the dev repository, add `live-build/` to `.gitignore`, try it on the next real release, then close the issue. Issue number: to add.
-- **Bug: Children's connecting line is drawn under the middle of the siblings row** (label bug, low priority, display only). When a person with several brothers or sisters is selected, the line to their children is drawn at the middle of the siblings row instead of under the selected person and his wife. Example: Muzaffar Rasool Itoo (selected, far left) and his children Zaid, Sadia and Hadia, whose line ends under Akhter Itoo. Seen on phone and laptop. No effect on the data. Issue number: to add.
+**After v2.4.1**
+- Close the GitHub issues for the connecting line bug and `tools/make_live.py`, if they are open.
+- Check that `live-build/` is in `.gitignore` in the dev repository.
 
-**Release v2.5.0 (feature)**
+**Later release (feature, was v2.5.0, now moved)**
 - **Feature: Adoption, adoptive parents** (label enhancement). Rules are NOT agreed yet. All the open questions are in the issue. Do not build anything until the owner has answered them, and then put the agreed rules in `PROJECT_RULES.md`. Needs a Worker update in Cloudflare if members can suggest adoptive links. Issue number: to add.
+
+**Version number (9 December 2026)**
+- The menu ends with a small grey line "Version 2.5.0", shown to everyone and the same on dev and live. It comes from `const VERSION` in `tree.html`, changed by hand at every release (checked in `TESTING.md`, "Before a release").
+- New `MANUAL_TESTS.md` holds the owner's hand checks (quick check, layout, admin and saving, members and the Worker, before copying to live). `TESTING.md` refers to it.
+- The home button idea was dropped: the leaf button on the right of the header already goes to Mugi Itoo.
+- v2.5.0 now carries this change, so Adoption moves to a later version (owner to confirm the number, suggested v2.6.0).
 
 ## Open questions
 

@@ -214,6 +214,7 @@ dialog form{display:flex;flex-direction:column;max-height:92dvh}
 .menuitems{padding:4px 20px 20px;display:grid;gap:10px}
 .menuitems .btn{justify-content:flex-start}
 .menuitems p{font-size:.85rem;color:var(--soft);margin:6px 2px 0}
+.menuitems p.version{font-size:.8rem}
 #toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:500;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:calc(100vw - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 

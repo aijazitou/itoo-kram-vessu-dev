@@ -2,9 +2,11 @@
 
 Run this after every change, before creating a release. Test on a phone-sized screen and a laptop-sized screen. Tick each item or note what failed.
 
+The short list of checks the owner does by hand, on real devices and the real services, is in `MANUAL_TESTS.md`. Use it for periodic checks and before each release, in addition to this list.
+
 ## Opening the site
 
-- [ ] `index.html` shows the welcome page with the centred "View the family tree" button.
+- [ ] `index.html` shows the welcome page with the centred "View the family tree" button above the "Help us complete the tree" box.
 - [ ] The button opens `tree.html`.
 - [ ] `tree.html` opens straight on Mugi Itoo's page.
 - [ ] The leaf button returns to Mugi Itoo. On a phone the list button shows everyone.
@@ -134,6 +136,7 @@ Run this after every change, before creating a release. Test on a phone-sized sc
 - [ ] As a signed-in member, the menu shows exactly: Sign out, About this site.
 - [ ] Visitors and members see no backup download or load.
 - [ ] "About this site" is a blue underlined link, last, above the grey note.
+- [ ] The last line of the menu says "Version " and the current number (for example "Version 2.5.0"). Visitors, members and the admin all see it, on a phone and a laptop. It is small grey text, below "About this site", and does not change which buttons are shown.
 
 ## Data and backup
 
@@ -146,7 +149,7 @@ Run this after every change, before creating a release. Test on a phone-sized sc
 
 Run this before copying from dev to live. `python tools/make_live.py --check <folder>` does the value and secret checks for you.
 
-- [ ] `python tools/make_live.py` (dry run) lists the 5 changes, says "All checks passed on the live files" and writes nothing.
+- [ ] `python tools/make_live.py` (dry run) lists the 5 value changes and the colour change in `tree.html` and `index.html`, says "All checks passed on the live files" and writes nothing.
 - [ ] After `--write`, `live-build/` holds exactly `tree.html`, `style.css`, `index.html` and `worker/worker.js`.
 - [ ] `python tools/make_live.py --check <live repository folder>` says OK before pushing the live repository.
 - [ ] The same `--check` run on the dev folder fails and lists the dev values (proof that the check works).
@@ -154,6 +157,7 @@ Run this before copying from dev to live. `python tools/make_live.py --check <fo
 - [ ] Only `tree.html`, `style.css`, `index.html` and `worker/worker.js` are copied. `data/tree.json` is not copied.
 - [ ] In the files for the live repository, `REPO.repo` is `itoo-kram-vessu` and `WORKER_URL` is `https://itoo-suggestions.nvr4getmi.workers.dev/` (no "dev" in either).
 - [ ] In the files for the live repository, `TOKEN_KEY`, `KEY_KEY` and `MEMBER_KEY` are `itoo-admin-token`, `itoo-admin-key` and `itoo-member` (no "dev").
+- [ ] The dev site is blue. The live files have no dev colour (no `dev-colour` block, no `#1F66B0`) and the live site shows the autumn colours.
 - [ ] No token, ADMIN_KEY or member code is in any file.
 - [ ] If `worker/worker.js` changed, it has been pasted into the live Worker in Cloudflare and deployed before the live site is pushed.
 - [ ] On the dev site: a save makes one commit in `itoo-kram-vessu-dev` and none in `itoo-kram-vessu`.
@@ -165,4 +169,6 @@ Run this before copying from dev to live. `python tools/make_live.py --check <fo
 - [ ] Everything above passes.
 - [ ] `PROJECT_RULES.md` is up to date.
 - [ ] `CHANGELOG.md` has an entry for the version.
+- [ ] The number in `const VERSION` in `tree.html` is the same as the release version and the newest entry in `CHANGELOG.md`.
 - [ ] The checks in "Dev and live copies" pass.
+- [ ] The hand checks in `MANUAL_TESTS.md` pass.

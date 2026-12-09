@@ -1,0 +1,57 @@
+# Manual tests
+
+Checks the owner does by hand, on real devices and the real services. The simulated browser cannot do these. The full list that is run on every change is in `TESTING.md`. This file is the short version for periodic checks.
+
+Test the dev site before a release. Use the live site for the quick check. Tick each item or note what failed.
+
+## A. Quick check (about 10 minutes, as often as you like, live site)
+
+As a visitor on a phone:
+
+- [ ] The welcome page opens, and "View the family tree" is visible without scrolling.
+- [ ] The button opens Mugi Itoo's page.
+- [ ] Only the tree box scrolls sideways. The page itself does not move sideways.
+- [ ] Tap a child, then tap the leaf button. You return to Mugi Itoo.
+- [ ] The Back arrow works.
+- [ ] Search finds a person (try part of a name).
+- [ ] No birth year, death year or age is visible anywhere.
+- [ ] The menu shows exactly: Member sign-in, Admin sign-in, About this site, then "Version" and the current number.
+- [ ] No Edit button is visible.
+
+## B. Real device and layout (before each release, dev site)
+
+- [ ] Phone: the page fits the width, long names wrap, the bio wraps, buttons are easy to tap.
+- [ ] Turn the phone sideways and back: the tree line still starts under the selected person.
+- [ ] Laptop: the list is on the left, the person on the right, and the header is compact.
+- [ ] Muzaffar Rasool Itoo: the line to the children starts under him and his spouse.
+- [ ] A person at each end of a long row of siblings: the same line check.
+- [ ] Ismail Itoo or Karim Itoo show "First wife" and "Second wife" in gold frames.
+- [ ] The browser console shows no errors (laptop).
+
+## C. Admin and saving (needs real GitHub, dev site)
+
+- [ ] A wrong token is refused. A correct token signs in.
+- [ ] Add a son or daughter, check the commit appears on GitHub, then delete them. Two commits in total.
+- [ ] Add a spouse, and check the link is on both people.
+- [ ] Saving with an empty year of birth is refused.
+- [ ] Delete a person who is the only parent of a child: it is refused and names the child.
+- [ ] After about two minutes, a second phone (visitor) shows the change.
+- [ ] Turn off the internet and save: a clear error appears, and the next save retries.
+- [ ] Download a backup file works, and it opens as readable text.
+- [ ] Sign out of admin hides the edit buttons.
+
+## D. Members and the Worker (real Cloudflare, dev site)
+
+- [ ] Create a member code and sign in with it on another phone.
+- [ ] The member sees Edit but no Delete and no photo buttons. The Save button says "Send for approval".
+- [ ] After a member sends a suggestion, the tree and GitHub are unchanged and a gold dot shows on your menu button.
+- [ ] Approve makes one commit. Reject changes nothing.
+- [ ] Remove the code. It stops working.
+- [ ] A dev code is refused on the live site, and the other way round.
+
+## E. Before copying dev to live
+
+- [ ] `python tools/make_live.py --check <live folder>` says OK.
+- [ ] No token, ADMIN_KEY or member code is in any file.
+- [ ] If the Worker changed, it is pasted into the live Worker and deployed first.
+- [ ] `VERSION` in `tree.html`, the release and the newest `CHANGELOG.md` entry all match.

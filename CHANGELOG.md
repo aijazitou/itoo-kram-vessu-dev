@@ -2,7 +2,14 @@
 
 All notable changes are listed here, newest first.
 
-## v2.4.1: Menu order and admin-only backup (not released yet)
+## v2.5.0: Version number in the menu (9 December 2026)
+
+- The menu now ends with the version, for example "Version 2.5.0". Everyone sees it: visitors, members and the admin. It is the same on the dev and live sites.
+- The number is set in one place, `const VERSION` in `tree.html`, and is changed by hand at every release.
+- New `MANUAL_TESTS.md`: a short list of hand checks for periodic testing and before a release. `TESTING.md` points to it.
+- Adoption (planned as v2.5.0) moves to a later version.
+
+## v2.4.1: Menu tidy-up and tree line fix (8 December 2026)
 
 - Fixed: the line to the children now starts under the selected person and spouse, not under the middle of the brothers and sisters.
 - Download a backup file is now for the admin only.

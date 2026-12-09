@@ -6,7 +6,7 @@ python tools\make_live.py --write
 
 
 TO CHECK:
-python tools\make_live.py --check "D:\Personal\Kashmiri\itoo-kram-vessu"
+python make_live.py --check "D:\Personal\Kashmiri\itoo-kram-vessu"
 
 ==========================================================
 You see:
