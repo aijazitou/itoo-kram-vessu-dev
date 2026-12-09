@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-09T10:27:46.399Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-09T10:27:53.911Z",
 "people":[
 {"id":"p1","name":"Aijaz Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null,"place":"Vessu","diedPlace":"","job":"Government Employee, Handicrafts Department"},
@@ -139,7 +139,7 @@
 {"id":"p144","name":"Name not known","g":"m","born":null,"died":null,"deceased":true,"parents":["p107"],"spouses":[],"bio":"Fourth child of Qadir. Name and gender are not yet known (listed as a son for now).","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p145","name":"Jana Begum","g":"f","born":null,"died":null,"deceased":true,"parents":[],"spouses":["p143"],"bio":"From Brakpora.","photo":null,"place":"Brakpora","diedPlace":"","job":""},
 {"id":"p146","name":"Ahad Itoo","g":"m","born":1974,"died":null,"deceased":true,"parents":["p141"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
-{"id":"p147","name":"Mukhti Itoo","g":"f","born":null,"died":null,"deceased":false,"parents":["p142"],"spouses":["p148"],"bio":"Married Oshur Bhat, who lived with his in-laws in Sultan's family.","photo":null,"place":"","diedPlace":"","job":""},
+{"id":"p147","name":"Mukhti Itoo Begum","g":"f","born":1920,"died":null,"deceased":false,"parents":["p142"],"spouses":["p148"],"bio":"Married Oshur Bhat, who lived with his in-laws in Sultan's family.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p148","name":"Oshur Bhat","g":"m","born":1962,"died":null,"deceased":true,"parents":[],"spouses":["p147"],"bio":"Ghar damaad: lived with his in-laws in Sultan's family. From Hablish.","photo":null,"place":"Hablish","diedPlace":"","job":""},
 {"id":"p149","name":"Ali Itoo","g":"m","born":null,"died":null,"deceased":true,"parents":["p111"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p150","name":"Rusul Itoo","g":"m","born":null,"died":null,"deceased":false,"parents":["p149"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
