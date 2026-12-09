@@ -87,6 +87,11 @@ Full descriptions are in GitHub Issues. Copy the issue number here when it exist
 **Later release (feature, was v2.5.0, now moved)**
 - **Feature: Adoption, adoptive parents** (label enhancement). Rules are NOT agreed yet. All the open questions are in the issue. Do not build anything until the owner has answered them, and then put the agreed rules in `PROJECT_RULES.md`. Needs a Worker update in Cloudflare if members can suggest adoptive links. Issue number: to add.
 
+**Review screen fix (9 December 2026, v2.5.1)**
+- Bug: the "Suggestions waiting" window did not scroll, so a long suggestion hid Reject and Approve (phone and laptop). The window was missing the flex layout the other windows have. Fixed in `style.css` (`#reviewDlg`), with sticky Reject and Approve per card (owner chose option C) and a bio shown as "Suggested" then "Current" without an arrow (owner's choice). Short fields are unchanged.
+- The "Member codes" window (`codesDlg`) is built the same way and may clip a long list of codes the same way. Not changed: owner to decide.
+- The test suggestion from "Test" (9 December 2026) was left alone.
+
 **Version number (9 December 2026)**
 - The menu ends with a small grey line "Version 2.5.0", shown to everyone and the same on dev and live. It comes from `const VERSION` in `tree.html`, changed by hand at every release (checked in `TESTING.md`, "Before a release").
 - New `MANUAL_TESTS.md` holds the owner's hand checks (quick check, layout, admin and saving, members and the Worker, before copying to live). `TESTING.md` refers to it.

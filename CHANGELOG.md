@@ -2,6 +2,13 @@
 
 All notable changes are listed here, newest first.
 
+## v2.5.1: Review screen scrolls (9 December 2026)
+
+- Fixed: on the "Suggestions waiting" screen a long suggestion could not be scrolled, so Reject and Approve were out of reach, on phones and laptops. The list now scrolls inside the window.
+- Reject and Approve stay at the bottom of the window while you read a card, so they are always in reach.
+- A changed bio is now shown as "Suggested" (the new text) first, then "Current" (the text in the tree now), with no arrow. Short fields such as name or place still show "old → new".
+- Version number in the menu is now "Version 2.5.1".
+
 ## v2.5.0: Version number in the menu (9 December 2026)
 
 - The menu now ends with the version, for example "Version 2.5.0". Everyone sees it: visitors, members and the admin. It is the same on the dev and live sites.

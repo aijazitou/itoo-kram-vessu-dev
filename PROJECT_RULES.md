@@ -127,6 +127,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - Approving applies the change in the admin's browser and saves it to `data/tree.json` with the admin's GitHub token. The Worker never receives that token. The Worker uses a separate secret, ADMIN_KEY, for the review list and member codes.
 - The connection rule applies to suggestions too. The Worker refuses a new person with no parent or spouse link, and the admin's approval checks it again against the current tree. A suggestion that points to someone who is no longer in the tree cannot be approved and must be rejected.
 - The review screen does not show anyone's year of birth. For edits it only says that the year of birth changed.
+- The review window scrolls inside itself, so a long suggestion never hides its buttons. Reject and Approve stay at the bottom of the window while a card is on screen. A changed bio is shown as "Suggested" (new) first, then "Current", without an arrow. Short fields show "old → new".
 - A suggestion is kept (not deleted) if saving to GitHub fails during approval.
 - Everything uses free plans only: GitHub Pages and Cloudflare Workers and KV. Do not add anything that needs a paid plan.
 - `WORKER_URL` in `tree.html` holds the address of that copy's Worker (dev or live). If it is ever emptied, the site works as before and members cannot sign in.
@@ -183,7 +184,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 
 1. Read this file, `CONTEXT.md` and `TESTING.md`.
 2. Make the change.
-3. Run ALL the checks in `TESTING.md`, not only those for the new feature, so that nothing already working is broken. Report what was checked, and list separately what could not be checked and needs the owner to test by hand.
+3. Run ALL the checks in `TESTING.md`, not only those for the new feature, so that nothing already working is broken. This is mandatory for every code change (feature or bug fix, however small) and is done in a simulated browser, Chromium by default (see "How the checks are run" in `TESTING.md`). Test as much as possible. The owner's hand checks in `MANUAL_TESTS.md` come in addition and never replace it. Report what was checked, and list separately what could not be checked and needs the owner to test by hand.
 4. Update this file if a new rule was agreed, and update `CONTEXT.md` with what was discussed and decided.
 5. Update `CHANGELOG.md`.
 6. The change is made and tested in the dev repository. For a release, build and check the live files as described in "Dev and live copies".

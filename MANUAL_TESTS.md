@@ -45,6 +45,8 @@ As a visitor on a phone:
 - [ ] Create a member code and sign in with it on another phone.
 - [ ] The member sees Edit but no Delete and no photo buttons. The Save button says "Send for approval".
 - [ ] After a member sends a suggestion, the tree and GitHub are unchanged and a gold dot shows on your menu button.
+- [ ] Send a suggestion with a very long bio. On a phone and on a laptop, scroll inside "Suggestions waiting" (the page behind must not move). Reject and Approve stay visible while you read the card.
+- [ ] The bio shows "Suggested" first, then "Current", with no arrow.
 - [ ] Approve makes one commit. Reject changes nothing.
 - [ ] Remove the code. It stops working.
 - [ ] A dev code is refused on the live site, and the other way round.

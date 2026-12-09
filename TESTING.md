@@ -4,6 +4,18 @@ Run this after every change, before creating a release. Test on a phone-sized sc
 
 The short list of checks the owner does by hand, on real devices and the real services, is in `MANUAL_TESTS.md`. Use it for periodic checks and before each release, in addition to this list.
 
+## How the checks are run
+
+- **Mandatory.** Every time the code changes (a new feature or a bug fix, however small), the checks in this file must be run in a simulated browser before the change is handed over. Test as much as possible: every item here that can be run, not only the changed area, so nothing existing breaks. Add new checks to this file for every new feature or fix.
+- The browser to use is Chromium, driven by Playwright (Python). It is a real browser with real layout, scrolling, tapping and dialogs. Use another simulated browser (jsdom, for example) only if Chromium cannot be started, and say so in the report.
+- The owner also does the hand checks in `MANUAL_TESTS.md`. They add to the simulated checks and never replace them.
+- Test at two sizes: phone 390 x 800 (with touch) and laptop 1280 x 800.
+- GitHub and the Worker are replaced by test copies, so no real commit is made and no real suggestion is sent. The site is served from a local folder with `data/tree.json` loaded from it.
+- This can check: layout (no sideways page scroll, what scrolls inside which box, whether a button is on screen), scrolling inside windows, menus for visitor, member and admin, forms and their refusals, what is sent to GitHub and to the Worker (one commit per save, nothing sent by a member to GitHub), and screenshots to look at.
+- This cannot check: the real GitHub and Cloudflare services, a real phone's touch behaviour and browser bars, fonts (the sandbox cannot load Google Fonts, so the "failed to load resource" font error is ignored), and anything that depends on how it looks to the owner. Those are in `MANUAL_TESTS.md`.
+- For a bug fix, also run the new test against the old files. It must fail there and pass on the fix.
+- When reporting, list what was checked and, separately, what could not be checked.
+
 ## Opening the site
 
 - [ ] `index.html` shows the welcome page with the centred "View the family tree" button above the "Help us complete the tree" box.
@@ -86,6 +98,9 @@ The short list of checks the owner does by hand, on real devices and the real se
 - [ ] After a member sends a suggestion, the tree is unchanged and no commit appears on GitHub.
 - [ ] As admin, the menu button shows a dot and "Review suggestions (N)".
 - [ ] Each card says who sent it and what would change. No birth year is shown.
+- [ ] A suggestion with a very long bio: the list scrolls inside the "Suggestions waiting" window, on a phone and on a laptop. The page behind does not move.
+- [ ] Reject and Approve stay visible at the bottom of the window while the card is on screen. With two or more cards, the last card's buttons are reachable by scrolling to the end.
+- [ ] A changed bio shows "Suggested" (new text) first, then "Current", with no arrow. A changed short field (name, place, work) still shows "old → new".
 - [ ] Approve adds or edits the person, creates one commit to `data/tree.json`, and the card disappears.
 - [ ] Reject removes the card and changes nothing.
 - [ ] "Member codes" can create, copy and remove a code. A removed code stops working.
@@ -136,7 +151,7 @@ The short list of checks the owner does by hand, on real devices and the real se
 - [ ] As a signed-in member, the menu shows exactly: Sign out, About this site.
 - [ ] Visitors and members see no backup download or load.
 - [ ] "About this site" is a blue underlined link, last, above the grey note.
-- [ ] The last line of the menu says "Version " and the current number (for example "Version 2.5.0"). Visitors, members and the admin all see it, on a phone and a laptop. It is small grey text, below "About this site", and does not change which buttons are shown.
+- [ ] The last line of the menu says "Version " and the current number (for example "Version 2.5.1"). Visitors, members and the admin all see it, on a phone and a laptop. It is small grey text, below "About this site", and does not change which buttons are shown.
 
 ## Data and backup
 

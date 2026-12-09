@@ -262,7 +262,7 @@ function genMap(){
   return g;
 }
 const byBorn=(a,b)=>(a.born??9999)-(b.born??9999)||a.name.localeCompare(b.name);
-const VERSION='2.5.0'; /* shown at the bottom of the menu: change it at every release */
+const VERSION='2.5.1'; /* shown at the bottom of the menu: change it at every release */
 const HOME_ID='p109'; /* Mugi Itoo: the page the site opens on */
 const rootId=()=>{if(!P.length)return null;const g=genMap();return [...P].sort((a,b)=>g[a.id]-g[b.id]||byBorn(a,b))[0].id};
 let toastT;
@@ -733,7 +733,7 @@ function describe(item){
     if(cur.born!==d.born)rows.push(['Year of birth','changed (not shown on the site)']);
     ch('Parents',names(cur.parents),names(d.parents));
     ch('Spouses',names([...cur.spouses].sort()),names([...d.spouses].sort()));
-    ch('Bio',cur.bio,d.bio);
+    if(String(cur.bio||'')!==String(d.bio||''))rows.push(['Bio',{next:d.bio||'(empty)',now:cur.bio||'(empty)'}]); /* long text: new first, then current, no arrow */
     if(!rows.length)rows.push(['Change','No difference from what is in the tree now.']);
   }
   return {title,rows};
@@ -744,7 +744,7 @@ function renderReview(){
   L.innerHTML=pending.map((it,i)=>{
     const x=describe(it);
     return `<div class="rv"><div class="rv-h"><b>${esc(x.title)}</b><span>From ${esc(it.name||'a member')}${it.at?', '+esc(when(it.at)):''}</span></div>
-      <dl>${x.rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+      <dl>${x.rows.map(r=>typeof r[1]==='object'?`<dt class="wide">${esc(r[0])}</dt><dd class="wide"><span class="rv-l">Suggested</span><span class="rv-t">${esc(r[1].next)}</span><span class="rv-l">Current</span><span class="rv-t">${esc(r[1].now)}</span></dd>`:`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
       <div class="rv-b"><button class="btn danger" type="button" data-rej="${i}">Reject</button>${x.broken?'':`<button class="btn primary" type="button" data-app="${i}">Approve</button>`}</div></div>`;
   }).join('');
 }
