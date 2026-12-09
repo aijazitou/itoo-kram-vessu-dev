@@ -15,6 +15,9 @@ The short list of checks the owner does by hand, on real devices and the real se
 - This cannot check: the real GitHub and Cloudflare services, a real phone's touch behaviour and browser bars, fonts (the sandbox cannot load Google Fonts, so the "failed to load resource" font error is ignored), and anything that depends on how it looks to the owner. Those are in `MANUAL_TESTS.md`.
 - For a bug fix, also run the new test against the old files. It must fail there and pass on the fix.
 - When reporting, list what was checked and, separately, what could not be checked.
+- The saved test scripts are in `tools/tests/`: `pt.py` (shared toolkit), `t_reg.py` (regression checks), `t_review.py` (review window checks) and `run_all.py` (runs both). Run them from the repository folder with `python tools/tests/run_all.py`. Screenshots go to `tools/tests/output/`, which is not committed.
+- One-time setup: `pip install playwright`, then `playwright install chromium`.
+- Every new feature or fix adds its checks to these scripts (or a new `t_*.py` file listed in `run_all.py`), so the next run covers it.
 
 ## Opening the site
 

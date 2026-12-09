@@ -169,7 +169,11 @@ body[data-view="list"] .crumb{display:none}
 .rv dl{display:grid;grid-template-columns:minmax(90px,30%) 1fr;gap:6px 12px;margin:0 0 12px;font-size:.92rem}
 .rv dt{color:var(--soft)}
 .rv dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
-.rv-b{display:flex;gap:10px}
+.rv dt.wide,.rv dd.wide{grid-column:1/-1}
+.rv dd.wide{margin-top:-2px}
+.rv-l{display:block;font-size:.78rem;font-weight:600;color:var(--soft);margin:6px 0 2px}
+.rv-t{display:block}
+.rv-b{display:flex;gap:10px;position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 0}
 .rv-b .btn{flex:1;min-height:44px}
 .cd{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .cd>div{flex:1;min-width:0}
@@ -187,6 +191,9 @@ dialog form{display:flex;flex-direction:column;max-height:92dvh}
 .dhead h2{font:700 1.3rem/1.15 var(--display)}
 .dclose{width:40px;height:40px;border-radius:12px;background:var(--paper);display:grid;place-items:center;font-size:1.3rem;line-height:1}
 .dbody{overflow-y:auto;padding:4px 20px 20px;flex:1}
+#reviewDlg[open]{display:flex;flex-direction:column}
+#reviewDlg .dbody{min-height:0;overscroll-behavior:contain;padding-bottom:0}
+#reviewDlg .rv:last-child{margin-bottom:20px}
 .dfoot{display:flex;gap:10px;padding:12px 20px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--mist)}
 .dfoot .btn{flex:1}
 .fld{margin-bottom:18px}
@@ -214,6 +221,7 @@ dialog form{display:flex;flex-direction:column;max-height:92dvh}
 .menuitems{padding:4px 20px 20px;display:grid;gap:10px}
 .menuitems .btn{justify-content:flex-start}
 .menuitems p{font-size:.85rem;color:var(--soft);margin:6px 2px 0}
+.menuitems p.version{font-size:.8rem}
 #toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:500;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:calc(100vw - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 

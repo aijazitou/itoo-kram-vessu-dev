@@ -4,14 +4,14 @@ The project's memory. Read this and `PROJECT_RULES.md` first. Update this file a
 
 To start a new chat, upload: `CONTEXT.md`, `PROJECT_RULES.md`, `TESTING.md`, `tree.html`, `style.css`, `worker/worker.js`. Add `data/tree.json` only if the task needs the real data.
 
-## Current state (8 December 2026)
+## Current state (9 December 2026)
 
-- Released: `v2.4.1: Menu tidy-up and tree line fix` (8 December 2026). The owner tested it by hand and everything looked OK. Before it: v2.4.0, which contains the work of v2.2.0 and v2.3.0.
-- Files: `index.html`, `tree.html` (no data inside), `style.css`, `data/tree.json` (the family data, 255 people when last seen), `worker/worker.js` and `worker/SETUP.md` (Cloudflare Worker for member suggestions), `tools/rename_surname.py` (one-off, already used), `tools/make_live.py` (builds the live files from the dev files; dev repository only), documents.
+- Released: `v2.5.1: Review screen scrolls` (9 December 2026). Before it: `v2.5.0: Version number in the menu` (9 December 2026) and `v2.4.1: Menu tidy-up and tree line fix` (8 December 2026).
+- Files: `index.html`, `tree.html` (no data inside), `style.css`, `data/tree.json` (the family data, 255 people when last seen), `worker/worker.js` and `worker/SETUP.md` (Cloudflare Worker for member suggestions), `tools/rename_surname.py` (one-off, already used), `tools/make_live.py` (builds the live files from the dev files; dev repository only), `tools/scripts/` (simulated-browser test scripts: `run_all.py`, `pt.py`, `t_reg.py`, `t_review.py`, and `README.md`), documents.
 - Root: Mugi Itoo (p109). Everyone else descends from him or married in.
 - The family data was damaged once: `data/tree.json` on GitHub contained only the text "Incoming branch content, verbatim." (a merge conflict). It was restored from GitHub history or from the 255-person copy. Do not push `data/tree.json` from the computer, and pull before every push.
 - Data facts: 176 of the 255 people have no year of birth (each is asked for one when edited). 123 people have only a father listed.
-- Tests: there is no saved test script. Each change was checked in a simulated browser (jsdom, GitHub and Worker mocked) with about 150 checks. Hand checks on a real phone and laptop are still the owner's job (`TESTING.md`).
+- Tests: saved in `tools/scripts/` (`run_all.py`, `pt.py`, `t_reg.py`, `t_review.py`). They run in a simulated Chromium browser (Playwright, GitHub and Worker mocked). Hand checks on a real phone and laptop are still the owner's job (`MANUAL_TESTS.md` and `TESTING.md`).
 
 ## Dev and live copies (set up 8 December 2026)
 
@@ -82,7 +82,7 @@ Full descriptions are in GitHub Issues. Copy the issue number here when it exist
 
 **After v2.4.1**
 - Close the GitHub issues for the connecting line bug and `tools/make_live.py`, if they are open.
-- Check that `live-build/` is in `.gitignore` in the dev repository.
+- Check that `live-build/` and `tools/scripts/output/` are in `.gitignore` in the dev repository.
 
 **Later release (feature, was v2.5.0, now moved)**
 - **Feature: Adoption, adoptive parents** (label enhancement). Rules are NOT agreed yet. All the open questions are in the issue. Do not build anything until the owner has answered them, and then put the agreed rules in `PROJECT_RULES.md`. Needs a Worker update in Cloudflare if members can suggest adoptive links. Issue number: to add.
@@ -101,7 +101,6 @@ Full descriptions are in GitHub Issues. Copy the issue number here when it exist
 ## Open questions
 
 - Safeguard idea: make the site refuse to save an empty or much smaller tree, so an empty save can never overwrite the data. Not built.
-- Save the test scripts in the repository (for example `tools/tests`) so a new chat can rerun them. Not done.
 - Manuscript pages 1 to 3 are still to be added. Suli (Sultan Ahmad) and his five children are held back until confirmed.
 - Other names (Mohd, Gh., Begum and so on) are not standardised yet (page 5 draft sheet "Names to standardise"). Needs the owner's approval per rename.
 - `README.md` says to keep the repository private; `PROJECT_RULES.md` says privacy is on hold and the repository is public. The owner should decide which is right. Privacy (private repository and Cloudflare Access) is on hold.
