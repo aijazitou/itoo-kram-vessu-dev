@@ -39,7 +39,7 @@ Open the Worker's address (it looks like `https://itoo-suggestions.<your-name>.w
 
 ## 6. Switch it on in the site
 
-1. In `tree.html`, find the line `const WORKER_URL='';` and put the Worker address between the quotes, with no trailing slash.
+1. In `tree.html`, find the line that starts `const WORKER_URL=` and put the Worker address between the quotes. The dev and live addresses are listed in `DEPLOY.md`.
 2. Commit and push, and wait for GitHub Pages to rebuild.
 
 ## 7. Start using it

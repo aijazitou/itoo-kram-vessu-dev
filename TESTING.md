@@ -15,7 +15,7 @@ The short list of checks the owner does by hand, on real devices and the real se
 - This cannot check: the real GitHub and Cloudflare services, a real phone's touch behaviour and browser bars, fonts (the sandbox cannot load Google Fonts, so the "failed to load resource" font error is ignored), and anything that depends on how it looks to the owner. Those are in `MANUAL_TESTS.md`.
 - For a bug fix, also run the new test against the old files. It must fail there and pass on the fix.
 - When reporting, list what was checked and, separately, what could not be checked.
-- The saved test scripts are in `tools/tests/`: `pt.py` (shared toolkit), `t_reg.py` (regression checks), `t_review.py` (review window checks) and `run_all.py` (runs both). Run them from the repository folder with `python tools/tests/run_all.py`. Screenshots go to `tools/tests/output/`, which is not committed.
+- The saved test scripts are in `tools/tests/`: `pt.py` (shared toolkit), `t_reg.py` (regression checks), `t_review.py` (review window checks) and `run_all.py` (runs both). Run them from the repository folder with `python tools/tests/run_all.py`. Screenshots go to `tools/tests/output/`, which `.gitignore` leaves out.
 - One-time setup: `pip install playwright`, then `playwright install chromium`.
 - Every new feature or fix adds its checks to these scripts (or a new `t_*.py` file listed in `run_all.py`), so the next run covers it.
 
@@ -139,6 +139,9 @@ The short list of checks the owner does by hand, on real devices and the real se
 - [ ] Approve applies a link or a new person and makes one commit. A link to a deleted person, or to a mother who is not the father's spouse, is refused and the card explains why.
 - [ ] An old "add a parent" suggestion shows "Can't be approved" and can only be rejected.
 
+- [ ] Add son or daughter: ticking several existing children, or Select all, then "Add N children" links them all. Admin: one commit. Member: one suggestion per child. A refused child means none is added.
+- [ ] If a member's send fails part way, the message says how many were sent and only the rest stay ticked.
+
 ## Connection rule
 
 - [ ] A new person with no father, mother or spouse is refused with the message about son or daughter or spouse.
@@ -158,14 +161,14 @@ The short list of checks the owner does by hand, on real devices and the real se
 
 ## Data and backup
 
-- [ ] The list shows the expected number of people (110 at the start, 255 on 5 December 2026, fewer after the cleanup in v2.4.0) and loads from `data/tree.json`.
+- [ ] The list shows the same number of people as `data/tree.json` and loads from `data/tree.json`.
 - [ ] "Download a backup file" works.
 - [ ] "Load a backup file" restores the tree from that file.
 - [ ] Reloading the page keeps saved changes (they come from `data/tree.json`).
 
 ## Dev and live copies
 
-Run this before copying from dev to live. `python tools/make_live.py --check <folder>` does the value and secret checks for you.
+Run this before copying from dev to live. The steps are in `DEPLOY.md`. `python tools/make_live.py --check <folder>` does the value and secret checks for you.
 
 - [ ] `python tools/make_live.py` (dry run) lists the 5 value changes and the colour change in `tree.html` and `index.html`, says "All checks passed on the live files" and writes nothing.
 - [ ] After `--write`, `live-build/` holds exactly `tree.html`, `style.css`, `index.html` and `worker/worker.js`.

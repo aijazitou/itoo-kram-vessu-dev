@@ -1,31 +1,6 @@
-# Project context
+# Project history
 
-This file is the project's memory. Update it after every discussion, so we do not need to go back through old chats. Rules that were agreed also go in `PROJECT_RULES.md`. Newest entries are at the bottom of the log.
-
-## Current state (6 December 2026)
-
-- Released: v2.1.0 (member suggestions). Built and tested, waiting for the owner's hand checks and release: v2.2.0 (year of birth, delete rule, surname, Worker year check), v2.3.0 (search and link people) and v2.4.0 (simpler person page, parents linked and never added). The changelog assumes they are released in that order. If v2.2.0 or v2.3.0 were never released separately, tell me and I will merge the entries.
-- The live data had 255 people when last uploaded (`data/tree.json`, surname already "Itoo"). 176 have no year of birth; each is asked for one when edited. 123 have only a father listed.
-- Root: Mugi Itoo (p109). 223 people descend from him and 30 more are spouses who married in. Two entries are outside that: Ahmad Bhat (p95) and a second "Ahad Bhat" (ahad-bhat-otje). See "Open questions".
-- Adoption is deliberately not built. A person has at most two parents. The owner will ask for it separately.
-
-## Decisions made
-
-- Delete exists for the admin only (button inside the edit form). It stays as it is. Members cannot delete. No restore: deleted is deleted. A confirmation message is enough.
-- Children stay if at least one parent remains. If the person is the only parent of a child, the children must be deleted first.
-- Adding a spouse from existing members already works (dropdown in the form). It stays as it is.
-- Year of birth is compulsory for add and edit, for admin and for member suggestions. It is never shown. If unknown, enter an approximate year.
-- Every feature needs the full `TESTING.md` run, not only the new feature's checks. Anything that could not be checked automatically is listed for the owner to test by hand.
-- `CONTEXT.md` is updated with everything we discuss.
-
-## Open questions
-
-- Deleting a person can leave a spouse with no connection (for example a wife with no parents and no children listed). Should that be blocked, as the connection rule does for edits? Not decided, so not built.
-- Suli (Sultan Ahmad) and five children are held back until confirmed.
-- Manuscript pages 1 to 3 are still to be added.
-- Names have not been standardised yet (page 5 draft sheet "Names to standardise").
-- `README.md` says to keep the repository private. `PROJECT_RULES.md` says privacy is on hold and the repository is public. These disagree; owner to decide which is right.
-- Privacy (private repository and Cloudflare Access) is on hold.
+The dated log of earlier work, oldest first. For old details only. The current state is in `CONTEXT.md`.
 
 ## Discussion log
 
@@ -126,10 +101,6 @@ This file is the project's memory. Update it after every discussion, so we do no
 - Not tested here (owner to check by hand on a phone and a laptop): how the new page looks (nothing is shown below the bio except the Edit button), that the bio never scrolls sideways, the Edit menu and the search box on a phone, real GitHub commits and the real Worker.
 - Deploy order: 1) paste the new `worker/worker.js` into Cloudflare (Edit code, Deploy); 2) push `tree.html`, `style.css` and the documents to GitHub; 3) hand-test: open a person, tap Edit, Add son or daughter (new child), Add spouse (existing and new), link a mother to a child, try Father and Mother in Edit details, send and approve a member suggestion.
 
-## Open questions (6 December 2026)
-
-- Data cleanup asked by the owner: "Remove Ahmad Bhat. Make Ahad Bhat son of Karim Itoo." The data is tangled: the real Ahad Bhat is p10 (born 1905, died 1956, wife Mukhti Itoo, five children, bio already says he was adopted by Khadim Ded, wife of Karim Itoo). He is recorded as the child of p95, which was originally just "Bhat" (father, with a wife p96). p95 was later renamed "Ahmad Bhat" (born 1939) and a second, empty "Ahad Bhat" (ahad-bhat-otje, no details) was added above him. Waiting for the owner to say: (1) is p10 the Ahad Bhat who becomes Karim Itoo's son (father only, since adoption is not built)? (2) delete p95 (Ahmad Bhat)? (3) delete the empty duplicate ahad-bhat-otje? Nothing has been changed in the data.
-
 ### 6 December 2026 (late): "the site does not load data / the tree is empty"
 
 - Owner reported the site shows no data and an empty tree. Nothing was changed in code.
@@ -147,3 +118,13 @@ This file is the project's memory. Update it after every discussion, so we do no
 - Added a "Releases and rollback" section to `PROJECT_RULES.md`: releases hold code only; roll back the code by copying back only `tree.html`, `style.css`, `index.html` and `worker/worker.js` (never a whole-repository reset); paste the release's `worker.js` into Cloudflare; roll the data back separately from the file's History; download a private backup file before each release.
 - Next: adoption (owner will ask separately).
 
+### 7 to 9 December 2026
+
+- Ahad Bhat data cleanup done (7 December): `p10` is now "Ab Ahad Itoo", with Khadim Ded (`p94`) as his only parent. `p95` and the empty duplicate were deleted.
+- A spouse with no parents and no children was approved as allowed (7 December). The old surname rule for adopted sons and ghar damaad was removed.
+- Dev and live copies set up (8 December). v2.4.1 released.
+- v2.5.0 (version number in the menu, manual tests) and v2.5.1 (review screen scrolls) built on 9 December. v2.5.1 is released and includes v2.5.0. The home button idea was dropped: the leaf button already goes to Mugi Itoo.
+
+### 10 December 2026
+
+- Documents trimmed and brought up to date, and unused styles removed from `style.css`. Details are in `CHANGELOG.md`, "Unreleased".

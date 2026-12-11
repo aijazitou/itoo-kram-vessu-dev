@@ -48,7 +48,7 @@
   <p class="pk-hint" id="pkHint"></p>
   <p class="err pk-err" id="pkErr" role="alert"></p>
   <div class="dbody pk-list" id="pkList"></div>
-  <div class="dfoot" id="pkFoot"><button class="btn primary" type="button" id="pkNew"></button></div>
+  <div class="dfoot" id="pkFoot"><button class="btn ghost" type="button" id="pkAll">Select all</button><button class="btn primary" type="button" id="pkAdd">Add</button><button class="btn primary" type="button" id="pkNew"></button></div>
 </dialog>
 <dialog id="choiceDlg" aria-labelledby="chTitle">
   <div class="dhead"><h2 id="chTitle"></h2></div>
@@ -920,6 +920,34 @@ async function commitLink(l,doneMsg){
   }
 }
 
+/* link several children to one parent. All are checked first. Admin: one commit. Member: one suggestion for each child. */
+async function linkChildren(p,ids){
+  const links=ids.map(id=>({rel:'parents',child:id,parents:[p.id]}));
+  for(const l of links){
+    const e=linkError(l);
+    if(e) return {error:e===STALE?'This refers to someone who is no longer in the tree.':`${BY[l.child].name}: ${e}`};
+  }
+  const n=links.length, word=n===1?'child':'children';
+  if(isAdmin()){
+    const snapshot=JSON.stringify(P);
+    links.forEach(l=>BY[l.child].parents.push(p.id));
+    if(!persist()){P=JSON.parse(snapshot).map(norm);reindex();return {stay:true}}
+    route();toast(`${n} ${word} added to ${first(p)}.`);return;
+  }
+  let sent=0;
+  try{
+    for(const l of links){
+      await sendLink(l);sent++;
+      PK&&PK.sel.delete(l.child);
+      if(PK)PK.people=PK.people.filter(c=>c.id!==l.child);   /* sent ones leave the list, so none is sent twice */
+    }
+    toast(`${n} ${word} sent for approval.`);
+  }catch(e){
+    if(e.status===401){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
+    return {error:(sent?`${sent} of ${n} sent. The rest were not: `:'')+e.message};
+  }
+}
+
 /* small question box that returns the answer */
 const choiceDlg=document.getElementById('choiceDlg');
 function askChoice(title,msg,buttons){
@@ -947,17 +975,36 @@ const pk=document.getElementById('picker'),pkQ=document.getElementById('pkQ'),pk
 let PK=null;
 function openPicker(o){
   PK=o;document.getElementById('pkTitle').textContent=o.title;document.getElementById('pkHint').textContent=o.hint||'';pkQ.value='';pkErr.textContent='';pkFoot.hidden=!o.onNew;
+  o.sel=new Set();o.busy=false;
   renderPicker();pk.showModal();pkQ.focus();
+}
+const pkMatches=()=>{
+  const q=pkQ.value.trim().toLowerCase();
+  const hit=p=>{if(!q)return true;const f=fatherOf(p);return p.name.toLowerCase().includes(q)||(!!f&&f.name.toLowerCase().includes(q))};
+  return PK.people.filter(hit).sort((a,b)=>a.name.localeCompare(b.name)||relText(a).localeCompare(relText(b))).slice(0,150);
+};
+/* the buttons under a list where several people can be ticked */
+function pkButtons(){
+  const multi=!!PK.onAddMany&&PK.people.length>0, all=document.getElementById('pkAll'), add=document.getElementById('pkAdd');
+  all.hidden=add.hidden=!multi;
+  pkNew.className='btn '+(multi?'ghost':'primary');
+  if(!multi)return;
+  const shown=pkMatches(), n=PK.sel.size;
+  all.textContent=shown.length&&shown.every(p=>PK.sel.has(p.id))?'Clear all':'Select all';
+  all.disabled=!shown.length||PK.busy;
+  add.textContent=n?`Add ${n} ${n===1?'child':'children'}`:'Add selected';
+  add.disabled=!n||PK.busy;
 }
 function renderPicker(){
   if(!PK)return;
   const q=pkQ.value.trim().toLowerCase();
-  const hit=p=>{if(!q)return true;const f=fatherOf(p);return p.name.toLowerCase().includes(q)||(!!f&&f.name.toLowerCase().includes(q))};
-  const list=PK.people.filter(hit).sort((a,b)=>a.name.localeCompare(b.name)||relText(a).localeCompare(relText(b)));
+  const list=pkMatches(), multi=!!PK.onAddMany;
+  const total=PK.people.length;
   pkList.innerHTML=list.length
-    ?list.slice(0,150).map(p=>`<button class="pkrow" type="button" data-pk="${esc(p.id)}">${avatar(p,40)}<span><span class="pkn">${esc(p.name)}</span><span class="pks">${esc(relText(p))}</span></span></button>`).join('')+(list.length>150?'<p class="hint">Keep typing to narrow the list.</p>':'')
+    ?list.map(p=>`<button class="pkrow" type="button" data-pk="${esc(p.id)}"${multi?` aria-pressed="${PK.sel.has(p.id)}"`:''}>${multi?'<span class="pktick" aria-hidden="true"></span>':''}${avatar(p,40)}<span><span class="pkn">${esc(p.name)}</span><span class="pks">${esc(relText(p))}</span></span></button>`).join('')+(total>150&&list.length===150?'<p class="hint">Keep typing to narrow the list.</p>':'')
     :`<p class="empty">${q?'No one in the list matches. ':(PK.empty||'No one in the tree can be chosen here. ')}${PK.onNew?'You can add them as a new person below.':''}</p>`;
   if(PK.onNew)pkNew.textContent=q?`+ Add “${pkQ.value.trim()}” as a new person`:'+ Add a new person';
+  pkButtons();
 }
 async function pkRun(fn){
   pkErr.textContent='';
@@ -967,7 +1014,23 @@ async function pkRun(fn){
   pk.close();
 }
 pkQ.addEventListener('input',()=>{pkErr.textContent='';renderPicker()});
-pkList.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b&&PK&&BY[b.dataset.pk])pkRun(()=>PK.onPick(BY[b.dataset.pk]))});
+pkList.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||!PK||PK.busy||!BY[b.dataset.pk])return;
+  if(!PK.onAddMany){pkRun(()=>PK.onPick(BY[b.dataset.pk]));return}
+  const id=b.dataset.pk, on=!PK.sel.has(id);
+  if(on)PK.sel.add(id);else PK.sel.delete(id);
+  b.setAttribute('aria-pressed',on);pkErr.textContent='';pkButtons();   /* no redraw, so the list stays where it was scrolled */
+});
+document.getElementById('pkAll').onclick=()=>{
+  const shown=pkMatches(), clear=shown.every(p=>PK.sel.has(p.id));
+  shown.forEach(p=>clear?PK.sel.delete(p.id):PK.sel.add(p.id));
+  pkErr.textContent='';renderPicker();
+};
+document.getElementById('pkAdd').onclick=async()=>{
+  const o=PK;if(!o||o.busy||!o.sel.size)return;
+  o.busy=true;pkButtons();
+  await pkRun(()=>o.onAddMany([...o.sel]));
+  o.busy=false;if(PK===o)renderPicker();
+};
 pkNew.addEventListener('click',()=>{if(PK&&PK.onNew)pkRun(()=>PK.onNew(pkQ.value.trim()))});
 document.getElementById('pkClose').onclick=()=>pk.close();
 pk.addEventListener('close',()=>{PK=null});
@@ -993,15 +1056,14 @@ async function startAdd(kind,p){
   const T=kind==='spouse'?`Add a spouse for ${f}`:`Add a son or daughter of ${f}`;
   const people=kind==='spouse'?spouseCands({id:p.id,g:p.g,parents:p.parents}):childCands(p.id);
   openPicker({title:T,people,
-    hint:kind==='spouse'?'Choose someone already in the tree, or add a new person (for example from another family).':'The list shows sons and daughters who are missing this parent. Or add a new person.',
+    hint:kind==='spouse'?'Choose someone already in the tree, or add a new person (for example from another family).':'Tick the sons and daughters who are missing this parent, then tap Add. Or add a new person.',
+    onAddMany:kind==='child'?ids=>linkChildren(p,ids):null,
     onPick:async q=>{
       if(kind==='spouse'){
         const e=checkSpouse(p.id,q.id); if(e) return {error:e};
         if(!(await confirmExtraSpouse(p,q))) return {stay:true};
         return commitLink({rel:'spouse',a:p.id,b:q.id},`${q.name} is now a spouse of ${f}.`);
       }
-      const e=checkParents(q.id,[p.id]); if(e) return {error:e};
-      return commitLink({rel:'parents',child:q.id,parents:[p.id]},`${q.name} is now a son or daughter of ${f}.`);
     },
     onNew:async name=>{
       if(kind==='spouse'){

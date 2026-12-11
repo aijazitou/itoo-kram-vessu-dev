@@ -2,6 +2,13 @@
 
 All notable changes are listed here, newest first.
 
+## Unreleased
+
+- Add son or daughter: tick several existing children (or Select all) and add them in one step. The admin gets one commit. A member sends one suggestion for each child. The Worker is unchanged.
+- Removed styles from `style.css` that the person page stopped using in v2.4.0. Nothing looks different.
+- Documents trimmed and brought up to date. Dev and live details moved to the new `DEPLOY.md`.
+- The test scripts belong in `tools/tests/`. Added `.gitignore` so `live-build/` and test screenshots are not committed.
+
 ## v2.5.1: Review screen scrolls (9 December 2026)
 
 - Fixed: on the "Suggestions waiting" screen a long suggestion could not be scrolled, so Reject and Approve were out of reach, on phones and laptops. The list now scrolls inside the window.
