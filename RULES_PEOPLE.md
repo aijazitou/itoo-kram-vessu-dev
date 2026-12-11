@@ -1,0 +1,52 @@
+# Rules about people
+
+Adding and linking people, the connection rule, years, deleting, and names. The general rules are in `PROJECT_RULES.md`.
+
+## Adding and linking
+
+- The only ways to add someone are Add spouse and Add son or daughter in the Edit menu. They fill in the family links automatically. Spouse links are always two-way.
+- There is no "Add parent", no "Add brother or sister" and no "+ Add a person" button. A father or mother is never added as a new person.
+- Both open one search box. Typing matches any part of a name and also the father's name. Each person is listed with "Son of …" or "Daughter of …" (a person with no parents listed shows "Wife of …" or "Husband of …"). No birth years or places are shown.
+- Tapping a person already in the tree links them at once, without asking for a name or a year of birth. The last button, "+ Add '<typed name>' as a new person", opens the full form with the name filled in. A new person still needs a year of birth.
+- Spouse list hides: the person, all their ancestors and descendants, their brothers and sisters, their current spouses, and people of the same gender. There is no warning for cousins: marriage between cousins is allowed. A new spouse can be from another family. A new spouse's own parents, brothers and sisters can never be added: they appear only through the spouse link.
+- Choosing a spouse who already has a spouse, or for a person who already has one, asks for confirmation before adding an additional spouse.
+- A son or daughter can be added to a father or to a mother. A new child gets this person as a parent, plus this person's spouse as the other parent if there is exactly one. With more than one spouse the site asks who the other parent is, or "Not listed". With no spouse the child has only this one parent.
+- The son or daughter list also offers existing children who have only one parent, when this person is that parent's spouse. Tapping a row only ticks it. Several can be ticked (or Select all) and added together with "Add N children". All are checked first; if one is refused, none is added and the message names the child. The admin gets one commit. A member sends one suggestion per child.
+- The father and mother of one person must already be husband and wife: a mother can only be linked if she is already the spouse of the father. Add her as his spouse first. A person may have only a father or only a mother listed, and never more than one father and one mother.
+- The Edit form uses the same search box for Father, Mother and Spouses. Once one parent is chosen, only that person's spouses are offered for the other. The Spouses list and the Father and Mother fields are not shown when adding a new spouse.
+- Age rule: a parent can't be younger than their child. The same year is allowed. The check is skipped when either year is missing. The message does not show years. It is checked when linking, in the form, and when the admin approves. Only new or changed links are checked, so older entries can still be edited.
+- Members can link people too. This is sent as a "link" suggestion (no year needed). The admin approves it, and every rule is checked again against the current tree. A link that points to someone who is no longer in the tree can't be approved.
+- Adoption is not part of the tree yet. It will be added separately, by the owner's decision.
+
+## Connection rule
+
+- The root of the tree is Mugi Itoo (p109). Everyone else must descend from him, or be a spouse who married in.
+- A new person can only be a son or daughter of someone already in the tree, or a spouse of someone already in the tree.
+- The form refuses to save a new person with no father, mother or spouse. The message says to open the relative's page, tap Edit, and choose Add son or daughter or Add spouse.
+- An existing person cannot be edited so that they end up with no connection at all (no parents, no spouse and no children).
+- The rule is checked twice: when the form is saved and again inside the save function. The Worker also refuses a new person with no parent or spouse, and an "add a parent" suggestion from an older version of the site can't be approved.
+- The rule keeps strangers from being added as stray entries. It does not check whether a person really belongs to the clan; the admin's approval does that.
+- "+ Add the first person" appears only when the tree is empty (which needs `SHOW_RESET_TOOLS` set to `true`) and needs no connection.
+
+## Year of birth
+
+- The year of birth is compulsory whenever a person is added or edited, by the admin or in a member's suggestion. It must be four digits and not in the future. Linking an existing person needs no year.
+- If the exact year is not known, an approximate year is entered. The form says so, and explains that the year is never shown and is used only to keep the family in chronological order.
+- The rule is checked in the form, inside the save function, and when the admin approves a suggestion (a suggestion with no year cannot be approved and must be rejected). The Worker also refuses a suggestion with no year, so the rule holds even with an old copy of the page.
+- People who were added without a year are asked for one the next time they are edited.
+
+## Deleting
+
+- Only the admin can delete a person. Members cannot. A deleted person is gone: there is no restore option.
+- The admin is asked to confirm. The message says it cannot be undone.
+- If the person has children, they stay in the tree as long as they have another parent listed. The link to the deleted person is removed.
+- A person cannot be deleted while any child has no other parent. The admin must delete those children first. The message names them. This is checked in the Delete button and again inside the delete function.
+- Deleting someone can leave a spouse with no parents and no children. This is allowed and approved by the owner. It is not blocked.
+
+## Names
+
+- The surname is spelled only "Itoo" (not Yetoo, Yatoo or Eatoo). Person IDs (for example `rayaan-rasool-yetoo-1110`) are internal, never shown, and are not renamed, because links depend on them.
+- Muhammad variants are written "Mohd". Ghulam variants are written "Gh.". Abdul is written in full.
+- "Begum" is added only to a woman who has no surname (for example Jana Begum). A woman who already has a surname keeps it (for example Inunnoor Rasool Itoo).
+- Pet names and notes from the manuscripts go in the bio (for example "Known as Momi").
+- Do not change existing names without the owner's approval. New entries follow this standard.

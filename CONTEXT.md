@@ -2,12 +2,19 @@
 
 Current state and open items only. Rules go in `PROJECT_RULES.md`, finished work in `CHANGELOG.md`, old discussion in `CONTEXT-HISTORY.md`.
 
-To start a new chat, upload `CONTEXT.md`, `PROJECT_RULES.md`, `TESTING.md`, `tree.html`, `style.css` and `worker/worker.js`. Add `DEPLOY.md` for a release, and `data/tree.json` only if the task needs the real data.
+To start a new chat, upload `CONTEXT.md`, `PROJECT_RULES.md` and `tree.html`. Add only what the task needs:
+
+- `style.css` for look and layout.
+- `RULES_PEOPLE.md` for adding, linking, years, deleting or names. `RULES_SAVING.md` for saving, the admin or suggestions.
+- `TESTING.md` and `tools/tests/pt.py` plus the one test script for the area, only when new checks must be written.
+- `worker/worker.js` for Worker changes. `DEPLOY.md` for a release. `data/tree.json` only for data tasks.
+
+Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL lines. One change per chat.
 
 ## Current state (10 December 2026)
 
 - Released and live: `v2.5.1: Review screen scrolls`.
-- In dev, not released: document clean-up and removal of unused styles (`CHANGELOG.md`, "Unreleased").
+- In dev, not released (see `CHANGELOG.md`, "Unreleased"): add several children at once, full name in About, new tests, shorter rules files.
 - Open the data file for current counts. Many people still have no year of birth.
 
 ## To do

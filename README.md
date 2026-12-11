@@ -1,31 +1,29 @@
-# Tools
+# Qom-i-ITOO Vessu
 
-Dev repository only.
+Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India.
 
-## Tests (`tools/tests/`)
+## How it works
 
-Run the site in headless Chromium at phone (390 × 800) and laptop (1280 × 800) sizes. GitHub and the Worker are replaced by test copies, so nothing real is saved or sent. What they can and cannot check is in `TESTING.md`.
+- The family data is in `data/tree.json`. The admin signs in from the menu and every save is committed to that file.
+- Family members with a personal code can suggest new people, edits and links. Suggestions wait in a Cloudflare Worker until the admin approves them.
 
-- `run_all.py`: runs all tests and gives a summary.
-- `pt.py`: shared toolkit. Serves the repository folder on port 8765.
-- `t_reg.py`: regression checks.
-- `t_review.py`: the "Suggestions waiting" screen.
+## Files
 
-Setup, once:
+- `index.html`: welcome page.
+- `tree.html` and `style.css`: the family tree.
+- `data/tree.json`: the family data.
+- `worker/`: the Cloudflare Worker for suggestions. Setup steps are in `worker/SETUP.md`.
+- `tools/`: `make_live.py` and the tests in `tools/tests/`. See `tools/README.md` (dev repository only).
 
-```bash
-pip install playwright
-playwright install chromium
-```
+## Documents
 
-Run from the repository folder:
+- `CONTEXT.md`: current state and open items.
+- `PROJECT_RULES.md`: the core rules. `RULES_PEOPLE.md` and `RULES_SAVING.md`: rules for people, and for saving and suggestions.
+- `TESTING.md` and `MANUAL_TESTS.md`: automatic and hand checks.
+- `DEPLOY.md`: dev and live copies, releases and rollback.
+- `CHANGELOG.md`: changes by version.
+- `CONTEXT-HISTORY.md`: old log.
 
-```bash
-python tools/tests/run_all.py
-```
+## Privacy
 
-Failed checks print as `FAIL <name>`. Screenshots go to `tools/tests/output/`.
-
-## Building the live files (`make_live.py`)
-
-The steps are in `DEPLOY.md`. Options: `--source DIR` (the dev folder) and `--out DIR` (output folder, `live-build/` by default).
+This tree holds personal details of family members. The repository and the site are public for now, so anyone with the link can read them. Restricting access is planned. See "Privacy and data rules" in `PROJECT_RULES.md`.

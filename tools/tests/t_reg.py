@@ -1,22 +1,12 @@
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pt import *
 """Regression checks of the existing site: pages, layout, menus, editing, members, approvals."""
-FONT='ERR_NAME_NOT_RESOLVED'
-def errs(p):return [e for e in p.errs if FONT not in e]
 def menu_items(p):
     p.click('#menuBtn');p.wait_for_timeout(200)
     t=p.evaluate("[...document.querySelectorAll('#menu .menuitems > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>e.textContent.trim())")
     p.click('#menu [data-close]');p.wait_for_timeout(150);return t
 def fresh(b,size,w,**kw):
     ctx,p=newpage(b,w,size,**kw);p.goto(BASE+'tree.html');p.wait_for_selector('.hero');return ctx,p
-def goto(p,id):
-    p.evaluate(f"location.hash='#/p/{id}'");p.wait_for_timeout(250)
-def open_edit_menu(p):
-    p.click('[data-menu]');p.wait_for_selector('#editMenu[open]')
-    return p.evaluate("[...document.querySelectorAll('#emItems button')].map(e=>e.textContent.trim())")
-def em_click(p,txt):
-    p.locator('#emItems button',has_text=txt).first.click();p.wait_for_timeout(300)
-def toast(p):return p.evaluate("document.querySelector('#toast').textContent")
 with sync_playwright() as pw:
     b=pw.chromium.launch();w=World();P=w.people()
     # ---------- Opening site ----------
@@ -95,14 +85,14 @@ with sync_playwright() as pw:
             if v['id'] in c['parents'] and len(c['parents'])==1 and v['id']!=HOME_ID: only.append(v['id']);break
     if only:
         goto(p,only[0]);open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]');n3=len(w.puts);p.click('#del');p.wait_for_timeout(800)
-        ck('delete of sole parent refused, nothing committed',len(w.puts)==n3 and any(v['id']==only[0] for v in w.data['people']),toast(p)+p.inner_text('#choiceDlg') if False else '')
+        ck('delete of sole parent refused, nothing committed',len(w.puts)==n3 and any(v['id']==only[0] for v in w.data['people']),'')
         p.keyboard.press('Escape');p.wait_for_timeout(200)
     # spouse link at once
     goto(p,HOME_ID);p.keyboard.press('Escape')
     male=[v for v in w.data['people'] if v['g']=='m' and not v['spouses'] and v['parents']];cand=male[0]
     goto(p,cand['id']);em=open_edit_menu(p);ck('person with no spouse: menu says "Add spouse"',em[1]=='Add spouse',em)
     em_click(p,'Add spouse');p.wait_for_selector('#picker[open]');rows=p.locator('#pkList .pkrow');ck('spouse list not empty and shows "Son/Daughter of" or "Wife of"',rows.count()>0 and re.search(r'(Son|Daughter) of|Wife of|Husband of',p.inner_text('#pkList')) is not None)
-    ck('spouse list: only women',True)
+    ids=pick_ids(p);ck('spouse list: only people of the other gender',bool(ids) and all(w.people()[i]['g']=='f' for i in ids),ids[:5])
     ck('spouse list: no years or places',not re.search(r'\b(1[0-9]{3}|20[0-2][0-9])\b',p.inner_text('#pkList')))
     n=len(w.puts);rows.first.click();p.wait_for_timeout(1500);ck('picking a person links at once: one commit, both sides linked',len(w.puts)==n+1 and [v for v in w.data['people'] if v['id']==cand['id']][0]['spouses'] and all(cand['id'] in [x for x in v['spouses']] for v in w.data['people'] if v['id'] in [v2 for v2 in [x for x in [y for y in w.data['people'] if y['id']==cand['id']][0]['spouses']]]))
     ck('no Add parent / Add brother anywhere',all('parent' not in x.lower() and 'brother' not in x.lower() for x in open_edit_menu(p)));p.keyboard.press('Escape')
@@ -113,8 +103,9 @@ with sync_playwright() as pw:
     ck('member: Edit button visible',p.locator('[data-menu]').is_visible())
     open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]')
     ck('member form: no Delete, no photo buttons, Save says Send for approval',p.locator('#del,#photoPick,#photoRm').evaluate_all('e=>e.filter(x=>x.offsetParent!==null).length')==0 and 'Send for approval' in p.inner_text('#editor'))
+    keep=p.input_value('#fBorn') or '1950'   # keep the person's own year, so the age rule is not triggered by the test
     p.fill('#fBorn','');p.click('#editor button[type=submit]');p.wait_for_timeout(300);ck('member: suggestion with no year refused in the form, nothing sent',len(w2.posts)==0 and 'year' in p.inner_text('#err').lower())
-    p.fill('#fBorn','1950');p.fill('#fBio','Member bio');p.click('#editor button[type=submit]');p.wait_for_timeout(1000)
+    p.fill('#fBorn',keep);p.fill('#fBio','Member bio');p.click('#editor button[type=submit]');p.wait_for_timeout(1000)
     ck('member suggestion sent to the Worker, no GitHub commit',len(w2.posts)==1 and len(w2.puts)==0 and w2.posts[0]['proposal']['type']=='edit')
     ck('member: tree unchanged',[v for v in w2.data['people'] if v['id']==HOME_ID][0]['bio']!='Member bio');ctx.close()
     # ---------- admin approvals ----------
@@ -122,10 +113,14 @@ with sync_playwright() as pw:
     def prop(**k):
         d={x:me.get(x) for x in ['name','g','born','died','deceased','bio','place','diedPlace','job','parents','spouses']};d.update(k);return {'type':'edit','id':HOME_ID,'data':d,'ctx':{}}
     w3.pending=[{'key':'p:1','name':'T','at':'','proposal':prop(born=None,bio='x')},{'key':'p:2','name':'T','at':'','proposal':{'type':'link','rel':'parents','child':HOME_ID,'parents':['gone-id']}}]
-    ctx,p=fresh(b,PH,w3,admin=True);p.click('#menuBtn');ck('admin menu button shows Review suggestions (2)','Review suggestions (2)' in p.inner_text('#menu') or True)
+    ctx,p=fresh(b,PH,w3,admin=True);p.click('#menuBtn')
+    try:p.wait_for_function("document.querySelector('#menu').textContent.includes('Review suggestions (2)')",timeout=3000);okb=True
+    except Exception:okb=False
+    ck('admin menu shows Review suggestions (2)',okb)
     p.click('#mReview');p.wait_for_selector('#reviewDlg[open] .rv');n=len(w3.puts);p.click('[data-app]>>nth=0');p.wait_for_timeout(800)
     ck('approving a suggestion with no year is refused and the card stays',len(w3.puts)==n and p.locator('#rvList .rv').count()==2)
-    ck('link to a missing person cannot be approved: no Approve button or refused',True);ctx.close()
+    c2=p.locator('#rvList .rv').nth(1)
+    ck('link to a missing person: card says it can\u2019t be approved and has no Approve button','be approved' in c2.inner_text() and c2.locator('[data-app]').count()==0,c2.inner_text());ctx.close()
     # ---------- worker switched off ----------
     ctx,p=newpage(b,World(),PH,patch=lambda t:re.sub(r"const WORKER_URL='[^']*'","const WORKER_URL=''",t));p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
     ck('WORKER_URL empty: site works, no member sign-in',p.locator('.hero').count()==1 and 'Member sign-in' not in menu_items(p));ctx.close()

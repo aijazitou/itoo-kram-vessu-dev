@@ -1,0 +1,31 @@
+# Rules about saving, the admin and suggestions
+
+The general rules are in `PROJECT_RULES.md`.
+
+## Saving and admin
+
+- Visitors can only read the tree. Edit, Delete and backup actions are hidden from them, and the code refuses them too.
+- Only the admin can change the tree. The admin signs in from the menu by pasting a GitHub access token. The token is kept only in that browser (localStorage) and must never be written into any file, committed, or shared.
+- The token should be a fine-grained token limited to this one repository, with "Contents: Read and write" only, and it should expire (for example after 90 days).
+- Each save by the admin is one commit to `data/tree.json` on branch `main`, using the GitHub API. The admin reads the data through the API, so changes show at once. Visitors see them after GitHub Pages rebuilds, usually within a minute or two.
+- If a save fails, the site says so and keeps retrying on the next change. The browser warns before leaving with unsaved changes.
+- Photos are stored inside `data/tree.json` as small pictures (about 360 pixels). Keep them small. If the file grows past about 1 MB, move photos to separate files.
+
+## Suggestions and approval
+
+- Family members can suggest changes only if the admin gave them a personal member code. One code per person. The admin can remove a code at any time. A code works on any number of devices, by choice, to keep things simple. A code that has spread is removed and replaced.
+- Members can suggest a new person, an edit of details, or a link between people already in the tree. They cannot delete anyone, load backups, or add photos. Photos are never sent with a suggestion; the admin adds them.
+- A suggestion never changes the tree. It waits in a private list on Cloudflare (Workers KV) until the admin approves it. Only the admin can approve or reject. A suggestion that points to someone no longer in the tree cannot be approved.
+- Approving applies the change in the admin's browser and saves it to `data/tree.json` with the admin's GitHub token. The Worker never receives that token. The Worker uses a separate secret, ADMIN_KEY, for the review list and member codes. A suggestion is kept (not deleted) if saving to GitHub fails during approval.
+- The review screen does not show anyone's year of birth. For edits it only says that the year of birth changed.
+- The review window scrolls inside itself, so a long suggestion never hides its buttons. Reject and Approve stay at the bottom of the window while a card is on screen. A changed bio is shown as "Suggested" (new) first, then "Current", without an arrow. Short fields show "old → new".
+- Everything uses free plans only: GitHub Pages and Cloudflare Workers and KV. Do not add anything that needs a paid plan.
+- The Worker's settings live in Cloudflare, not in the repository: the KV binding named `KV`, the variable `SITE_ORIGIN`, and the secret `ADMIN_KEY`. Never write `ADMIN_KEY` or any token into a file.
+- If `WORKER_URL` in `tree.html` is empty, the site works without member features.
+- If `worker/worker.js` changes, paste it into Cloudflare (Edit code, Deploy) before pushing the site. Pushing to GitHub does not update the Worker. The Worker must keep accepting what older versions of the site send.
+
+## Ideas not built (only if needed)
+
+- Move photos out of `data/tree.json` into separate files if the file grows past about 1 MB.
+- Member codes with an expiry date, a "last used" date, or a limit on sign-ins.
+- Phone notification when a suggestion arrives (for example ntfy.sh).

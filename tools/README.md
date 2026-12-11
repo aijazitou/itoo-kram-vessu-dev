@@ -24,6 +24,10 @@ Run from the repository folder:
 python tools/tests/run_all.py
 ```
 
+```bash
+python tools/tests/run_all.py --verbose
+```
+
 Failed checks print as `FAIL <name>`. Screenshots go to `tools/tests/output/`.
 
 ## Building the live files (`make_live.py`)
