@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- The "About" heading and the empty-bio message now use the full name (for example "About Gh. Nabi Itoo"), not just the first word.
 - Add son or daughter: tick several existing children (or Select all) and add them in one step. The admin gets one commit. A member sends one suggestion for each child. The Worker is unchanged.
 - Removed styles from `style.css` that the person page stopped using in v2.4.0. Nothing looks different.
 - Documents trimmed and brought up to date. Dev and live details moved to the new `DEPLOY.md`.

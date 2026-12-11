@@ -341,7 +341,7 @@ function renderPerson(p){
   const par=p.parents.map(i=>BY[i]).filter(Boolean);
   const sps=p.spouses.map(i=>BY[i]).filter(Boolean);
   const ch=kids(p.id).sort(byBorn), sib=siblings(p).sort(byBorn);
-  const bioHTML=p.bio?`<p>${esc(p.bio)}</p>`:`<p class="none">No bio has been written for ${esc(first(p))} yet.</p>`;
+  const bioHTML=p.bio?`<p>${esc(p.bio)}</p>`:`<p class="none">No bio has been written for ${esc(p.name)} yet.</p>`;
   return `
   <div class="hero">
     ${avatar(p)}
@@ -350,7 +350,7 @@ function renderPerson(p){
   <div class="sheet"><div class="inner">
     ${head('Family tree')}
     ${treeHTML(p,par,sps,sib,ch)}
-    ${head('About '+esc(first(p)))}
+    ${head('About '+esc(p.name))}
     <div class="bio">${bioHTML}</div>
     <div class="editbar edit-ui"><button class="btn primary" type="button" data-menu="${p.id}">Edit</button></div>
   </div></div>`;

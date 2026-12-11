@@ -1,29 +1,31 @@
-# Qom-i-ITOO Vessu
+# Tools
 
-Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India.
+Dev repository only.
 
-## How it works
+## Tests (`tools/tests/`)
 
-- The family data is in `data/tree.json`. The admin signs in from the menu and every save is committed to that file.
-- Family members with a personal code can suggest new people, edits and links. Suggestions wait in a Cloudflare Worker until the admin approves them.
+Run the site in headless Chromium at phone (390 × 800) and laptop (1280 × 800) sizes. GitHub and the Worker are replaced by test copies, so nothing real is saved or sent. What they can and cannot check is in `TESTING.md`.
 
-## Files
+- `run_all.py`: runs all tests and gives a summary.
+- `pt.py`: shared toolkit. Serves the repository folder on port 8765.
+- `t_reg.py`: regression checks.
+- `t_review.py`: the "Suggestions waiting" screen.
 
-- `index.html`: welcome page.
-- `tree.html` and `style.css`: the family tree.
-- `data/tree.json`: the family data.
-- `worker/`: the Cloudflare Worker for suggestions. Setup steps are in `worker/SETUP.md`.
-- `tools/`: `make_live.py` and the tests in `tools/tests/`. See `tools/README.md` (dev repository only).
+Setup, once:
 
-## Documents
+```bash
+pip install playwright
+playwright install chromium
+```
 
-- `CONTEXT.md`: current state and open items.
-- `PROJECT_RULES.md`: the rules.
-- `TESTING.md` and `MANUAL_TESTS.md`: automatic and hand checks.
-- `DEPLOY.md`: dev and live copies, releases and rollback.
-- `CHANGELOG.md`: changes by version.
-- `CONTEXT-HISTORY.md`: old log.
+Run from the repository folder:
 
-## Privacy
+```bash
+python tools/tests/run_all.py
+```
 
-This tree holds personal details of family members. The repository and the site are public for now, so anyone with the link can read them. Restricting access is planned. See "Privacy and data rules" in `PROJECT_RULES.md`.
+Failed checks print as `FAIL <name>`. Screenshots go to `tools/tests/output/`.
+
+## Building the live files (`make_live.py`)
+
+The steps are in `DEPLOY.md`. Options: `--source DIR` (the dev folder) and `--out DIR` (output folder, `live-build/` by default).
