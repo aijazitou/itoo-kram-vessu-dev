@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-11T13:56:03.419Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-11T13:56:13.108Z",
 "people":[
 {"id":"p1","name":"Aijaz Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null,"place":"Vessu","diedPlace":"","job":"Government Employee, Handicrafts Department"},
@@ -41,7 +41,7 @@
 {"id":"p38","name":"Zubair Shoaq","g":"m","born":null,"died":null,"deceased":false,"parents":["p12","p31"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p39","name":"Habeebullah Itoo","g":"m","born":null,"died":null,"deceased":true,"parents":[],"spouses":["p13"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p40","name":"Zainab Begum","g":"f","born":1950,"died":null,"deceased":false,"parents":["p13"],"spouses":[],"bio":"Married in Hanji Pora.","photo":null,"place":"Vessu","diedPlace":"","job":""},
-{"id":"p41","name":"Gh. Mohi-ud-din Itoo","g":"m","born":1956,"died":null,"deceased":false,"parents":["p39","p13"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
+{"id":"p41","name":"Gh. Mohi-ud-din Itoo","g":"m","born":1956,"died":null,"deceased":false,"parents":["p13"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p42","name":"Mohd Yousuf Itoo","g":"m","born":1960,"died":null,"deceased":false,"parents":["p39","p13"],"spouses":[],"bio":"Mohd Yousuf Itoo was adopted by the paternal aunt of his mother Saja Begum.\n\nHe was raised up in Habba Kadal Srinagar by Zoon Ded (paternal aunt of his mother Saja Begum).\n\nHe moved to Vessu and currently lives in Vessu.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p43","name":"Bashir A Itoo","g":"m","born":1958,"died":null,"deceased":false,"parents":["p39","p13"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p44","name":"Nazir A Itoo","g":"m","born":1959,"died":null,"deceased":false,"parents":["p39","p13"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
