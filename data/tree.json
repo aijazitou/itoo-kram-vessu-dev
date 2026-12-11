@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-11T20:54:00.378Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-11T20:54:11.392Z",
 "people":[
 {"id":"p1","name":"Aijaz Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null,"place":"Vessu","diedPlace":"","job":"Government Employee, Handicrafts Department"},
@@ -128,7 +128,7 @@
 {"id":"p131","name":"Gh. Rasool Itoo","g":"m","born":1950,"died":null,"deceased":false,"parents":["p128"],"spouses":[],"bio":"Had no children.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p132","name":"Mohd Abdullah Itoo","g":"m","born":1930,"died":null,"deceased":true,"parents":["p116"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p133","name":"Abdul Kabir Itoo","g":"m","born":1938,"died":null,"deceased":true,"parents":["p116"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
-{"id":"p134","name":"Ab Ahad Itoo","g":"m","born":1935,"died":null,"deceased":true,"parents":["p116"],"spouses":[],"bio":"Abdul Ahad Itoo died childless.","photo":null,"place":"","diedPlace":"","job":""},
+{"id":"p134","name":"Abdul Ahad Itoo","g":"m","born":1935,"died":null,"deceased":true,"parents":["p116"],"spouses":[],"bio":"Abdul Ahad Itoo died childless.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p137","name":"Qadir Itoo","g":"m","born":null,"died":null,"deceased":false,"parents":["p117"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p138","name":"Jana Begum","g":"f","born":1920,"died":null,"deceased":false,"parents":["p117"],"spouses":["p121"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p139","name":"Zeba Begum","g":"f","born":1935,"died":null,"deceased":false,"parents":["p117"],"spouses":["p129"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
