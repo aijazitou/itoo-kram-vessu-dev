@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-11T20:11:22.856Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-11T20:48:46.478Z",
 "people":[
 {"id":"p1","name":"Aijaz Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null,"place":"Vessu","diedPlace":"","job":"Government Employee, Handicrafts Department"},
@@ -234,7 +234,7 @@
 {"id":"ab-ahad-itoo-fst7","name":"Ab Ahad Itoo","g":"m","born":null,"died":null,"deceased":true,"parents":["p124","p122"],"spouses":[],"bio":"Commonly called Ahad Kak. He was a teacher.\n\nAhad Kak adopted Manzoor Ahmad.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"gousia-sb0e","name":"Gousia","g":"f","born":null,"died":null,"deceased":false,"parents":["p68","p25"],"spouses":["p7"],"bio":"","photo":null,"place":"Haiblishi","diedPlace":"","job":""},
 {"id":"rayaan-rasool-yetoo-1110","name":"Rayaan Rasool Itoo","g":"m","born":2025,"died":null,"deceased":false,"parents":["p7","gousia-sb0e"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
-{"id":"gh-mohd-itoo-6sp5","name":"Gh. Mohd Itoo","g":"m","born":1942,"died":null,"deceased":true,"parents":["p116"],"spouses":[],"bio":"","photo":null,"place":"Vessu","diedPlace":"","job":""},
+{"id":"gh-mohd-itoo-6sp5","name":"Gh. Mohd Itoo","g":"m","born":1942,"died":null,"deceased":true,"parents":["p116"],"spouses":["haseena-begum-9lxd"],"bio":"","photo":null,"place":"Vessu","diedPlace":"","job":""},
 {"id":"rafiya-kvle","name":"Rafiya Yousuf","g":"f","born":1986,"died":null,"deceased":false,"parents":["p42"],"spouses":["p6"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"aafiya-738c","name":"Aafiya Yousuf","g":"f","born":1987,"died":null,"deceased":false,"parents":["p42"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"fiaz-un-nissa-btsy","name":"Faiz un Nissa","g":"m","born":1995,"died":null,"deceased":false,"parents":["p42"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
@@ -285,6 +285,7 @@
 {"id":"mohd-ibrahim-itoo-bmtj","name":"Mohd Ibrahim Itoo","g":"m","born":1938,"died":null,"deceased":true,"parents":["p10","p11"],"spouses":[],"bio":"Mohd Ibrahim died very young, at only 13 months.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"gh-rasool-itoo-jn8y","name":"Gh Rasool Itoo","g":"m","born":1939,"died":null,"deceased":true,"parents":["p10","p11"],"spouses":[],"bio":"Gh Rasool Itoo died at 2 years and 6 months.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"sarah-bano-ccbt","name":"Sarah Bano","g":"m","born":1940,"died":null,"deceased":true,"parents":["p10","p11"],"spouses":[],"bio":"Died at 4 years of age.","photo":null,"place":"","diedPlace":"","job":""},
-{"id":"mohd-ayoob-itoo-hpmw","name":"Mohd Ayoob Itoo","g":"m","born":1958,"died":null,"deceased":true,"parents":["p10","p11"],"spouses":[],"bio":"Died only 4 days old.","photo":null,"place":"","diedPlace":"","job":""}
+{"id":"mohd-ayoob-itoo-hpmw","name":"Mohd Ayoob Itoo","g":"m","born":1958,"died":null,"deceased":true,"parents":["p10","p11"],"spouses":[],"bio":"Died only 4 days old.","photo":null,"place":"","diedPlace":"","job":""},
+{"id":"haseena-begum-9lxd","name":"Haseena Begum","g":"f","born":1948,"died":null,"deceased":false,"bio":"Haseena Begum was a teacher and headmistress.","photo":null,"place":"","diedPlace":"","job":"","parents":[],"spouses":["gh-mohd-itoo-6sp5"]}
 ]
 }
