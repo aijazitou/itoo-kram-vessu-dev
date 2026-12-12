@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-12T10:00:14.714Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-12T10:00:17.398Z",
 "people":[
 {"id":"p1","name":"Aijaz Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null,"place":"Vessu","diedPlace":"","job":"Government Employee, Handicrafts Department"},
@@ -169,7 +169,7 @@
 {"id":"p174","name":"Kulsum Itoo","g":"f","born":null,"died":null,"deceased":false,"parents":["p163"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p175","name":"Shakeel Itoo","g":"m","born":null,"died":null,"deceased":false,"parents":["p163"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p176","name":"Akbar Itoo","g":"m","born":1920,"died":null,"deceased":false,"parents":["p160"],"spouses":[],"bio":"Born as Akbar Bhat . Adopted son of Gh. Rasool Itoo. Brother by adoption of Kud Itoo (Birth name Kud Dar).","photo":null,"place":"","diedPlace":"","job":""},
-{"id":"p177","name":"Kud Dar","g":"m","born":null,"died":null,"deceased":false,"parents":["p160"],"spouses":[],"bio":"Adopted son of Gh. Rasool Itoo. Brother by adoption of Akbar Bhat.","photo":null,"place":"","diedPlace":"","job":""},
+{"id":"p177","name":"Kud Itoo","g":"m","born":1925,"died":null,"deceased":false,"parents":["p160"],"spouses":[],"bio":"Born as Kud Dar. Adopted son of Gh. Rasool Itoo. Brother by adoption of Akbar Itoo (Birth name Akbar Bhat)","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p178","name":"Gh. Qadir Itoo","g":"m","born":1947,"died":null,"deceased":false,"parents":["p176"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p179","name":"Saja Bhat","g":"f","born":null,"died":null,"deceased":false,"parents":["p176"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p180","name":"Khalil Bhat","g":"m","born":null,"died":null,"deceased":false,"parents":["p176"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
