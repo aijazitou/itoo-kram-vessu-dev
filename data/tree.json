@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-12T10:00:20.732Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-12T13:56:55.659Z",
 "people":[
 {"id":"p1","name":"Aijaz Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null,"place":"Vessu","diedPlace":"","job":"Government Employee, Handicrafts Department"},
@@ -104,7 +104,7 @@
 {"id":"p106","name":"Lasi Itoo","g":"m","born":1823,"died":null,"deceased":true,"parents":["p103"],"spouses":[],"bio":"An ancestor of Mugdam clan and Khali Itoo clans. \n\nHe was likely the village head (Numberdar) of Vessu.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p107","name":"Qadir Itoo","g":"m","born":1827,"died":null,"deceased":true,"parents":["p103"],"spouses":[],"bio":"Founder of Wombar Khandan.\nQadir Itoo had three or four sons - namely Subhah Itoo, Sultan Itoo, Gh Mohd Itoo. The name of fourth child is not known.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p108","name":"Rahim Itoo","g":"m","born":1829,"died":null,"deceased":true,"parents":["p103"],"spouses":[],"bio":"Rahim Itoo died without giving birth to any child","photo":null,"place":"","diedPlace":"","job":""},
-{"id":"p109","name":"Mogi Itoo","g":"m","born":1775,"died":null,"deceased":true,"parents":[],"spouses":[],"bio":"The history of the Itoo clan in village Vessu begins with Mogi Itoo, also known as Magi Itoo. He came from Thejwara, Achabal, and settled in Vessu.\n\nHis given name was most likely Maqbool Itoo, as Maqbool is commonly called Magi in Kashmir. Very little is known about his life.","photo":null,"place":"Achhabal","diedPlace":"Vessu","job":""},
+{"id":"p109","name":"Mogi Itoo","g":"m","born":1775,"died":null,"deceased":true,"parents":[],"spouses":[],"bio":"The history of the Itoo clan in village Vessu begins with Mogi Itoo, also known as Magi Itoo. He came from Thejwara, Achabal, and settled in Vessu.\n\nHis given name was most likely Maqbool Itoo, as Maqbool is commonly called Magi in Kashmir. Very little is known about his life.","photo":null,"place":"Achhabal","diedPlace":"Vessu","job":"Farmer"},
 {"id":"p111","name":"Sakhi Itoo","g":"m","born":1930,"died":null,"deceased":true,"parents":["p103"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p112","name":"Samad Itoo","g":"m","born":1842,"died":null,"deceased":true,"parents":["p105"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p113","name":"Anwar Itoo","g":"m","born":1864,"died":null,"deceased":true,"parents":["p112"],"spouses":[],"bio":"Founder of the Anwar clan. The five sons of Anwar Itoo have founded five clans.","photo":null,"place":"","diedPlace":"","job":""},
