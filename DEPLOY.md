@@ -20,11 +20,11 @@ Read this only when releasing, copying to live or rolling back. No keys, tokens 
 
 ## Copying dev to live
 
-Only `tree.html`, `style.css`, `index.html` and `worker/worker.js` are copied. Never copy `data/tree.json` between the repositories. Live data may be copied into dev when a task needs it, never the other way. The five values are never edited by hand.
+Only `tree.html`, `style.css`, `index.html`, `share.jpg` and `worker/worker.js` are copied. Never copy `data/tree.json` between the repositories. Live data may be copied into dev when a task needs it, never the other way. The five values are never edited by hand.
 
 1. In the dev folder, run `python tools/make_live.py` (dry run, writes nothing).
-2. Run `python tools/make_live.py --write`. The four live files appear in `live-build/`.
-3. Copy those four files into the live repository folder.
+2. Run `python tools/make_live.py --write`. The five live files appear in `live-build/`.
+3. Copy those five files into the live repository folder.
 4. Run `python tools/make_live.py --check <live repository folder>`. It must say OK.
 5. If `worker/worker.js` changed, paste it into the live Worker in Cloudflare and deploy it first.
 6. Pull, commit and push the live repository.
@@ -40,6 +40,6 @@ The script stops without writing if a dev value is missing or edited, if dev tex
 
 ## Rollback
 
-- Code: copy back only the four files, then commit and push. With Git: `git checkout v2.4.0 -- tree.html style.css index.html worker/worker.js`. Never reset or revert the whole repository, because that also rolls back the family data.
+- Code: copy back only the five files, then commit and push. With Git: `git checkout v2.4.0 -- tree.html style.css index.html share.jpg worker/worker.js`. Never reset or revert the whole repository, because that also rolls back the family data.
 - Worker: paste that release's `worker/worker.js` into Cloudflare (Edit code, then Deploy). Cloudflare also lists earlier deployments.
 - Data: open `data/tree.json` on GitHub, choose History, open the last good version, copy its Raw text and commit it as `data/tree.json`.

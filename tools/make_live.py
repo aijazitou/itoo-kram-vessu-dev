@@ -27,10 +27,15 @@ No keys, tokens or codes are used or needed by this script.
 import argparse
 import os
 import re
+import shutil
 import sys
 
 # The four files that make up a release. data/tree.json is never part of it.
 FILES = ["tree.html", "style.css", "index.html", os.path.join("worker", "worker.js")]
+
+# The link preview picture. Copied as it is (it is not text).
+IMAGE = "share.jpg"
+SITE_DEV, SITE_LIVE = "aijazitou.github.io/itoo-kram-vessu-dev/", "aijazitou.github.io/itoo-kram-vessu/"
 
 # (what dev has, what live must have). Each dev text must appear exactly once in tree.html.
 SWAPS = [
@@ -124,6 +129,15 @@ def build(src):
         changes.append((dev, live))
     files["tree.html"] = tree
 
+    for rel in ("tree.html", "index.html"):
+        if files[rel].count(SITE_DEV) != 1:
+            sys.exit("Stopped: expected one preview picture address in %s. Nothing was written." % rel)
+        files[rel] = files[rel].replace(SITE_DEV, SITE_LIVE)
+        changes.append(("picture address in " + rel, "live address"))
+    tree = files["tree.html"]
+    if not os.path.isfile(os.path.join(src, IMAGE)):
+        sys.exit("Stopped: %s not found. Nothing was written." % IMAGE)
+
     for rel, colour in LIVE_THEME.items():
         text = files[rel]
         if len(DEV_STYLE.findall(text)) != 1 or text.count(DEV_THEME) != 1:
@@ -136,8 +150,8 @@ def build(src):
     old_lines = read(os.path.join(src, "tree.html")).split("\n")
     new_lines = tree.split("\n")
     changed = sum(1 for a, b in zip(old_lines, new_lines) if a != b)
-    if len(old_lines) != len(new_lines) or changed != 5:
-        sys.exit("Stopped: expected exactly 5 changed lines in tree.html, got %d. Nothing was written." % changed)
+    if len(old_lines) != len(new_lines) or changed != 6:
+        sys.exit("Stopped: expected exactly 6 changed lines in tree.html, got %d. Nothing was written." % changed)
     return files, changes
 
 
@@ -167,7 +181,7 @@ def cmd_build(src, out, do_write):
 
     # Only overwrite a folder that holds nothing but our own files.
     if os.path.isdir(out):
-        known = set(FILES)
+        known = set(FILES) | {IMAGE}
         for root, _dirs, names in os.walk(out):
             for n in names:
                 rel = os.path.relpath(os.path.join(root, n), out)
@@ -176,9 +190,10 @@ def cmd_build(src, out, do_write):
                     return 1
     for rel, text in files.items():
         write(os.path.join(out, rel), text)
+    shutil.copyfile(os.path.join(src, IMAGE), os.path.join(out, IMAGE))
     print()
     print("Written to %s" % out)
-    print("Next: copy these four files into the live repository, run")
+    print("Next: copy these five files into the live repository, run")
     print("  python tools/make_live.py --check <live repository folder>")
     print("and only then commit and push the live repository.")
     print("If worker/worker.js changed, paste it into the live Worker in Cloudflare and deploy it first.")
@@ -192,6 +207,8 @@ def cmd_check(folder):
         if os.path.isfile(path):
             files[rel] = read(path)
     problems = verify(files)
+    if not os.path.isfile(os.path.join(folder, IMAGE)):
+        problems.append("missing file: " + IMAGE)
     print("Checking %s" % folder)
     if problems:
         print("PROBLEMS FOUND:")

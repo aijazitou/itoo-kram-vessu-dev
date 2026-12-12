@@ -27,6 +27,7 @@ Hand checks on real devices and real services are in `MANUAL_TESTS.md`. Use them
 - `t_history.py`: the Worker's history and code reset (real `worker.js`, test storage); the member and admin history screens.
 - `t_news.py`: What’s new: the dot, notes for visitor, member and admin, and notes held until `VERSION` reaches them.
 - `t_share.py`: the Share on WhatsApp button: shown to everyone, its message and link, and opening a shared link.
+- `t_preview.py` (no browser): the link preview tags, the picture, and that `make_live.py` changes the address and copies the picture.
 - `pt.py`: shared toolkit. `run_all.py`: runs all the scripts.
 
 ## Not covered by the scripts
@@ -45,7 +46,7 @@ Check these by hand, or ask for a test:
 The steps are in `DEPLOY.md`. `python tools/make_live.py --check <folder>` does the value and secret checks.
 
 - [ ] `python tools/make_live.py` (dry run) lists the 5 value changes and the colour change in `tree.html` and `index.html`, says "All checks passed on the live files" and writes nothing.
-- [ ] After `--write`, `live-build/` holds exactly `tree.html`, `style.css`, `index.html` and `worker/worker.js`. `data/tree.json` is not copied.
+- [ ] After `--write`, `live-build/` holds exactly `tree.html`, `style.css`, `index.html`, `share.jpg` and `worker/worker.js`. `data/tree.json` is not copied.
 - [ ] `--check <live repository folder>` says OK. The same `--check` on the dev folder fails and lists the dev values (proof that the check works).
 - [ ] In the live files, `REPO.repo` is `itoo-kram-vessu`, `WORKER_URL` is `https://itoo-suggestions.nvr4getmi.workers.dev/`, and `TOKEN_KEY`, `KEY_KEY` and `MEMBER_KEY` are `itoo-admin-token`, `itoo-admin-key` and `itoo-member` (no "dev"). The live files have no `dev-colour` block and no `#1F66B0`.
 - [ ] No token, ADMIN_KEY or member code is in any file.

@@ -13,6 +13,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - `index.html`: welcome page. A large, centred "View the family tree" button, then the "Help us complete the tree" box, then the maintainer line. The button is visible on big phones without scrolling.
 - `tree.html`: the family tree (person pages, editing, menu). It contains no family data.
 - `style.css`: styling for `tree.html`.
+- `share.jpg`: the picture shown when a link is shared (1200 x 630). It shows no names of people.
 - `data/tree.json`: the family data, the single source of truth.
 - `worker/worker.js`: the Cloudflare Worker that holds suggestions. Setup is in `worker/SETUP.md`.
 - No build step. The site must be opened from a web address (GitHub Pages), not as a file, because it loads `data/tree.json`.
