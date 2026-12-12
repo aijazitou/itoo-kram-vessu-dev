@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-12T21:11:44.758Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-12T21:11:48.052Z",
 "people":[
 {"id":"p1","name":"Aijaz Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null,"place":"Vessu","diedPlace":"","job":"Government Employee, Handicrafts Department"},
@@ -146,7 +146,7 @@
 {"id":"p151","name":"Daughter","g":"f","born":1800,"died":null,"deceased":true,"parents":["p149"],"spouses":["p190"],"bio":"Handicapped. Married Shaban Bhat, who lived with his in-laws as ghar damaad.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p152","name":"Ahmad Bhat","g":"m","born":null,"died":null,"deceased":false,"parents":["p190","p151"],"spouses":[],"bio":"Ami Bhat","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p153","name":"Rahim Bhat","g":"m","born":null,"died":null,"deceased":false,"parents":["p190","p151"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
-{"id":"p154","name":"Gh. Mohd Bhat","g":"m","born":null,"died":null,"deceased":false,"parents":["p152"],"spouses":[],"bio":"Known as Momi.","photo":null,"place":"","diedPlace":"","job":""},
+{"id":"p154","name":"Gh. Mohd Bhat","g":"m","born":1930,"died":null,"deceased":true,"parents":["p152"],"spouses":[],"bio":"Known as Momi.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p155","name":"Khaliq Bhat","g":"m","born":null,"died":null,"deceased":false,"parents":["p152"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p156","name":"Gani Bhat","g":"m","born":null,"died":null,"deceased":false,"parents":["p153"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p157","name":"Gh. Mohd Bhat","g":"m","born":null,"died":null,"deceased":false,"parents":["p153"],"spouses":[],"bio":"Known as Momi. Adopted by Rahim.","photo":null,"place":"","diedPlace":"","job":""},
