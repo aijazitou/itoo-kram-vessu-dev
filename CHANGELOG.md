@@ -6,7 +6,6 @@ All notable changes are listed here, newest first.
 
 - Admin: new "Approved suggestions" screen with each member's total, titles and approval dates.
 - An edit in the history names the changed fields (for example "Bio, Birthplace"), not their contents.
-- The Edit menu and the Edit details form now use the person's full name.
 - Members: new "My changes" menu item with their own total and list.
 - Member codes: new "Reset code" button. The history follows the member.
 - Only approvals made from now on are recorded. The Worker (`worker/worker.js`) changed: update it in Cloudflare before pushing the site.

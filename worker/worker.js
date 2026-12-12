@@ -50,10 +50,16 @@ async function history(env, prefix) {          /* approved suggestions, newest f
   let cursor;
   do {
     const l = await env.KV.list({ prefix, cursor });
-    for (const k of l.keys) if (k.metadata) out.push({ mid: k.name.split(':')[1], name: k.metadata.name, title: k.metadata.title, at: k.metadata.at });
+    for (const k of l.keys) if (k.metadata) out.push({ mid: k.name.split(':')[1], id: k.name.split(':')[2], name: k.metadata.name, title: k.metadata.title, at: k.metadata.at });
     cursor = l.list_complete === false ? l.cursor : undefined;
   } while (cursor);
   return out.sort((a, b) => b.at.localeCompare(a.at));
+}
+/* what one approval changed: old and new values, kept in the entry itself */
+const changes = a => (Array.isArray(a) ? a : []).slice(0, 20).map(c => ({ f: str(c && c.f, 40), old: str(c && c.old, 8000), new: str(c && c.new, 8000), note: str(c && c.note, 100) })).filter(c => c.f);
+async function detail(env, mid, id) {
+  if (!ID.test(String(mid)) || !ID.test(String(id))) return [];
+  try { const v = JSON.parse(await env.KV.get('h:' + mid + ':' + id)); return Array.isArray(v) ? v : []; } catch (e) { return []; }
 }
 const newCode = () => {
   const b = crypto.getRandomValues(new Uint8Array(10));
@@ -137,7 +143,13 @@ export default {
       const rec = await env.KV.getWithMetadata('c:' + code);
       if (!rec.value) return reply(env, req, { error: 'Your code is not recognised. Sign in again from the menu.' }, 401);
       const items = await history(env, 'h:' + await midOf(code, rec.metadata) + ':');
-      return reply(env, req, { ok: true, items: items.map(x => ({ title: x.title, at: x.at })) });
+      return reply(env, req, { ok: true, items: items.map(x => ({ id: x.id, title: x.title, at: x.at })) });
+    }
+    if (path === '/history/detail' && req.method === 'POST') {   /* looked up under the member's own id only */
+      const code = normCode(body.code);
+      const rec = await env.KV.getWithMetadata('c:' + code);
+      if (!rec.value) return reply(env, req, { error: 'Your code is not recognised. Sign in again from the menu.' }, 401);
+      return reply(env, req, { ok: true, changes: await detail(env, await midOf(code, rec.metadata), body.id) });
     }
     if (path === '/check' && req.method === 'POST') {
       const rec = await env.KV.getWithMetadata('c:' + normCode(body.code));
@@ -186,7 +198,7 @@ export default {
         if (body.approved === true && title) {
           const m = (await env.KV.getWithMetadata(body.key)).metadata;
           /* the history key comes from the pending key, so a repeated approval is not counted twice */
-          if (m) await env.KV.put('h:' + await midOf(m.code, m) + ':' + body.key.slice(2), '1', { metadata: { name: m.name, title, at: new Date().toISOString() } });
+          if (m) await env.KV.put('h:' + await midOf(m.code, m) + ':' + body.key.slice(2), JSON.stringify(changes(body.changes)), { metadata: { name: m.name, title, at: new Date().toISOString() } });
         }
         await env.KV.delete(body.key);
         return reply(env, req, { ok: true });
@@ -213,6 +225,7 @@ export default {
         return reply(env, req, { ok: true, code: prettyCode(code), name: meta.name || '' });
       }
       if (path === '/admin/history' && req.method === 'GET') return reply(env, req, { ok: true, items: await history(env, 'h:') });
+      if (path === '/admin/history/detail' && req.method === 'POST') return reply(env, req, { ok: true, changes: await detail(env, body.mid, body.id) });
       if (path === '/admin/codes/delete' && req.method === 'POST') {
         await env.KV.delete('c:' + normCode(body.code));
         return reply(env, req, { ok: true });

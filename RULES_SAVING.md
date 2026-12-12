@@ -13,7 +13,8 @@ The general rules are in `PROJECT_RULES.md`.
 
 ## Suggestions and approval
 
-- Family members can suggest changes only if the admin gave them a personal member code. One code per person. The admin can remove a code at any time. A code works on any number of devices, by choice, to keep things simple. A code that has spread is removed and replaced.
+- Family members can suggest changes only if the admin gave them a personal member code. One code per person. The admin can remove a code at any time. A code works on any number of devices, by choice, to keep things simple. A code that has spread is reset. Reset code gives the same member a new code and keeps their history.
+- Each approved suggestion counts as 1. The Worker keeps its title and approval date, privately. The title of an edit names the changed fields, never their values. Nothing else is kept. The admin sees all members. A member sees only their own.
 - Members can suggest a new person, an edit of details, or a link between people already in the tree. They cannot delete anyone, load backups, or add photos. Photos are never sent with a suggestion; the admin adds them.
 - A suggestion never changes the tree. It waits in a private list on Cloudflare (Workers KV) until the admin approves it. Only the admin can approve or reject. A suggestion that points to someone no longer in the tree cannot be approved.
 - Approving applies the change in the admin's browser and saves it to `data/tree.json` with the admin's GitHub token. The Worker never receives that token. The Worker uses a separate secret, ADMIN_KEY, for the review list and member codes. A suggestion is kept (not deleted) if saving to GitHub fails during approval.

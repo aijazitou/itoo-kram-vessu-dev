@@ -734,7 +734,7 @@ function describe(item){
     const cur=BY[pr.id];
     if(!cur){title='Edit a person who is no longer in the tree';return {title,rows,broken:true}}
     title='Edit '+cur.name;
-    const ch=(l,a,b)=>{if(String(a||'')!==String(b||''))rows.push([l,`${a||'(empty)'} → ${b||'(empty)'}`])};
+    const ch=(l,a,b)=>{if(String(a||'')!==String(b||''))rows.push([l,`${a||'(empty)'} → ${b||'(empty)'}`,{old:a||'',new:b||''}])};
     ch('Name',cur.name,d.name);ch('Gender',cur.g==='f'?'Female':'Male',d.g==='f'?'Female':'Male');
     ch('Birthplace',cur.place,d.place);ch('Work',cur.job,d.job);ch('Status',status(cur),status(d));
     ch('Place of death',cur.diedPlace,d.diedPlace);
@@ -750,6 +750,20 @@ function describe(item){
 function historyTitle(it){
   const x=describe(it), f=it.proposal.type==='edit'?x.rows.map(r=>r[0]).filter(l=>l!=='Change'):[];
   return f.length?`${x.title}: ${f.join(', ')}`:x.title;
+}
+/* old and new values for the history. Years of birth and death are never kept. */
+function historyChanges(it){
+  const edit_=it.proposal.type==='edit';
+  if(it.proposal.type==='link')return [];
+  const noYear=v=>String(v||'').replace(/ in \d{4}$/,'');
+  return describe(it).rows.filter(r=>r[0]!=='Change').map(r=>{
+    const f=r[0];
+    if(f==='Year of birth')return {f,note:'Changed (not shown on the site)'};
+    let o=r[2]?r[2].old:'', n=r[2]?r[2].new:r[1];
+    if(typeof r[1]==='object'){o=r[1].now;n=r[1].next}
+    if(f==='Status'){o=noYear(o);n=noYear(n);if(edit_&&o===n)return {f,note:'Year changed (not shown on the site)'}}
+    return {f,old:String(o||'').slice(0,8000),new:String(n||'').slice(0,8000)};
+  });
 }
 function renderReview(){
   const L=$id('rvList');
@@ -790,11 +804,11 @@ $id('rvList').onclick=async e=>{
   const a=e.target.closest('[data-app]'), r=e.target.closest('[data-rej]'); if(!a&&!r)return;
   const btn=a||r, it=pending[+(btn.dataset.app??btn.dataset.rej)]; if(!it)return;
   btn.disabled=true;
-  const title=a?historyTitle(it):'';     /* taken before the change is applied */
+  const title=a?historyTitle(it):'', changes=a?historyChanges(it):[];   /* taken before the change is applied */
   try{
     if(a){ if(!(await applyProposal(it))){btn.disabled=false;return} }
     else if(!confirm('Reject this suggestion? It will be deleted.')){btn.disabled=false;return}
-    await api('/admin/decide',{body:a?{key:it.key,approved:true,title}:{key:it.key},admin:true});
+    await api('/admin/decide',{body:a?{key:it.key,approved:true,title,changes}:{key:it.key},admin:true});
     pending=pending.filter(x=>x!==it);updateBadge();renderReview();
     toast(a?'Approved and saved to the family tree.':'Suggestion rejected.');
   }catch(ex){btn.disabled=false;toast(ex.message)}
@@ -805,7 +819,21 @@ $id('mReview').onclick=async()=>{menu.close();await loadPending();renderReview()
 const histDlg=$id('histDlg');
 histDlg.querySelector('[data-close]').onclick=()=>histDlg.close();
 const fullDate=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
-const histRows=a=>a.map(x=>`<div class="cd"><div><b>${esc(x.title)}</b><span>${esc(fullDate(x.at))}</span></div></div>`).join('');
+const histRows=a=>a.map(x=>`<div class="cd"><button class="hs-item" type="button" aria-expanded="false" data-id="${esc(x.id||'')}" data-mid="${esc(x.mid||'')}"><b>${esc(x.title)}</b><span>${esc(fullDate(x.at))} · Show changes</span></button><div class="rv hs-d" hidden></div></div>`).join('');
+const val=(label,v)=>`<span class="rv-l">${label}</span><span class="rv-t">${esc(v||'(empty)')}</span>`;
+async function toggleDetail(btn){
+  const box=btn.nextElementSibling, open=box.hidden;
+  box.hidden=!open;btn.setAttribute('aria-expanded',open);
+  if(!open||box.dataset.done)return;
+  box.textContent='Loading…';
+  try{
+    const id=btn.dataset.id;
+    const j=isAdmin()?await api('/admin/history/detail',{body:{mid:btn.dataset.mid,id},admin:true}):await api('/history/detail',{body:{code:member.code,id}});
+    const isEdit=btn.querySelector('b').textContent.startsWith('Edit ');
+    box.innerHTML=(j.changes||[]).length?`<dl>${j.changes.map(c=>`<dt class="wide">${esc(c.f)}</dt><dd class="wide">${c.note?esc(c.note):(isEdit?val('Old',c.old):'')+val('New',c.new)}</dd>`).join('')}</dl>`:'<p class="linknote">No further details were recorded.</p>';
+    box.dataset.done='1';
+  }catch(e){memberGone(e);box.innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
 const totalText=n=>`${n} approved suggestion${n===1?'':'s'}`;
 function openHist(title){$id('hsTitle').textContent=title;$id('hsList').innerHTML='<p class="linknote">Loading…</p>';menu.close();histDlg.showModal()}
 async function loadMine(){
@@ -837,6 +865,7 @@ $id('mHistory').onclick=async()=>{
   }catch(e){$id('hsList').innerHTML=`<p class="err">${esc(e.message)}</p>`}
 };
 $id('hsList').onclick=e=>{
+  const it=e.target.closest('.hs-item');if(it)return toggleDetail(it);
   if(e.target.closest('[data-back]'))return showPeople();
   const b=e.target.closest('[data-hs]');if(!b)return;
   const m=histPeople[+b.dataset.hs];

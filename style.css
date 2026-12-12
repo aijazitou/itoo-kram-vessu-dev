@@ -159,6 +159,12 @@ body[data-view="list"] .crumb{display:none}
 #histDlg[open]{display:flex;flex-direction:column}
 #histDlg .dbody{min-height:0;overscroll-behavior:contain}
 .hs-row{margin-bottom:8px}
+.hs-item{flex:1 1 100%;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;overflow-wrap:anywhere}
+.hs-item b,.hs-item span{display:block}
+.cd .hs-d{margin:0;padding:8px 0 0;background:none;border:0;box-shadow:none;overflow-wrap:anywhere;white-space:pre-wrap}
+.hs-d[hidden]{display:none}
+.hs-d dl{white-space:normal}
+.hs-d .rv-t{white-space:pre-wrap}
 .cd b{display:block;overflow-wrap:anywhere}
 .cd .code{display:block;font:600 .95rem ui-monospace,Consolas,monospace;letter-spacing:.06em;color:var(--deep-2)}
 .cd .btn{min-height:40px;padding:0 12px;font-size:.88rem}
