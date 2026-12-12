@@ -170,7 +170,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--mist);width:100%;max
 dialog::backdrop{background:rgba(46,26,18,.55)}
 dialog form{display:flex;flex-direction:column;max-height:92dvh}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 12px}
-.dhead h2{font:700 1.3rem/1.15 var(--display)}
+.dhead h2{font:700 1.3rem/1.15 var(--display);min-width:0;overflow-wrap:anywhere}
 .dclose{width:40px;height:40px;border-radius:12px;background:var(--paper);display:grid;place-items:center;font-size:1.3rem;line-height:1}
 .dbody{overflow-y:auto;padding:4px 20px 20px;flex:1}
 #reviewDlg[open]{display:flex;flex-direction:column}

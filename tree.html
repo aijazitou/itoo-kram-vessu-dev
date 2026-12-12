@@ -407,7 +407,7 @@ function openEditor({id=null,prefill={},ctx=null,title}){
     fa:d.parents.find(x=>BY[x]?.g==='m')||'', mo:d.parents.find(x=>BY[x]?.g==='f')||'',
     sp:d.spouses.filter(x=>BY[x])};
   ed.innerHTML=`<form novalidate>
-    <div class="dhead"><h2 id="edTitle">${esc(title||(id?'Edit '+first(cur):'Add a person'))}</h2><button class="dclose" type="button" data-close aria-label="Close without saving">×</button></div>
+    <div class="dhead"><h2 id="edTitle">${esc(title||(id?'Edit '+cur.name:'Add a person'))}</h2><button class="dclose" type="button" data-close aria-label="Close without saving">×</button></div>
     <div class="dbody">
       ${asMember?'<p class="linknote">Your change is sent to the family admin and appears in the tree after it is approved. Photos are added by the admin.</p>':''}
       <div class="photo"><div id="pv"></div>
@@ -1099,7 +1099,7 @@ pk.addEventListener('close',()=>{PK=null});
 const em=document.getElementById('editMenu');
 function openEditMenu(p){
   if(!isAdmin()&&!member){toast('Sign in as a member from the menu to suggest changes.');return}
-  document.getElementById('emTitle').textContent='Edit '+first(p);
+  document.getElementById('emTitle').textContent='Edit '+p.name;
   document.getElementById('emItems').innerHTML=`<button class="btn ghost" type="button" data-edit="${p.id}">Edit details</button>
     <button class="btn ghost" type="button" data-add="spouse">${p.spouses.length?'Add another spouse':'Add spouse'}</button>
     <button class="btn ghost" type="button" data-add="child">Add son or daughter</button>`;
