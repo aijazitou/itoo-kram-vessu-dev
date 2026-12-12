@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     ck('data: no Yetoo/Yatoo/Eatoo in names and bios',not re.search(r'Yetoo|Yatoo|Eatoo',' '.join((v['name'] or '')+' '+(v.get('bio') or '') for v in P.values())))
     # ---------- admin ----------
     ctx,p=fresh(b,PH,w,admin=True)
-    mi=menu_items(p);ck('admin menu order',mi[:7]==['Review suggestions','Member codes','Download a backup file','Load a backup file','Suggestions key','Sign out of admin','About this site'] and mi[-1]=='Version '+VERSION,mi)
+    mi=menu_items(p);ck('admin menu order',mi[:8]==['Review suggestions','Approved suggestions','Member codes','Download a backup file','Load a backup file','Suggestions key','Sign out of admin','About this site'] and mi[-1]=='Version '+VERSION,mi)
     ck('admin: Edit button visible',p.locator('[data-menu]').is_visible());ck('admin: no "+ Add a person"',not p.locator('#addPerson').is_visible())
     em=open_edit_menu(p);ck('Edit menu exact items',em[0]=='Edit details' and em[1] in('Add spouse','Add another spouse') and em[2]=='Add son or daughter' and len(em)==3,em)
     # add son: empty year refused, commit, delete
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     ck('admin: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- member ----------
     w2=World();ctx,p=fresh(b,PH,w2,member=True)
-    ck('member menu',menu_items(p)[:2]==['Sign out','About this site'],menu_items(p))
+    mi=menu_items(p);ck('member menu',mi[0].startswith('My changes') and mi[1:3]==['Sign out','About this site'],mi)
     ck('member: Edit button visible',p.locator('[data-menu]').is_visible())
     open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]')
     ck('member form: no Delete, no photo buttons, Save says Send for approval',p.locator('#del,#photoPick,#photoRm').evaluate_all('e=>e.filter(x=>x.offsetParent!==null).length')==0 and 'Send for approval' in p.inner_text('#editor'))
