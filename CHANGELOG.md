@@ -2,10 +2,11 @@
 
 All notable changes are listed here, newest first.
 
-## Unreleased
+## v2.7.0: Approved history and member codes (12 December 2026)
 
 - Admin: new "Approved suggestions" screen with each member's total, titles and approval dates.
-- An edit in the history names the changed fields (for example "Bio, Birthplace"), not their contents.
+- An edit in the history names the changed fields. Tap an entry to see the old and new values (admin, and the member who made it). Years are never kept.
+- The Edit menu and the Edit details form now use the person's full name.
 - Members: new "My changes" menu item with their own total and list.
 - Member codes: new "Reset code" button. The history follows the member.
 - Only approvals made from now on are recorded. The Worker (`worker/worker.js`) changed: update it in Cloudflare before pushing the site.
