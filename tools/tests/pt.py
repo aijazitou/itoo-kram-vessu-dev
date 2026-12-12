@@ -63,7 +63,8 @@ def setup(ctx,w,admin=False,member=False,worker=True,patch=None):
         if path=='/admin/pending': return J({'ok':True,'items':w.pending})
         if path=='/admin/decide':
             w.bodies.append(body);w.decided.append(body['key']);w.pending=[x for x in w.pending if x['key']!=body['key']];return J({'ok':True})
-        if path=='/history': return J({'ok':True,'items':[{'title':x['title'],'at':x['at']} for x in w.hist if x['mid']=='m1']})
+        if path=='/history': return J({'ok':True,'items':[{'id':x.get('id',''),'title':x['title'],'at':x['at']} for x in w.hist if x['mid']=='m1']})
+        if path in('/history/detail','/admin/history/detail'): return J({'ok':True,'changes':[{'f':'Bio','old':'Old words','new':'New words'}]})
         if path=='/admin/history': return J({'ok':True,'items':w.hist})
         if path=='/admin/codes/reset': w.bodies.append(body);return J({'ok':True,'code':'CCCCC-DDDDD','name':'Test'})
         if path=='/admin/codes': return J({'ok':True,'codes':w.codes})

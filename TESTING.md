@@ -26,6 +26,7 @@ Hand checks on real devices and real services are in `MANUAL_TESTS.md`. Use them
 - `t_review.py`: the "Suggestions waiting" window: scrolling, buttons that stay visible, Suggested before Current, approve and reject.
 - `t_history.py`: the Worker's history and code reset (real `worker.js`, test storage); the member and admin history screens.
 - `t_news.py`: What’s new: the dot, notes for visitor, member and admin, and notes held until `VERSION` reaches them.
+- `t_share.py`: the Share on WhatsApp button: shown to everyone, its message and link, and opening a shared link.
 - `pt.py`: shared toolkit. `run_all.py`: runs all the scripts.
 
 ## Not covered by the scripts

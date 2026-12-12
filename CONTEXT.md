@@ -14,7 +14,7 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 ## Current state (12 December 2026)
 
 - Released: `v2.7.0: Approved history and member codes`.
-- In dev, not released (to be v2.8.0): "What’s new" screen.
+- In dev, not released (to be v2.8.0): "What’s new" screen, Share on WhatsApp.
 - Open the data file for current counts. Many people still have no year of birth.
 
 ## To do
@@ -24,9 +24,20 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 - `t_history.py` is named in `TESTING.md` but is not in the dev repository. Add it and list it in `run_all.py`.
 - Close the GitHub issues for the connecting line bug and `tools/make_live.py`, if still open.
 
+## Future ideas (to bring more people to the site)
+
+In order of how likely each is to bring people.
+
+- A picture and short text when the site link is shared.
+- How are we related? Pick two people and see the connection.
+- Urdu language option (English and Urdu only, for names, buttons and messages).
+- Missing details list, so people can see where to help.
+- Family stories: history of the Kram and the village.
+- "Add to home screen" on phones.
+
 ## Open questions
 
-- Privacy: when to restrict access. The repository, the site and these documents are public.
+- Privacy: when to restrict access. The repository, the site and these documents are public. Encrypting the family data is one option (not decided). Decide before inviting many people.
 - Adoption (version not set): rules not agreed, nothing to be built until they are. Questions are in the GitHub issue (number to add). Idea so far: a second list of adoptive parents, shown in its own frame. A Worker update is needed if members can suggest these links.
 - "Member codes" window: a long list may be clipped, as the review window was before v2.5.1. Fix or leave?
 - Safeguard: refuse to save an empty or much smaller tree. Not built.

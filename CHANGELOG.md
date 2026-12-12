@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Person page: new "Share on WhatsApp" button for everyone. It sends the name and a link to that page.
 - Menu: new "What’s new" screen with plain notes for the last releases, for each kind of user. A dot shows until it is opened. The Worker is unchanged.
 
 ## v2.7.0: Approved history and member codes (12 December 2026)

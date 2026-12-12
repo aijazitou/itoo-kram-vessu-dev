@@ -22,13 +22,13 @@ with sync_playwright() as pw:
     ck('phone: tree box scrolls sideways itself',p.evaluate("(()=>{const f=document.getElementById('ftwrap');return f.scrollWidth>=f.clientWidth&&getComputedStyle(f).overflowX==='auto'})()"))
     ck('phone: bio does not scroll sideways',p.evaluate("(()=>{const e=document.querySelector('.bio');return e.scrollWidth<=e.clientWidth+1})()"))
     secs=p.evaluate("[...document.querySelector('.inner').children].map(e=>e.className+':'+(e.textContent||'').slice(0,12))")
-    ck('person page order: tree, About, bio, edit bar',len(secs)==5 and 'Family tree' in secs[0] and 'ftwrap' in secs[1] and 'About' in secs[2] and secs[3].startswith('bio') and 'editbar' in secs[4],secs)
+    ck('person page order: tree, About, bio, edit bar',len(secs)==6 and 'sharebar' in secs[5] and 'Family tree' in secs[0] and 'ftwrap' in secs[1] and 'About' in secs[2] and secs[3].startswith('bio') and 'editbar' in secs[4],secs)
     ck('person page: no facts block, no lists, no legends',p.locator('.fact,.facts,.legend,.relist').count()==0)
     txt=p.inner_text('body')
     ck('person page: no Living / Passed away text in the person page',not re.search(r'Living|Passed away',p.inner_text('#detail')))
     ck('visitor: no Edit button visible',not p.locator('[data-menu]').is_visible())
     ck('visitor: no add person button',not p.locator('#addPerson').is_visible())
-    ck('visitor menu',menu_items(p)[:3]==['Member sign-in','Admin sign-in','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
+    ck('visitor menu',menu_items(p)[:4]==['Member sign-in','Admin sign-in','What’s new','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
     # leaf and back
     tile=p.locator('#ftwrap .ft-node[data-id]').first
     cur=p.evaluate("location.hash");tile.click();p.wait_for_timeout(300);ck('tapping a tree person opens their page',p.evaluate("location.hash")!=cur)
@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     ck('data: no Yetoo/Yatoo/Eatoo in names and bios',not re.search(r'Yetoo|Yatoo|Eatoo',' '.join((v['name'] or '')+' '+(v.get('bio') or '') for v in P.values())))
     # ---------- admin ----------
     ctx,p=fresh(b,PH,w,admin=True)
-    mi=menu_items(p);ck('admin menu order',mi[:8]==['Review suggestions','Approved suggestions','Member codes','Download a backup file','Load a backup file','Suggestions key','Sign out of admin','About this site'] and mi[-1]=='Version '+VERSION,mi)
+    mi=menu_items(p);ck('admin menu order',mi[:9]==['Review suggestions','Approved suggestions','Member codes','Download a backup file','Load a backup file','Suggestions key','Sign out of admin','What’s new','About this site'] and mi[-1]=='Version '+VERSION,mi)
     ck('admin: Edit button visible',p.locator('[data-menu]').is_visible());ck('admin: no "+ Add a person"',not p.locator('#addPerson').is_visible())
     em=open_edit_menu(p);ck('Edit menu exact items',em[0]=='Edit details' and em[1] in('Add spouse','Add another spouse') and em[2]=='Add son or daughter' and len(em)==3,em)
     # add son: empty year refused, commit, delete
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     ck('admin: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- member ----------
     w2=World();ctx,p=fresh(b,PH,w2,member=True)
-    mi=menu_items(p);ck('member menu',mi[0].startswith('My changes') and mi[1:3]==['Sign out','About this site'],mi)
+    mi=menu_items(p);ck('member menu',mi[0].startswith('My changes') and mi[1:4]==['Sign out','What’s new','About this site'],mi)
     ck('member: Edit button visible',p.locator('[data-menu]').is_visible())
     open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]')
     ck('member form: no Delete, no photo buttons, Save says Send for approval',p.locator('#del,#photoPick,#photoRm').evaluate_all('e=>e.filter(x=>x.offsetParent!==null).length')==0 and 'Send for approval' in p.inner_text('#editor'))

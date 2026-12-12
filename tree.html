@@ -160,7 +160,7 @@ const VERSION='2.7.0'; /* shown at the bottom of the menu: change it at every re
 /* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
    A note shows only once VERSION has reached its number. */
 const NEWS=[
-  {v:'2.8.0',date:'December 2026',all:['New “What’s new” screen in the menu.']},
+  {v:'2.8.0',date:'December 2026',all:['New “What’s new” screen in the menu.','Send a person’s page to family with “Share on WhatsApp”.']},
   {v:'2.7.0',date:'12 December 2026',member:['See your approved suggestions under “My changes”.'],
     admin:['See each member’s approved suggestions under “Approved suggestions”.','Give a member a new code with “Reset code”.']},
   {v:'2.6.0',date:'12 December 2026',all:['A person’s “About” heading now shows their full name.'],
@@ -374,6 +374,8 @@ function alignKids(){
   top.style.marginLeft=x+'px';kb.style.marginLeft=(x+c-k/2)+'px';
 }
 
+/* WhatsApp opens with a short message and the link to this person's page. No years or other details. */
+const shareURL=p=>'https://wa.me/?text='+encodeURIComponent(p.name+' in the Qom-i-ITOO Vessu family tree:\n'+location.origin+location.pathname+'#/p/'+encodeURIComponent(p.id));
 function renderPerson(p){
   const par=p.parents.map(i=>BY[i]).filter(Boolean);
   const sps=p.spouses.map(i=>BY[i]).filter(Boolean);
@@ -390,6 +392,7 @@ function renderPerson(p){
     ${head('About '+esc(p.name))}
     <div class="bio">${bioHTML}</div>
     <div class="editbar edit-ui"><button class="btn primary" type="button" data-menu="${p.id}">Edit</button></div>
+    <div class="sharebar"><a class="btn ghost" data-share href="${esc(shareURL(p))}" target="_blank" rel="noopener">Share on WhatsApp</a></div>
   </div></div>`;
 }
 
