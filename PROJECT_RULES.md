@@ -45,7 +45,8 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - The home page is Mugi Itoo (person p109). The leaf button always goes there. On phones a list button shows everyone.
 - The menu has an "About this site" link back to `index.html`. It is always the last item, above the grey note, and stays a blue underlined link.
 - The menu ends with a small grey line "Version X.Y.Z", shown to everyone, below "About this site". The number is `const VERSION` in `tree.html`, set by hand at every release and the same on dev and live. It is not part of the five dev/live values.
-- Menu order. Visitor: Member sign-in, Admin sign-in, About this site. Signed-in member: My changes, Sign out, About this site (no Admin sign-in). Admin: Review suggestions, Approved suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, About this site.
+- Menu order. Visitor: Member sign-in, Admin sign-in, What’s new, About this site. Signed-in member: My changes, Sign out, What’s new, About this site (no Admin sign-in). Admin: Review suggestions, Approved suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, What’s new, About this site.
+- "What’s new" shows the last three releases that have something for that person. Notes are in `NEWS` in `tree.html`: plain words, only changes people would notice, admin and member lines kept apart. A note shows only when `VERSION` reaches its number. A dot shows until it is opened.
 - Backup download and load are for the admin only.
 - "Start an empty tree" and "Restore the original family" are hidden, so members cannot wipe or reset the tree. The code is kept: `SHOW_RESET_TOOLS` set to `true` in `tree.html` shows them again.
 
@@ -67,7 +68,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - Versions look like `v1.2.0`. A new feature raises the middle number and resets the last to 0. A fix raises the last number. A major redesign raises the first number.
 - Commit as often as needed. Create a release only when a feature is finished and the tests pass.
 - Release title: `v1.2.0: Short feature name`. Release label: None.
-- Update `CHANGELOG.md` with each release, and set `const VERSION` in `tree.html` to the same number. Until a release, changes are listed under "Unreleased".
+- Update `CHANGELOG.md` with each release, and set `const VERSION` in `tree.html` to the same number. Add the release’s plain note to `NEWS` if people would notice the change. Until a release, changes are listed under "Unreleased".
 - Releases, rollback and copying dev to live are in `DEPLOY.md`.
 
 ## Repositories and secrets

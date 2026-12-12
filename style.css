@@ -140,7 +140,8 @@ body[data-view="list"] .crumb{display:none}
 
 /* ---------- suggestions: review and member codes ---------- */
 #menuBtn{position:relative}
-#menuBtn.has-pending::after{content:"";position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--sun);border:2px solid var(--deep)}
+#mNews.has-news::after{content:"";width:11px;height:11px;margin-left:auto;border-radius:50%;background:var(--sun)}
+#menuBtn.has-news::after,#menuBtn.has-pending::after{content:"";position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--sun);border:2px solid var(--deep)}
 .rv{background:var(--paper);border-radius:var(--r);padding:14px;margin-bottom:14px}
 .rv-h b{display:block;font:700 1.05rem var(--display)}
 .rv-h span{display:block;font-size:.84rem;color:var(--soft);margin-bottom:8px}
@@ -156,6 +157,11 @@ body[data-view="list"] .crumb{display:none}
 .cd{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .cd>div{flex:1 1 100%;min-width:0}
 .cd{flex-wrap:wrap}
+.nw ul{width:100%;margin:6px 0 0;padding-left:20px}
+.nw li{margin-top:4px}
+.nw span{font-size:.85rem;color:var(--soft)}
+#newsDlg[open]{display:flex;flex-direction:column}
+#newsDlg .dbody{min-height:0;overscroll-behavior:contain}
 #histDlg[open]{display:flex;flex-direction:column}
 #histDlg .dbody{min-height:0;overscroll-behavior:contain}
 .hs-row{margin-bottom:8px}

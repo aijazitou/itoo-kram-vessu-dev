@@ -82,6 +82,10 @@
   <div class="dhead"><h2 id="hsTitle">My changes</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody" id="hsList"></div>
 </dialog>
+<dialog id="newsDlg" aria-labelledby="nwTitle">
+  <div class="dhead"><h2 id="nwTitle">What’s new</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dbody" id="nwList"></div>
+</dialog>
 <dialog id="codesDlg" aria-labelledby="cdTitle">
   <div class="dhead"><h2 id="cdTitle">Member codes</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody">
@@ -111,6 +115,7 @@
     <button class="btn ghost" type="button" id="mSample" hidden>Restore the original family</button>
     <button class="btn ghost" type="button" id="mAdminKey" hidden>Suggestions key</button>
     <button class="btn ghost" type="button" id="mAdminOut" hidden>Sign out of admin</button>
+    <button class="btn ghost" type="button" id="mNews">What’s new</button>
     <a class="btn ghost" href="index.html">About this site</a>
     <p class="admin-only">You are signed in as admin. Every change you save is added to the family tree on GitHub and shows for everyone after about a minute.</p>
     <p class="visitor-only" id="visNote"></p>
@@ -150,6 +155,30 @@ let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
 let adminKey='';try{adminKey=localStorage.getItem(KEY_KEY)||''}catch(e){}
 let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
 const isAdmin=()=>!!token;
+const VERSION='2.7.0'; /* shown at the bottom of the menu: change it at every release */
+
+/* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
+   A note shows only once VERSION has reached its number. */
+const NEWS=[
+  {v:'2.8.0',date:'December 2026',all:['New “What’s new” screen in the menu.']},
+  {v:'2.7.0',date:'12 December 2026',member:['See your approved suggestions under “My changes”.'],
+    admin:['See each member’s approved suggestions under “Approved suggestions”.','Give a member a new code with “Reset code”.']},
+  {v:'2.6.0',date:'12 December 2026',all:['A person’s “About” heading now shows their full name.'],
+    edit:['Tick several existing children and add them in one step.']},
+  {v:'2.4.0',date:'December 2026',all:['A simpler person page: the photo, family tree and bio.']}
+];
+const NEWS_KEY=MEMBER_KEY+'-news';   /* built from MEMBER_KEY, so dev and live stay apart */
+let newsSeen='';try{newsSeen=localStorage.getItem(NEWS_KEY)||''}catch(e){}
+const newer=(a,b)=>String(a).localeCompare(String(b),'en',{numeric:true})>0;
+function myNews(){
+  const roles=['all',...(isAdmin()?['edit','admin']:member?['edit','member']:[])];
+  return NEWS.filter(n=>!newer(n.v,VERSION)).map(n=>({v:n.v,date:n.date,lines:roles.flatMap(r=>n[r]||[])})).filter(n=>n.lines.length).slice(0,3);
+}
+function newsBadge(){
+  const top=myNews()[0], on=!!top&&newer(top.v,newsSeen);
+  document.getElementById('menuBtn').classList.toggle('has-news',on);
+  document.getElementById('mNews').classList.toggle('has-news',on);
+}
 const syncAdminUI=()=>{
   const q=id=>document.getElementById(id), on=!!WORKER_URL;
   document.body.classList.toggle('is-admin',isAdmin());
@@ -164,6 +193,7 @@ const syncAdminUI=()=>{
   q('mMine').hidden=q('mMemberOut').hidden;
   q('mHistory').hidden=q('mReview').hidden;
   q('mAdminKey').hidden=!(on&&isAdmin());
+  newsBadge();
   q('visNote').textContent=member
     ?`You are signed in as ${member.name||'a member'}. Changes you make are sent to the admin and appear after approval.`
     :(on?'This is the shared family tree. If you have a member code, sign in from this menu to suggest changes.':'This is the shared family tree. Only the admin can change it. To suggest a change, send it to the family admin.');
@@ -270,7 +300,6 @@ function genMap(){
   return g;
 }
 const byBorn=(a,b)=>(a.born??9999)-(b.born??9999)||a.name.localeCompare(b.name);
-const VERSION='2.7.0'; /* shown at the bottom of the menu: change it at every release */
 const HOME_ID='p109'; /* Mugi Itoo: the page the site opens on */
 const rootId=()=>{if(!P.length)return null;const g=genMap();return [...P].sort((a,b)=>g[a.id]-g[b.id]||byBorn(a,b))[0].id};
 let toastT;
@@ -1189,6 +1218,15 @@ document.addEventListener('click',e=>{
 document.getElementById('addPerson').onclick=()=>openEditor({});
 document.getElementById('back').onclick=()=>{history.length>1?history.back():location.hash='#/'};
 document.getElementById('verNote').textContent='Version '+VERSION;
+const newsDlg=document.getElementById('newsDlg');
+newsDlg.querySelector('[data-close]').onclick=()=>newsDlg.close();
+newsDlg.addEventListener('click',e=>{ if(e.target===newsDlg) newsDlg.close() });
+document.getElementById('mNews').onclick=()=>{
+  const list=myNews();
+  document.getElementById('nwList').innerHTML=list.map(n=>`<div class="cd nw"><b>Version ${esc(n.v)}</b><span>${esc(n.date)}</span><ul>${n.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')||'<p class="linknote">Nothing new yet.</p>';
+  if(list.length){newsSeen=list[0].v;try{localStorage.setItem(NEWS_KEY,newsSeen)}catch(e){}}
+  newsBadge();menu.close();newsDlg.showModal();
+};
 document.getElementById('home').onclick=()=>{const h=homeId();h?go(h):route()};
 document.getElementById('listBtn').onclick=()=>{location.hash='#/'};
 document.getElementById('qs').onclick=()=>{location.hash='#/';setTimeout(()=>qEl.focus(),60)};

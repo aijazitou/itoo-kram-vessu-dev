@@ -13,12 +13,15 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 
 ## Current state (12 December 2026)
 
-- Released and live: `v2.6.0: Add several children at once`.
-- In dev, not released (to be v2.7.0): approved suggestions history and Reset code.
+- Released: `v2.7.0: Approved history and member codes`.
+- In dev, not released (to be v2.8.0): "What’s new" screen.
 - Open the data file for current counts. Many people still have no year of birth.
 
 ## To do
 
+- Rejection reason shown to the member: wanted, not built.
+- Messages between admin and member: wanted, not decided. Advice was to do the rejection reason first.
+- `t_history.py` is named in `TESTING.md` but is not in the dev repository. Add it and list it in `run_all.py`.
 - Close the GitHub issues for the connecting line bug and `tools/make_live.py`, if still open.
 
 ## Open questions

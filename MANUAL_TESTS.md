@@ -15,8 +15,9 @@ As a visitor on a phone:
 - [ ] The Back arrow works.
 - [ ] Search finds a person (try part of a name).
 - [ ] No birth year, death year or age is visible anywhere.
-- [ ] The menu shows exactly: Member sign-in, Admin sign-in, About this site, then "Version" and the current number.
+- [ ] The menu shows exactly: Member sign-in, Admin sign-in, What’s new, About this site, then "Version" and the current number.
 - [ ] No Edit button is visible.
+- [ ] "What’s new" opens, reads well, and its dot goes away and stays away after a reload.
 
 ## B. Real device and layout (before each release, dev site)
 
