@@ -2,12 +2,12 @@
 
 All notable changes are listed here, newest first.
 
-## Unreleased
+## v2.6.0: Add several children at once (12 December 2026)
 
+- Add son or daughter: tick several existing children (or Select all) and add them in one step. The admin gets one commit. A member sends one suggestion for each child. The Worker is unchanged.
 - The "About" heading and the empty-bio message now use the full name (for example "About Gh. Nabi Itoo"), not just the first word.
 - Tests: new `t_data.py` (checks of `data/tree.json`), `t_children.py` and `t_links.py`. Three checks in `t_reg.py` that could never fail now test something real, and the member suggestion test keeps the person's own year.
 - Rules split into `PROJECT_RULES.md` (core, always read), `RULES_PEOPLE.md` and `RULES_SAVING.md`, with duplicates removed. `TESTING.md` is shorter: it lists what each test script covers instead of repeating every check. `run_all.py --verbose` lists every check.
-- Add son or daughter: tick several existing children (or Select all) and add them in one step. The admin gets one commit. A member sends one suggestion for each child. The Worker is unchanged.
 - Removed styles from `style.css` that the person page stopped using in v2.4.0. Nothing looks different.
 - Documents trimmed and brought up to date. Dev and live details moved to the new `DEPLOY.md`.
 - The test scripts belong in `tools/tests/`. Added `.gitignore` so `live-build/` and test screenshots are not committed.
