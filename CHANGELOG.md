@@ -2,6 +2,13 @@
 
 All notable changes are listed here, newest first.
 
+## Unreleased
+
+- Admin: new "Approved suggestions" screen with each member's total, titles and approval dates.
+- Members: new "My changes" menu item with their own total and list.
+- Member codes: new "Reset code" button. The history follows the member.
+- Only approvals made from now on are recorded. The Worker (`worker/worker.js`) changed: update it in Cloudflare before pushing the site.
+
 ## v2.6.0: Add several children at once (12 December 2026)
 
 - Add son or daughter: tick several existing children (or Select all) and add them in one step. The admin gets one commit. A member sends one suggestion for each child. The Worker is unchanged.

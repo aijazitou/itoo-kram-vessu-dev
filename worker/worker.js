@@ -42,6 +42,19 @@ const same = (a, b) => {                       /* compare two secrets without le
 const isAdmin = (env, req) => !!env.ADMIN_KEY && same(req.headers.get('X-Admin-Key'), env.ADMIN_KEY);
 const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const prettyCode = c => c.slice(0, 5) + '-' + c.slice(5);
+/* A member's id stays the same when the code is reset, so the history follows the person.
+   Codes made before ids existed get one worked out from the code itself. */
+const midOf = async (code, meta) => (meta && meta.mid) || Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))).slice(0, 8), x => x.toString(16).padStart(2, '0')).join('');
+async function history(env, prefix) {          /* approved suggestions, newest first */
+  const out = [];
+  let cursor;
+  do {
+    const l = await env.KV.list({ prefix, cursor });
+    for (const k of l.keys) if (k.metadata) out.push({ mid: k.name.split(':')[1], name: k.metadata.name, title: k.metadata.title, at: k.metadata.at });
+    cursor = l.list_complete === false ? l.cursor : undefined;
+  } while (cursor);
+  return out.sort((a, b) => b.at.localeCompare(a.at));
+}
 const newCode = () => {
   const b = crypto.getRandomValues(new Uint8Array(10));
   return Array.from(b, x => ALPHABET[x % ALPHABET.length]).join('');
@@ -119,6 +132,13 @@ export default {
     if (path === '/' && req.method === 'GET') return reply(env, req, { ok: true });
 
     /* ----- members ----- */
+    if (path === '/history' && req.method === 'POST') {          /* a member sees only their own */
+      const code = normCode(body.code);
+      const rec = await env.KV.getWithMetadata('c:' + code);
+      if (!rec.value) return reply(env, req, { error: 'Your code is not recognised. Sign in again from the menu.' }, 401);
+      const items = await history(env, 'h:' + await midOf(code, rec.metadata) + ':');
+      return reply(env, req, { ok: true, items: items.map(x => ({ title: x.title, at: x.at })) });
+    }
     if (path === '/check' && req.method === 'POST') {
       const rec = await env.KV.getWithMetadata('c:' + normCode(body.code));
       if (!rec.value) return reply(env, req, { error: 'That code is not recognised. Check it and try again.' }, 401);
@@ -133,12 +153,14 @@ export default {
       if (r.error) return reply(env, req, { error: r.error }, 400);
       const list = await env.KV.list({ prefix: 'p:' });
       if (list.keys.length >= MAX_PENDING) return reply(env, req, { error: 'Too many suggestions are waiting. Try again later.' }, 429);
-      if (list.keys.filter(k => k.metadata && k.metadata.code === code).length >= MAX_PER_MEMBER)
+      const mid = await midOf(code, rec.metadata);
+      const mine = await Promise.all(list.keys.map(async k => !!k.metadata && await midOf(k.metadata.code, k.metadata) === mid));
+      if (mine.filter(Boolean).length >= MAX_PER_MEMBER)
         return reply(env, req, { error: 'You already have many suggestions waiting. Please wait for the admin to review them.' }, 429);
       const name = (rec.metadata && rec.metadata.name) || 'A member';
       const key = 'p:' + String(Date.now()).padStart(15, '0') + '-' + newCode().slice(0, 4);
       await env.KV.put(key, JSON.stringify(r.value), {
-        metadata: { code, name, at: new Date().toISOString() },
+        metadata: { code, mid, name, at: new Date().toISOString() },
         expirationTtl: KEEP_DAYS * 86400
       });
       return reply(env, req, { ok: true });
@@ -160,20 +182,37 @@ export default {
       }
       if (path === '/admin/decide' && req.method === 'POST') {
         if (typeof body.key !== 'string' || !body.key.startsWith('p:')) return reply(env, req, { error: 'Unknown suggestion.' }, 400);
+        const title = str(body.title, 200);
+        if (body.approved === true && title) {
+          const m = (await env.KV.getWithMetadata(body.key)).metadata;
+          /* the history key comes from the pending key, so a repeated approval is not counted twice */
+          if (m) await env.KV.put('h:' + await midOf(m.code, m) + ':' + body.key.slice(2), '1', { metadata: { name: m.name, title, at: new Date().toISOString() } });
+        }
         await env.KV.delete(body.key);
         return reply(env, req, { ok: true });
       }
       if (path === '/admin/codes' && req.method === 'GET') {
         const list = await env.KV.list({ prefix: 'c:' });
-        return reply(env, req, { ok: true, codes: list.keys.map(k => ({ code: prettyCode(k.name.slice(2)), name: k.metadata && k.metadata.name || '', at: k.metadata && k.metadata.at || '' })) });
+        const codes = await Promise.all(list.keys.map(async k => ({ code: prettyCode(k.name.slice(2)), mid: await midOf(k.name.slice(2), k.metadata), name: k.metadata && k.metadata.name || '', at: k.metadata && k.metadata.at || '' })));
+        return reply(env, req, { ok: true, codes });
       }
       if (path === '/admin/codes' && req.method === 'POST') {
         const name = str(body.name, 60);
         if (!name) return reply(env, req, { error: 'Enter the person’s name.' }, 400);
         const code = newCode();
-        await env.KV.put('c:' + code, '1', { metadata: { name, at: new Date().toISOString() } });
+        await env.KV.put('c:' + code, '1', { metadata: { name, mid: await midOf(code + Date.now()), at: new Date().toISOString() } });
         return reply(env, req, { ok: true, code: prettyCode(code), name });
       }
+      if (path === '/admin/codes/reset' && req.method === 'POST') {
+        const old = normCode(body.code);
+        const rec = await env.KV.getWithMetadata('c:' + old);
+        if (!rec.value) return reply(env, req, { error: 'That code no longer exists.' }, 404);
+        const code = newCode(), meta = rec.metadata || {};
+        await env.KV.put('c:' + code, '1', { metadata: { ...meta, mid: await midOf(old, meta) } });
+        await env.KV.delete('c:' + old);
+        return reply(env, req, { ok: true, code: prettyCode(code), name: meta.name || '' });
+      }
+      if (path === '/admin/history' && req.method === 'GET') return reply(env, req, { ok: true, items: await history(env, 'h:') });
       if (path === '/admin/codes/delete' && req.method === 'POST') {
         await env.KV.delete('c:' + normCode(body.code));
         return reply(env, req, { ok: true });

@@ -78,6 +78,10 @@
   <div class="dhead"><h2 id="rvTitle">Suggestions waiting</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody" id="rvList"></div>
 </dialog>
+<dialog id="histDlg" aria-labelledby="hsTitle">
+  <div class="dhead"><h2 id="hsTitle">My changes</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dbody" id="hsList"></div>
+</dialog>
 <dialog id="codesDlg" aria-labelledby="cdTitle">
   <div class="dhead"><h2 id="cdTitle">Member codes</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody">
@@ -94,9 +98,11 @@
   <div class="dhead"><h2 id="menuTitle">Menu</h2><button class="dclose" type="button" data-close aria-label="Close menu">×</button></div>
   <div class="menuitems">
     <button class="btn ghost" type="button" id="mMemberIn" hidden>Member sign-in</button>
+    <button class="btn ghost" type="button" id="mMine" hidden>My changes</button>
     <button class="btn ghost" type="button" id="mMemberOut" hidden>Sign out</button>
     <button class="btn ghost" type="button" id="mAdminIn">Admin sign-in</button>
     <button class="btn ghost" type="button" id="mReview" hidden>Review suggestions</button>
+    <button class="btn ghost" type="button" id="mHistory" hidden>Approved suggestions</button>
     <button class="btn ghost" type="button" id="mCodes" hidden>Member codes</button>
     <button class="btn ghost admin-only" type="button" id="mExport">Download a backup file</button>
     <button class="btn ghost admin-only" type="button" id="mImport">Load a backup file</button>
@@ -155,6 +161,8 @@ const syncAdminUI=()=>{
   q('mMemberOut').hidden=!(on&&member&&!isAdmin());
   q('mReview').hidden=!(on&&isAdmin()&&adminKey);
   q('mCodes').hidden=!(on&&isAdmin()&&adminKey);
+  q('mMine').hidden=q('mMemberOut').hidden;
+  q('mHistory').hidden=q('mReview').hidden;
   q('mAdminKey').hidden=!(on&&isAdmin());
   q('visNote').textContent=member
     ?`You are signed in as ${member.name||'a member'}. Changes you make are sent to the admin and appear after approval.`
@@ -777,22 +785,66 @@ $id('rvList').onclick=async e=>{
   const a=e.target.closest('[data-app]'), r=e.target.closest('[data-rej]'); if(!a&&!r)return;
   const btn=a||r, it=pending[+(btn.dataset.app??btn.dataset.rej)]; if(!it)return;
   btn.disabled=true;
+  const title=a?describe(it).title:'';   /* taken before the change is applied */
   try{
     if(a){ if(!(await applyProposal(it))){btn.disabled=false;return} }
     else if(!confirm('Reject this suggestion? It will be deleted.')){btn.disabled=false;return}
-    await api('/admin/decide',{body:{key:it.key},admin:true});
+    await api('/admin/decide',{body:a?{key:it.key,approved:true,title}:{key:it.key},admin:true});
     pending=pending.filter(x=>x!==it);updateBadge();renderReview();
     toast(a?'Approved and saved to the family tree.':'Suggestion rejected.');
   }catch(ex){btn.disabled=false;toast(ex.message)}
 };
 $id('mReview').onclick=async()=>{menu.close();await loadPending();renderReview();reviewDlg.showModal()};
 
+/* history of approved suggestions: titles and dates only */
+const histDlg=$id('histDlg');
+histDlg.querySelector('[data-close]').onclick=()=>histDlg.close();
+const fullDate=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const histRows=a=>a.map(x=>`<div class="cd"><div><b>${esc(x.title)}</b><span>${esc(fullDate(x.at))}</span></div></div>`).join('');
+const totalText=n=>`${n} approved suggestion${n===1?'':'s'}`;
+function openHist(title){$id('hsTitle').textContent=title;$id('hsList').innerHTML='<p class="linknote">Loading…</p>';menu.close();histDlg.showModal()}
+async function loadMine(){
+  if(!member||isAdmin())return null;
+  const items=(await api('/history',{body:{code:member.code}})).items||[];
+  $id('mMine').textContent=`My changes (${items.length})`;
+  return items;
+}
+function memberGone(e){if(e.status===401){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}}
+$id('menuBtn').addEventListener('click',()=>{$id('mMine').textContent='My changes';loadMine().catch(memberGone)});
+$id('mMine').onclick=async()=>{
+  openHist('My changes');
+  try{const a=await loadMine();$id('hsList').innerHTML=a.length?`<p class="linknote">${totalText(a.length)}</p>`+histRows(a):'<p class="linknote">No approved changes yet.</p>'}
+  catch(e){memberGone(e);$id('hsList').innerHTML=`<p class="err">${esc(e.message)}</p>`}
+};
+let histPeople=[];
+function showPeople(){
+  $id('hsTitle').textContent='Approved suggestions';
+  $id('hsList').innerHTML=histPeople.length?histPeople.map((m,i)=>`<button class="btn ghost wide hs-row" type="button" data-hs="${i}">${esc(m.name)}: ${m.items.length}</button>`).join(''):'<p class="linknote">No members yet.</p>';
+}
+$id('mHistory').onclick=async()=>{
+  openHist('Approved suggestions');
+  try{
+    const [c,h]=await Promise.all([api('/admin/codes',{method:'GET',admin:true}),api('/admin/history',{method:'GET',admin:true})]);
+    const by=new Map((c.codes||[]).map(x=>[x.mid,{name:x.name||'Unnamed',items:[]}]));
+    (h.items||[]).forEach(x=>{if(!by.has(x.mid))by.set(x.mid,{name:(x.name||'A member')+' (code removed)',items:[]});by.get(x.mid).items.push(x)});
+    histPeople=[...by.values()].sort((a,b)=>b.items.length-a.items.length||a.name.localeCompare(b.name));
+    showPeople();
+  }catch(e){$id('hsList').innerHTML=`<p class="err">${esc(e.message)}</p>`}
+};
+$id('hsList').onclick=e=>{
+  if(e.target.closest('[data-back]'))return showPeople();
+  const b=e.target.closest('[data-hs]');if(!b)return;
+  const m=histPeople[+b.dataset.hs];
+  $id('hsTitle').textContent=m.name;
+  $id('hsList').innerHTML=`<button class="btn ghost hs-row" type="button" data-back>Back to all members</button><p class="linknote">${totalText(m.items.length)}</p>`+histRows(m.items);
+};
+
 /* member codes (admin) */
 async function renderCodes(){
   const L=$id('cdList');L.innerHTML='<p class="linknote">Loading…</p>';
   try{
     const codes=(await api('/admin/codes',{method:'GET',admin:true})).codes||[];
-    L.innerHTML=codes.length?codes.map(c=>`<div class="cd"><div><b>${esc(c.name||'Unnamed')}</b><span class="code">${esc(c.code)}</span></div><button class="btn ghost" type="button" data-copy="${esc(c.code)}">Copy</button><button class="btn danger" type="button" data-del="${esc(c.code)}">Remove</button></div>`).join(''):'<p class="linknote">No codes yet. Add the first member below.</p>';
+    L.innerHTML=codes.length?codes.map(c=>`<div class="cd"><div><b>${esc(c.name||'Unnamed')}</b><span class="code">${esc(c.code)}</span></div><button class="btn ghost" type="button" data-copy="${esc(c.code)}">Copy</button><button class="btn ghost" type="button" data-reset="${esc(c.code)}">Reset code</button><button class="btn danger" type="button" data-del="${esc(c.code)}">Remove</button></div>`).join(''):'<p class="linknote">No codes yet. Add the first member below.</p>';
   }catch(e){L.innerHTML=`<p class="err">${esc(e.message)}</p>`}
 }
 $id('mCodes').onclick=()=>{menu.close();$id('cdErr').textContent='';$id('cdName').value='';codesDlg.showModal();renderCodes()};
@@ -804,7 +856,10 @@ $id('cdForm').onsubmit=async e=>{
   catch(ex){err.textContent=ex.message}
 };
 $id('cdList').onclick=async e=>{
-  const c=e.target.closest('[data-copy]'), d=e.target.closest('[data-del]');
+  const c=e.target.closest('[data-copy]'), d=e.target.closest('[data-del]'), z=e.target.closest('[data-reset]');
+  if(z&&confirm('Reset this code? The old code stops working. Their history is kept.')){
+    try{const j=await api('/admin/codes/reset',{body:{code:z.dataset.reset},admin:true});await renderCodes();toast(`New code for ${j.name}: ${j.code}`)}catch(ex){toast(ex.message)}
+  }
   if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast('Code copied.')}catch(_){toast('Code: '+c.dataset.copy)}}
   if(d&&confirm('Remove this code? That person can no longer send suggestions.')){
     try{await api('/admin/codes/delete',{body:{code:d.dataset.del},admin:true});renderCodes()}catch(ex){toast(ex.message)}
@@ -1107,7 +1162,7 @@ qEl.addEventListener('input',()=>renderList(curId()));
 addEventListener('hashchange',route);
 addEventListener('resize',alignKids);
 addEventListener('resize',()=>{ if(isWide()&&!curId()) route() });
-[ed,menu,adminDlg,memberDlg,reviewDlg,codesDlg,pk,em].forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close() })); /* tap outside to close */
+[ed,menu,adminDlg,memberDlg,reviewDlg,codesDlg,histDlg,pk,em].forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close() })); /* tap outside to close */
 boot();
 </script>
 </body>

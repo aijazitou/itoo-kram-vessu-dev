@@ -154,7 +154,11 @@ body[data-view="list"] .crumb{display:none}
 .rv-b{display:flex;gap:10px;position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 0}
 .rv-b .btn{flex:1;min-height:44px}
 .cd{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.cd>div{flex:1;min-width:0}
+.cd>div{flex:1 1 100%;min-width:0}
+.cd{flex-wrap:wrap}
+#histDlg[open]{display:flex;flex-direction:column}
+#histDlg .dbody{min-height:0;overscroll-behavior:contain}
+.hs-row{margin-bottom:8px}
 .cd b{display:block;overflow-wrap:anywhere}
 .cd .code{display:block;font:600 .95rem ui-monospace,Consolas,monospace;letter-spacing:.06em;color:var(--deep-2)}
 .cd .btn{min-height:40px;padding:0 12px;font-size:.88rem}

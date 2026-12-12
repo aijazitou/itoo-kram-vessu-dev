@@ -11,10 +11,10 @@ To start a new chat, upload `CONTEXT.md`, `PROJECT_RULES.md` and `tree.html`. Ad
 
 Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL lines. One change per chat.
 
-## Current state (10 December 2026)
+## Current state (12 December 2026)
 
-- Released and live: `v2.5.1: Review screen scrolls`.
-- In dev, not released (see `CHANGELOG.md`, "Unreleased"): add several children at once, full name in About, new tests, shorter rules files.
+- Released and live: `v2.6.0: Add several children at once`.
+- In dev, not released (to be v2.7.0): approved suggestions history and Reset code.
 - Open the data file for current counts. Many people still have no year of birth.
 
 ## To do
@@ -24,7 +24,7 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 ## Open questions
 
 - Privacy: when to restrict access. The repository, the site and these documents are public.
-- Adoption (suggested v2.6.0): rules not agreed, nothing to be built until they are. Questions are in the GitHub issue (number to add). Idea so far: a second list of adoptive parents, shown in its own frame. A Worker update is needed if members can suggest these links.
+- Adoption (version not set): rules not agreed, nothing to be built until they are. Questions are in the GitHub issue (number to add). Idea so far: a second list of adoptive parents, shown in its own frame. A Worker update is needed if members can suggest these links.
 - "Member codes" window: a long list may be clipped, as the review window was before v2.5.1. Fix or leave?
 - Safeguard: refuse to save an empty or much smaller tree. Not built.
 

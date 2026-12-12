@@ -35,7 +35,7 @@ def summary(name):
 class World:
     def __init__(s):
         s.data=json.loads(RAW);s.puts=[];s.posts=[];s.decided=[];s.codes=[{'code':'AAAAA-BBBBB','name':'Test','at':''}]
-        s.pending=[]
+        s.pending=[];s.hist=[];s.bodies=[]
     def people(s):return {p['id']:p for p in s.data['people']}
 def setup(ctx,w,admin=False,member=False,worker=True,patch=None):
     init=[]
@@ -62,7 +62,10 @@ def setup(ctx,w,admin=False,member=False,worker=True,patch=None):
         if path=='/submit': w.posts.append(body);return J({'ok':True})
         if path=='/admin/pending': return J({'ok':True,'items':w.pending})
         if path=='/admin/decide':
-            w.decided.append(body['key']);w.pending=[x for x in w.pending if x['key']!=body['key']];return J({'ok':True})
+            w.bodies.append(body);w.decided.append(body['key']);w.pending=[x for x in w.pending if x['key']!=body['key']];return J({'ok':True})
+        if path=='/history': return J({'ok':True,'items':[{'title':x['title'],'at':x['at']} for x in w.hist if x['mid']=='m1']})
+        if path=='/admin/history': return J({'ok':True,'items':w.hist})
+        if path=='/admin/codes/reset': w.bodies.append(body);return J({'ok':True,'code':'CCCCC-DDDDD','name':'Test'})
         if path=='/admin/codes': return J({'ok':True,'codes':w.codes})
         J({'error':'nf'},404)
     ctx.route(WURL+'/**',wk)

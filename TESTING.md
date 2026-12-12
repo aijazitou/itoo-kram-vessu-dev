@@ -24,6 +24,7 @@ Hand checks on real devices and real services are in `MANUAL_TESTS.md`. Use them
 - `t_children.py`: Add son or daughter. The list for a mother, father and a woman with no husband; ticking, Select all, search; one refused child means none added; admin one commit; member one suggestion per child, and a send that fails part way; new child through the form for every parent case; age refusal; the full name in About.
 - `t_links.py`: spouse list rules; confirmation for a second marriage; new spouse through the form; Edit form father and mother lists and age rules; removing all links; direct checks of each rule; a member's spouse link; approvals (parent link, spouse link, new person) and cards that can't be approved; failed save to GitHub then retry; delete rule; backup download and load.
 - `t_review.py`: the "Suggestions waiting" window: scrolling, buttons that stay visible, Suggested before Current, approve and reject.
+- `t_history.py`: the Worker's history and code reset (real `worker.js`, test storage); the member and admin history screens.
 - `pt.py`: shared toolkit. `run_all.py`: runs all the scripts.
 
 ## Not covered by the scripts

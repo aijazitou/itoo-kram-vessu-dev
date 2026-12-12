@@ -1,3 +1,11 @@
-live-build/
-tools/tests/output/
-__pycache__/
+# Ignore everything
+*
+
+# Allow Git to look inside the worker folder
+!/worker/
+
+# The only files to commit
+!/tree.html
+!/index.html
+!/style.css
+!/worker/worker.js

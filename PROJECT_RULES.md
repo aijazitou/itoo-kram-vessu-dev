@@ -45,7 +45,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - The home page is Mugi Itoo (person p109). The leaf button always goes there. On phones a list button shows everyone.
 - The menu has an "About this site" link back to `index.html`. It is always the last item, above the grey note, and stays a blue underlined link.
 - The menu ends with a small grey line "Version X.Y.Z", shown to everyone, below "About this site". The number is `const VERSION` in `tree.html`, set by hand at every release and the same on dev and live. It is not part of the five dev/live values.
-- Menu order. Visitor: Member sign-in, Admin sign-in, About this site. Signed-in member: Sign out, About this site (no Admin sign-in). Admin: Review suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, About this site.
+- Menu order. Visitor: Member sign-in, Admin sign-in, About this site. Signed-in member: My changes, Sign out, About this site (no Admin sign-in). Admin: Review suggestions, Approved suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, About this site.
 - Backup download and load are for the admin only.
 - "Start an empty tree" and "Restore the original family" are hidden, so members cannot wipe or reset the tree. The code is kept: `SHOW_RESET_TOOLS` set to `true` in `tree.html` shows them again.
 
