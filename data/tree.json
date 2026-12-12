@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-12T15:08:48.954Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-12T21:11:44.758Z",
 "people":[
 {"id":"p1","name":"Aijaz Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null,"place":"Vessu","diedPlace":"","job":"Government Employee, Handicrafts Department"},
@@ -182,7 +182,7 @@
 {"id":"p187","name":"Khala Dar","g":"m","born":null,"died":null,"deceased":false,"parents":["p177"],"spouses":[],"bio":"Ghar damaad: married into a family in Bumthan and lives with his in-laws.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p188","name":"Ab Aziz Itoo","g":"m","born":1940,"died":null,"deceased":true,"parents":["p128"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p189","name":"Mohd Sanaulla Itoo","g":"m","born":1885,"died":null,"deceased":true,"parents":["p113"],"spouses":[],"bio":"Known as Sonih Kak.","photo":null,"place":"","diedPlace":"","job":""},
-{"id":"p190","name":"Mohd Shaban Bhat","g":"m","born":1820,"died":null,"deceased":false,"parents":[],"spouses":["p151"],"bio":"Mohd Shaban Bhat was from Sesman Qazigund. \n\nHe was a ghar damaad in the home of Mohd Ali Itoo.","photo":null,"place":"Sesman, Qazigund","diedPlace":"","job":""},
+{"id":"p190","name":"Mohd Shaban Bhat","g":"m","born":1820,"died":null,"deceased":true,"parents":[],"spouses":["p151"],"bio":"Mohd Shaban Bhat was from Sesman Qazigund. \n\nHe was a ghar damaad in the home of Mohd Ali Itoo.","photo":null,"place":"Sesman, Qazigund","diedPlace":"","job":""},
 {"id":"p191","name":"Mohd Sultan Bhat","g":"m","born":1915,"died":null,"deceased":true,"parents":["p190","p151"],"spouses":[],"bio":"","photo":null,"place":"Vessu","diedPlace":"","job":""},
 {"id":"p192","name":"Gh. Mohd Bhat","g":"m","born":1940,"died":null,"deceased":false,"parents":["p191"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"p193","name":"Ramzan Itoo","g":"m","born":null,"died":null,"deceased":true,"parents":["p106"],"spouses":[],"bio":"Son of Lassu.","photo":null,"place":"","diedPlace":"","job":""},
@@ -288,7 +288,7 @@
 {"id":"mohd-ayoob-itoo-hpmw","name":"Mohd Ayoob Itoo","g":"m","born":1958,"died":null,"deceased":true,"parents":["p10","p11"],"spouses":[],"bio":"Died only 4 days old.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"haseena-begum-9lxd","name":"Haseena Begum","g":"f","born":1948,"died":null,"deceased":false,"parents":[],"spouses":["gh-mohd-itoo-6sp5"],"bio":"Haseena Begum was a teacher and headmistress.","photo":null,"place":"","diedPlace":"","job":""},
 {"id":"zaina-begum-6ekw","name":"Zaina Begum","g":"f","born":1950,"died":null,"deceased":false,"parents":["p146"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
-{"id":"ab-khalid-itoo-7w0s","name":"Ab Khalid Itoo","g":"m","born":1952,"died":null,"deceased":false,"bio":"","photo":null,"place":"","diedPlace":"","job":"","parents":["p146"],"spouses":[]},
-{"id":"gh-hassan-itoo-y434","name":"Gh Hassan Itoo","g":"m","born":1953,"died":null,"deceased":false,"bio":"","photo":null,"place":"","diedPlace":"","job":"","parents":["p146"],"spouses":[]}
+{"id":"ab-khalid-itoo-7w0s","name":"Ab Khalid Itoo","g":"m","born":1952,"died":null,"deceased":false,"parents":["p146"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""},
+{"id":"gh-hassan-itoo-y434","name":"Gh Hassan Itoo","g":"m","born":1953,"died":null,"deceased":false,"parents":["p146"],"spouses":[],"bio":"","photo":null,"place":"","diedPlace":"","job":""}
 ]
 }
