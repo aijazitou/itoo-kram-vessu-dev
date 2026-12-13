@@ -165,7 +165,7 @@ body[data-view="list"] .crumb{display:none}
 #relDlg input{display:block;width:100%;min-height:46px;padding:0 14px;margin-top:4px;font:inherit;font-size:1rem;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .rel-list button{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
 .rel-list span,.rel-path span{display:block;font-size:.85rem;color:var(--soft)}
-.rel-ans{font-size:1.15rem;font-weight:600;margin:6px 0 12px}
+.rel-ans{font-size:1.2rem;font-weight:600;margin:6px 0 16px;padding:14px 16px;background:#FFE9B8;border:2px solid var(--sun);border-radius:16px;color:#3A1D0D}
 .rel-path{list-style:none;padding:0 0 0 14px;margin:0 0 16px;border-left:3px solid var(--sun)}
 .rel-path li{margin-bottom:10px}
 .rel-path button{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--deep-2);text-decoration:underline;text-align:left;min-height:32px}
