@@ -1281,7 +1281,7 @@ function blood(a,b){
   }
   else if(x===1)term=(y>2?greats(y-3)+'grand':'')+sexed(p,'nephew','niece');
   else if(y===1)term=greats(x-2)+sexed(p,'uncle','aunt');
-  else{const r=Math.abs(x-y);term=ordinal(Math.min(x,y)-1)+' cousin'+(r?' '+(['','once','twice'][r]||r+' times')+' removed':'')}
+  else{const r=Math.abs(x-y);term=ordinal(Math.min(x,y)-1)+' cousin'+(r?' ('+(['','one','two','three','four','five'][r]||r)+' generation'+(r>1?'s':'')+' apart)':'')}
   return {term,path:[...best.up,...best.down.slice(0,-1).reverse()]};
 }
 /* shortest chain through any family link, for people connected only by marriage */
