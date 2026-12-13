@@ -2,7 +2,7 @@
 import os,subprocess,sys
 if '--verbose' in sys.argv:os.environ['VERBOSE']='1'
 here=os.path.dirname(os.path.abspath(__file__));bad=0
-for t in ['t_data.py','t_reg.py','t_children.py','t_links.py','t_review.py','t_news.py','t_share.py','t_preview.py']:
+for t in ['t_data.py','t_reg.py','t_children.py','t_links.py','t_review.py','t_news.py','t_share.py','t_preview.py','t_related.py']:
     print('=== '+t);bad|=subprocess.call([sys.executable,os.path.join(here,t)])
 print('\nALL PASSED' if not bad else '\nSOME CHECKS FAILED (see FAIL lines above)')
 sys.exit(1 if bad else 0)

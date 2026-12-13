@@ -28,6 +28,7 @@ Hand checks on real devices and real services are in `MANUAL_TESTS.md`. Use them
 - `t_news.py`: What’s new: the dot, notes for visitor, member and admin, and notes held until `VERSION` reaches them.
 - `t_share.py`: the Share on WhatsApp button: shown to everyone, its message and link, and opening a shared link.
 - `t_preview.py` (no browser): the link preview tags, the picture, and that `make_live.py` changes the address and copies the picture.
+- `t_related.py`: How are we related: relation names, marriage cases, search, shared result link.
 - `pt.py`: shared toolkit. `run_all.py`: runs all the scripts.
 
 ## Not covered by the scripts

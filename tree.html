@@ -88,6 +88,14 @@
   <div class="dhead"><h2 id="hsTitle">My changes</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody" id="hsList"></div>
 </dialog>
+<dialog id="relDlg" aria-labelledby="relTitle">
+  <div class="dhead"><h2 id="relTitle">How are we related?</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dbody">
+    <div class="fld"><label for="rel0">First person</label><input id="rel0" type="search" autocomplete="off" placeholder="Type a name"><div class="rel-list" id="relList0"></div></div>
+    <div class="fld"><label for="rel1">Second person</label><input id="rel1" type="search" autocomplete="off" placeholder="Type a name"><div class="rel-list" id="relList1"></div></div>
+    <div id="relOut" aria-live="polite"></div>
+  </div>
+</dialog>
 <dialog id="newsDlg" aria-labelledby="nwTitle">
   <div class="dhead"><h2 id="nwTitle">What’s new</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody" id="nwList"></div>
@@ -121,6 +129,7 @@
     <button class="btn ghost" type="button" id="mSample" hidden>Restore the original family</button>
     <button class="btn ghost" type="button" id="mAdminKey" hidden>Suggestions key</button>
     <button class="btn ghost" type="button" id="mAdminOut" hidden>Sign out of admin</button>
+    <button class="btn ghost" type="button" id="mRel">How are we related?</button>
     <button class="btn ghost" type="button" id="mNews">What’s new</button>
     <a class="btn ghost" href="index.html">About this site</a>
     <p class="admin-only">You are signed in as admin. Every change you save is added to the family tree on GitHub and shows for everyone after about a minute.</p>
@@ -166,7 +175,7 @@ const VERSION='2.7.0'; /* shown at the bottom of the menu: change it at every re
 /* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
    A note shows only once VERSION has reached its number. */
 const NEWS=[
-  {v:'2.8.0',date:'December 2026',all:['New “What’s new” screen in the menu.','Send a person’s page to family with “Share on WhatsApp”.','Links to the site now show a picture and short text.']},
+  {v:'2.8.0',date:'December 2026',all:['New “What’s new” screen in the menu.','Send a person’s page to family with “Share on WhatsApp”.','Links to the site now show a picture and short text.','“How are we related?” in the menu shows the link between two people.']},
   {v:'2.7.0',date:'12 December 2026',member:['See your approved suggestions under “My changes”.'],
     admin:['See each member’s approved suggestions under “Approved suggestions”.','Give a member a new code with “Reset code”.']},
   {v:'2.6.0',date:'12 December 2026',all:['A person’s “About” heading now shows their full name.'],
@@ -398,7 +407,7 @@ function renderPerson(p){
     ${head('About '+esc(p.name))}
     <div class="bio">${bioHTML}</div>
     <div class="editbar edit-ui"><button class="btn primary" type="button" data-menu="${p.id}">Edit</button></div>
-    <div class="sharebar"><a class="btn ghost" data-share href="${esc(shareURL(p))}" target="_blank" rel="noopener">Share on WhatsApp</a></div>
+    <div class="sharebar"><a class="btn wa" data-share href="${esc(shareURL(p))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.1M8.7 13.4l6.6 4.1"/></svg>Share on WhatsApp</a></div>
   </div></div>`;
 }
 
@@ -1244,7 +1253,92 @@ addEventListener('hashchange',route);
 addEventListener('resize',alignKids);
 addEventListener('resize',()=>{ if(isWide()&&!curId()) route() });
 [ed,menu,adminDlg,memberDlg,reviewDlg,codesDlg,histDlg,pk,em].forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close() })); /* tap outside to close */
-boot();
+/* ================= how are we related? ================= */
+const relDlg=$id('relDlg'), relPick=['',''];
+const sexed=(p,m,f)=>p.g==='f'?f:m;
+const greats=n=>'great-'.repeat(Math.max(0,n));
+const ordinal=n=>['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'][n]||n+'th';
+/* every ancestor (and the person) with the steps to reach them */
+function upLines(id){
+  const m=new Map([[id,[id]]]), q=[id];
+  while(q.length){const x=q.shift();for(const y of BY[x].parents)if(BY[y]&&!m.has(y)){m.set(y,[...m.get(x),y]);q.push(y)}}
+  return m;
+}
+/* what b is to a by blood, or null */
+function blood(a,b){
+  const A=upLines(a), B=upLines(b);let best=null;
+  for(const [c,up] of A){const down=B.get(c);if(down&&(!best||up.length+down.length<best.up.length+best.down.length))best={up,down}}
+  if(!best)return null;
+  const x=best.up.length-1, y=best.down.length-1, p=BY[b];
+  const line=(n,word)=>n===1?word:greats(n-2)+'grand'+word;
+  let term;
+  if(!x&&!y)return null;
+  else if(!x)term=line(y,sexed(p,'son','daughter'));
+  else if(!y)term=line(x,sexed(p,'father','mother'));
+  else if(x===1&&y===1){
+    const pa=BY[a].parents, pb=p.parents;
+    term=(pa.length===2&&pb.length===2&&pa.filter(i=>pb.includes(i)).length===1?'half-':'')+sexed(p,'brother','sister');
+  }
+  else if(x===1)term=(y>2?greats(y-3)+'grand':'')+sexed(p,'nephew','niece');
+  else if(y===1)term=greats(x-2)+sexed(p,'uncle','aunt');
+  else{const r=Math.abs(x-y);term=ordinal(Math.min(x,y)-1)+' cousin'+(r?' '+(['','once','twice'][r]||r+' times')+' removed':'')}
+  return {term,path:[...best.up,...best.down.slice(0,-1).reverse()]};
+}
+/* shortest chain through any family link, for people connected only by marriage */
+function linkPath(a,b){
+  const seen=new Map([[a,[a]]]), q=[a];
+  while(q.length){
+    const x=q.shift();if(x===b)return seen.get(x);
+    for(const y of [...BY[x].parents,...BY[x].spouses,...kids(x).map(k=>k.id)])if(BY[y]&&!seen.has(y)){seen.set(y,[...seen.get(x),y]);q.push(y)}
+  }
+  return null;
+}
+function relation(a,b){
+  const A=BY[a].name, B=BY[b].name, say=t=>`${B} is ${A}’s ${t}.`;
+  if(BY[a].spouses.includes(b))return {text:say(sexed(BY[b],'husband','wife')),path:[a,b]};
+  const r=blood(a,b);if(r)return {text:say(r.term),path:r.path};
+  for(const s of BY[a].spouses){const t=BY[s]&&blood(s,b);if(t)return {text:`${B} is the ${t.term} of ${A}’s ${sexed(BY[s],'husband','wife')}, ${BY[s].name}.`,path:[a,...t.path]}}
+  for(const s of BY[b].spouses){const t=BY[s]&&blood(a,s);if(t)return {text:`${B} is the ${sexed(BY[b],'husband','wife')} of ${A}’s ${t.term}, ${BY[s].name}.`,path:[...t.path,b]}}
+  const path=linkPath(a,b);
+  return path?{text:`${A} and ${B} are connected through marriage.`,path}:{text:`No connection is recorded between ${A} and ${B}.`,path:[]};
+}
+const stepWord=(from,to)=>{const p=BY[to];return BY[from].parents.includes(to)?sexed(p,'Father','Mother'):BY[from].spouses.includes(to)?sexed(p,'Husband','Wife'):sexed(p,'Son','Daughter')};
+const childOf=p=>{const f=BY[p.parents[0]];if(f)return sexed(p,'Son','Daughter')+' of '+f.name;const s=BY[p.spouses[0]];return s?sexed(p,'Husband','Wife')+' of '+s.name:''};
+function showRelation(){
+  const out=$id('relOut'), [a,b]=relPick;
+  if(!BY[a]||!BY[b]){out.innerHTML='';return}
+  if(a===b){out.innerHTML='<p class="linknote">Pick two different people.</p>';return}
+  const r=relation(a,b), link=location.origin+location.pathname+'#/rel/'+encodeURIComponent(a)+'/'+encodeURIComponent(b);
+  out.innerHTML=`<p class="rel-ans">${esc(r.text)}</p><ol class="rel-path">${r.path.map((id,i)=>`<li><span>${i?stepWord(r.path[i-1],id):'Start'}</span><button type="button" data-go="${esc(id)}">${esc(BY[id].name)}</button></li>`).join('')}</ol>
+    <a class="btn wa" target="_blank" rel="noopener" href="${esc('https://wa.me/?text='+encodeURIComponent(r.text+'\n'+link))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.1M8.7 13.4l6.6 4.1"/></svg>Share on WhatsApp</a>`;
+}
+function setRel(i,id){relPick[i]=BY[id]?id:'';$id('rel'+i).value=BY[id]?BY[id].name:'';$id('relList'+i).innerHTML=''}
+function openRelation(a,b){setRel(0,a);setRel(1,b);showRelation();menu.close();relDlg.showModal()}
+[0,1].forEach(i=>{
+  $id('rel'+i).oninput=e=>{
+    relPick[i]='';showRelation();
+    const words=e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits=words.length?P.filter(p=>words.every(w=>(p.name+' '+childOf(p)).toLowerCase().includes(w))).slice(0,6):[];
+    $id('relList'+i).innerHTML=hits.map(p=>`<button type="button" data-pick="${esc(p.id)}"><b>${esc(p.name)}</b><span>${esc(childOf(p))}</span></button>`).join('')||(words.length?'<p class="linknote">No one found.</p>':'');
+  };
+});
+relDlg.onclick=e=>{
+  if(e.target===relDlg||e.target.closest('[data-close]'))return relDlg.close();
+  const pick=e.target.closest('[data-pick]'), to=e.target.closest('[data-go]');
+  if(pick){setRel(+pick.parentNode.id.slice(-1),pick.dataset.pick);showRelation()}
+  if(to){relDlg.close();go(to.dataset.go)}
+};
+$id('mRel').onclick=()=>openRelation(curId()||'','');
+/* a shared result: #/rel/first/second */
+function relFromHash(){
+  const m=location.hash.match(/^#\/rel\/([^/]+)\/([^/]+)$/);if(!m)return;
+  const a=decodeURIComponent(m[1]), b=decodeURIComponent(m[2]);
+  history.replaceState(null,'',BY[a]?'#/p/'+a:'#/');route();
+  if(BY[a]&&BY[b])openRelation(a,b);
+}
+addEventListener('hashchange',relFromHash);
+
+boot().then(relFromHash);
 </script>
 </body>
 </html>

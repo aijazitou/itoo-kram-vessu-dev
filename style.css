@@ -160,6 +160,16 @@ body[data-view="list"] .crumb{display:none}
 .nw ul{width:100%;margin:6px 0 0;padding-left:20px}
 .nw li{margin-top:4px}
 .nw span{font-size:.85rem;color:var(--soft)}
+#relDlg[open]{display:flex;flex-direction:column;height:92dvh}
+#relDlg .dbody{min-height:0;overscroll-behavior:contain}
+#relDlg input{display:block;width:100%;min-height:46px;padding:0 14px;margin-top:4px;font:inherit;font-size:1rem;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.rel-list button{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px}
+.rel-list span,.rel-path span{display:block;font-size:.85rem;color:var(--soft)}
+.rel-ans{font-size:1.15rem;font-weight:600;margin:6px 0 12px}
+.rel-path{list-style:none;padding:0 0 0 14px;margin:0 0 16px;border-left:3px solid var(--sun)}
+.rel-path li{margin-bottom:10px}
+.rel-path button{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--deep-2);text-decoration:underline;text-align:left;min-height:32px}
+#relOut .btn{width:100%;text-decoration:none}
 #newsDlg[open]{display:flex;flex-direction:column}
 #newsDlg .dbody{min-height:0;overscroll-behavior:contain}
 #histDlg[open]{display:flex;flex-direction:column}
@@ -296,3 +306,6 @@ dialog form{display:flex;flex-direction:column;max-height:92dvh}
   .hero .av{animation:pop .5s cubic-bezier(.2,.9,.3,1.2)}
   @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 }
+/* share buttons: WhatsApp green, dark enough for white text */
+.btn.wa,.btn.wa:visited{display:flex;align-items:center;justify-content:center;gap:10px;background:#128C7E;border-color:#128C7E;color:#fff}
+.btn.wa:hover{background:#0F7A6E}

@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Menu: new "How are we related?" for everyone. Pick two people to see the relation and the chain, and share it on WhatsApp.
 - Shared links now show a picture and short text. New file `share.jpg`; `make_live.py` copies it.
 - Person page: new "Share on WhatsApp" button for everyone. It sends the name and a link to that page.
 - Menu: new "What’s new" screen with plain notes for the last releases, for each kind of user. A dot shows until it is opened. The Worker is unchanged.

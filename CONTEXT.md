@@ -28,7 +28,6 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 
 In order of how likely each is to bring people.
 
-- How are we related? Pick two people and see the connection.
 - Urdu language option (English and Urdu only, for names, buttons and messages).
 - Missing details list, so people can see where to help.
 - Family stories: history of the Kram and the village.
