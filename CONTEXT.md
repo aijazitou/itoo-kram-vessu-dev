@@ -11,10 +11,9 @@ To start a new chat, upload `CONTEXT.md`, `PROJECT_RULES.md` and `tree.html`. Ad
 
 Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL lines. One change per chat.
 
-## Current state (12 December 2026)
+## Current state (13 December 2026)
 
-- Released: `v2.7.0: Approved history and member codes`.
-- In dev, not released (to be v2.8.0): "What’s new" screen, Share on WhatsApp.
+- Released: `v2.8.0: How are we related and sharing`.
 - Open the data file for current counts. Many people still have no year of birth.
 
 ## To do

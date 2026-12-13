@@ -2,7 +2,7 @@
 
 All notable changes are listed here, newest first.
 
-## Unreleased
+## v2.8.0: How are we related and sharing (13 December 2026)
 
 - Menu: new "How are we related?" for everyone. Pick two people to see the relation and the chain, and share it on WhatsApp.
 - Shared links now show a picture and short text. New file `share.jpg`; `make_live.py` copies it.
