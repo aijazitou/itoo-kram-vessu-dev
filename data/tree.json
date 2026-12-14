@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-14T10:34:11.016Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-14T10:34:14.875Z",
 "people":[
 {"id":"p1","name":"Aijaz Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null},
@@ -108,7 +108,7 @@
 {"id":"p111","name":"Sakhi Itoo","g":"m","born":1930,"died":null,"deceased":true,"parents":["p103"],"spouses":[],"bio":"","photo":null},
 {"id":"p112","name":"Samad Itoo","g":"m","born":1842,"died":null,"deceased":true,"parents":["p105"],"spouses":[],"bio":"","photo":null},
 {"id":"p113","name":"Anwar Itoo","g":"m","born":1864,"died":null,"deceased":true,"parents":["p112"],"spouses":[],"bio":"Founder of the Anwar clan. The five sons of Anwar Itoo have founded five clans.","photo":null},
-{"id":"p114","name":"Gh. Nabi Itoo","g":"m","born":1887,"died":null,"deceased":true,"parents":["p113"],"spouses":[],"bio":"","photo":null},
+{"id":"p114","name":"Gh. Nabi Itoo","g":"m","born":1886,"died":null,"deceased":true,"parents":["p113"],"spouses":[],"bio":"","photo":null},
 {"id":"p115","name":"Ahsan Itoo","g":"m","born":1891,"died":null,"deceased":true,"parents":["p113"],"spouses":[],"bio":"","photo":null},
 {"id":"p116","name":"Ab Qudoos Itoo","g":"m","born":1890,"died":null,"deceased":true,"parents":["p113"],"spouses":[],"bio":"Founder of Qud Itoo family.","photo":null},
 {"id":"p117","name":"Abdul Khaliq Itoo","g":"m","born":1887,"died":null,"deceased":true,"parents":["p113"],"spouses":[],"bio":"","photo":null},
