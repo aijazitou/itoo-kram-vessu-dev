@@ -2,6 +2,11 @@
 
 All notable changes are listed here, newest first.
 
+## Unreleased
+
+- Home screen icon is now a white “ITOO”: blue on dev, chinar orange on live. Live icons are kept in `icons/live/`; `make_live.py` puts them in `icons/` on live.
+- The dev app uses blue for its opening colour.
+
 ## v2.9.0: Save as an app (14 December 2026)
 
 - New "Save as an app" button on the welcome page and at the top of the menu. New files: `install.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`.

@@ -13,6 +13,8 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 
 ## Current state (14 December 2026)
 
+- Unreleased: new home screen icon (blue dev, orange live).
+
 - Released: `v2.8.0`. Built, not yet released: `v2.9.0: Save as an app`.
 - Tests pass on made-up data. Still to do: run them with the real `data/tree.json`, and check on real phones.
 - Open the data file for current counts. Many people still have no year of birth.

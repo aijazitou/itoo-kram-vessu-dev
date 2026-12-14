@@ -12,7 +12,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 
 - `index.html`: welcome page. A large, centred "View the family tree" button, then "Save as an app" (replaced by the "Help us complete the tree" box once installed), then the maintainer line. The button is visible on big phones without scrolling.
 - `tree.html`: the family tree (person pages, editing, menu). It contains no family data.
-- `install.js`, `manifest.webmanifest`, `icons/` (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`): "Save as an app". Same icon on dev and live.
+- `install.js`, `manifest.webmanifest`, `icons/` (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`): "Save as an app". Icon: white “ITOO”, blue on dev (`icons/`), orange on live (`icons/live/`, placed by `make_live.py`).
 - `style.css`: styling for `tree.html`.
 - `icons/share.jpg`: the picture shown when a link is shared (1200 x 630). It shows no names of people.
 - `data/tree.json`: the family data, the single source of truth.

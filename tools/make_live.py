@@ -51,6 +51,11 @@ DEV_STYLE = re.compile(r'<style id="dev-colour">[^\r\n]*?</style>')
 DEV_THEME = 'name="theme-color" content="#1F66B0"'
 LIVE_THEME = {"tree.html": "#C44716", "index.html": "#A53410"}
 
+# Home screen icons: blue in icons/ for dev, orange in icons/live/ for live.
+ICONS = [os.path.join("icons", n) for n in ("apple-touch-icon.png", "icon-192.png", "icon-512.png")]
+def live_source(src, img):
+    return os.path.join(src, "icons", "live", os.path.basename(img)) if img in ICONS else os.path.join(src, img)
+
 # Text that must NOT remain in any live file.
 FORBIDDEN = ["itoo-kram-vessu-dev", "itoo-suggestions-dev", "itoo-dev-", "dev-colour", "#1F66B0"]
 
@@ -136,7 +141,7 @@ def build(src):
         changes.append(("picture address in " + rel, "live address"))
     tree = files["tree.html"]
     for img in IMAGES:
-        if not os.path.isfile(os.path.join(src, img)):
+        if not os.path.isfile(live_source(src, img)):
             sys.exit("Stopped: %s not found. Nothing was written." % img)
 
     for rel, colour in LIVE_THEME.items():
@@ -146,6 +151,14 @@ def build(src):
         files[rel] = DEV_STYLE.sub("", text).replace(DEV_THEME, 'name="theme-color" content="%s"' % colour)
         changes.append(("dev colour in " + rel, "live colour"))
     tree = files["tree.html"]
+
+    name = "manifest.webmanifest"
+    for key, colour in (("background_color", "#A53410"), ("theme_color", "#C44716")):
+        dev = '"%s":"#1F66B0"' % key
+        if files[name].count(dev) != 1:
+            sys.exit("Stopped: the dev colour in %s is missing or edited. Nothing was written." % name)
+        files[name] = files[name].replace(dev, '"%s":"%s"' % (key, colour))
+        changes.append((key + " in " + name, "live colour"))
 
     # Count the lines that differ from the dev file. The 5 values sit on 3 lines, the colour on 2 more.
     old_lines = read(os.path.join(src, "tree.html")).split("\n")
@@ -193,7 +206,7 @@ def cmd_build(src, out, do_write):
         write(os.path.join(out, rel), text)
     for img in IMAGES:
         os.makedirs(os.path.dirname(os.path.join(out, img)), exist_ok=True)
-        shutil.copyfile(os.path.join(src, img), os.path.join(out, img))
+        shutil.copyfile(live_source(src, img), os.path.join(out, img))
     print()
     print("Written to %s" % out)
     print("Next: copy everything in that folder (keeping the folders) into the live repository, run")
@@ -203,7 +216,7 @@ def cmd_build(src, out, do_write):
     return 0
 
 
-def cmd_check(folder):
+def cmd_check(folder, src):
     files = {}
     for rel in FILES:
         path = os.path.join(folder, rel)
@@ -213,6 +226,10 @@ def cmd_check(folder):
     for img in IMAGES:
         if not os.path.isfile(os.path.join(folder, img)):
             problems.append("missing file: " + img)
+        elif img in ICONS:
+            with open(os.path.join(folder, img), "rb") as a, open(live_source(src, img), "rb") as b:
+                if a.read() != b.read():
+                    problems.append(img + " is not the live icon")
     print("Checking %s" % folder)
     if problems:
         print("PROBLEMS FOUND:")
@@ -235,7 +252,7 @@ def main():
     a = ap.parse_args()
 
     if a.check:
-        sys.exit(cmd_check(os.path.abspath(a.check)))
+        sys.exit(cmd_check(os.path.abspath(a.check), os.path.abspath(a.source)))
 
     src = os.path.abspath(a.source)
     out = os.path.abspath(a.out) if a.out else os.path.join(src, "live-build")
