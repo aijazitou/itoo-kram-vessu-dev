@@ -43,3 +43,11 @@ The script stops without writing if a dev value is missing or edited, if dev tex
 - Code: copy back only the five files, then commit and push. With Git: `git checkout v2.4.0 -- tree.html style.css index.html share.jpg worker/worker.js`. Never reset or revert the whole repository, because that also rolls back the family data.
 - Worker: paste that release's `worker/worker.js` into Cloudflare (Edit code, then Deploy). Cloudflare also lists earlier deployments.
 - Data: open `data/tree.json` on GitHub, choose History, open the last good version, copy its Raw text and commit it as `data/tree.json`.
+
+
+
+
+`cd D:\Personal\Kashmiri\itoo-kram-vessu-dev`
+`python tools/make_live.py`
+`python tools/make_live.py --write`
+`python tools/make_live.py --check D:\Personal\Kashmiri\itoo-kram-vessu`

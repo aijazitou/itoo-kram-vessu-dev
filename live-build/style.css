@@ -309,3 +309,17 @@ dialog form{display:flex;flex-direction:column;max-height:92dvh}
 /* share buttons: WhatsApp green, dark enough for white text */
 .btn.wa,.btn.wa:visited{display:flex;align-items:center;justify-content:center;gap:10px;background:#128C7E;border-color:#128C7E;color:#fff}
 .btn.wa:hover{background:#0F7A6E}
+
+/* every window scrolls inside itself */
+dialog[open]{display:flex;flex-direction:column}
+dialog[open]>form{flex:1 1 auto;min-height:0}
+.dhead,.dfoot,dialog[open]>#cdForm{flex:none}
+dialog .dbody,dialog .menuitems{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.menuitems{grid-auto-rows:max-content}
+#cdForm .btn{flex:none}
+#cdForm .fld{margin:0}
+/* fixed tall height, so it does not depend on what has loaded */
+#histDlg[open]{height:92vh;height:92dvh}
+@media (min-width:900px){#histDlg[open]{height:min(640px,86vh)}}
+.yrs{font-size:.9rem;opacity:.85}
+.ft-node .yr{font-size:.68rem;opacity:.75}

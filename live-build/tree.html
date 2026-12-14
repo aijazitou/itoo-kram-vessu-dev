@@ -8,13 +8,16 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Qom-i-ITOO Vessu family tree">
 <meta property="og:description" content="Find your relatives in the Itoo Kram family tree and help complete it.">
-<meta property="og:image" content="https://aijazitou.github.io/itoo-kram-vessu/share.jpg">
+<meta property="og:image" content="https://aijazitou.github.io/itoo-kram-vessu/icons/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Qom-i-ITOO">
 
 </head>
 <body data-view="list">
@@ -105,16 +108,17 @@
   <div class="dbody">
     <p class="linknote">Give each family member their own code. They enter it under “Member sign-in” in the menu. Remove a code to stop that person sending suggestions.</p>
     <div id="cdList"></div>
-    <form id="cdForm" novalidate>
+  </div>
+  <form id="cdForm" class="dfoot" novalidate>
       <div class="fld"><label for="cdName">Add a member</label><input id="cdName" type="text" autocomplete="off" placeholder="Their name"></div>
       <button class="btn primary wide" type="submit">Create a code</button>
       <p class="err" id="cdErr" role="alert"></p>
     </form>
-  </div>
 </dialog>
 <dialog id="menu" aria-labelledby="menuTitle">
   <div class="dhead"><h2 id="menuTitle">Menu</h2><button class="dclose" type="button" data-close aria-label="Close menu">×</button></div>
   <div class="menuitems">
+    <button class="btn ghost" type="button" id="mInstall" data-install hidden>Save as an app</button>
     <button class="btn ghost" type="button" id="mMemberIn" hidden>Member sign-in</button>
     <button class="btn ghost" type="button" id="mMine" hidden>My changes</button>
     <button class="btn ghost" type="button" id="mMemberOut" hidden>Sign out</button>
@@ -149,8 +153,7 @@ function norm(p){
     born:yr(p.born), died:yr(p.died), deceased:p.deceased!=null?!!p.deceased:p.died!=null,
     parents:Array.isArray(p.parents)?p.parents.filter(Boolean):[],
     spouses:Array.isArray(p.spouses)?p.spouses.filter(Boolean):(p.spouse?[p.spouse]:[]),
-    bio:String(p.bio||''), photo:p.photo||null,
-    place:String(p.place||''), diedPlace:String(p.diedPlace||''), job:String(p.job||'')};
+    bio:String(p.bio||''), photo:p.photo||null};
 }
 let P=[], isSample=false, BY={};
 function reindex(){BY=Object.fromEntries(P.map(p=>[p.id,p]))}
@@ -170,11 +173,14 @@ let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
 let adminKey='';try{adminKey=localStorage.getItem(KEY_KEY)||''}catch(e){}
 let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
 const isAdmin=()=>!!token;
-const VERSION='2.8.0'; /* shown at the bottom of the menu: change it at every release */
+const VERSION='2.9.0'; /* shown at the bottom of the menu: change it at every release */
 
 /* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
    A note shows only once VERSION has reached its number. */
 const NEWS=[
+  {v:'2.9.0',date:'14 December 2026',all:['Put the site on your phone with “Save as an app”.','Long windows now scroll.'],
+    edit:['“Add son or daughter” is now “Add offspring”.','Birthplace, work and place of death are removed. Use the bio.'],
+    admin:['You now see years of birth and death.']},
   {v:'2.8.0',date:'13 December 2026',all:['See how two people are related: open “How are we related?” in the menu.','Send a person’s page to family with “Share on WhatsApp”.','Links to the site now show a picture and short text.']},
   {v:'2.7.0',date:'12 December 2026',member:['See your approved suggestions under “My changes”.'],
     admin:['See each member’s approved suggestions under “Approved suggestions”.','Give a member a new code with “Reset code”.']},
@@ -297,7 +303,6 @@ const gone=p=>p.deceased;
 const age=p=>{ if(p.born==null) return null; const end=gone(p)?p.died:THIS_YEAR; return end==null?null:end-p.born };
 /* birth year and age are stored (they order the list and siblings) but never shown */
 const years=p=>gone(p)?(p.died!=null?`Died ${p.died}`:'Passed away'):'';
-const sub=p=>gone(p)?(p.died!=null?`Died ${p.died}`:'Passed away'):(p.place||'Living');
 const first=p=>p.name.split(' ')[0];
 function descendants(id){const out=new Set(),q=[id];while(q.length){const c=q.pop();kids(c).forEach(k=>{if(!out.has(k.id)){out.add(k.id);q.push(k.id)}})}return out}
 function genMap(){
@@ -361,7 +366,11 @@ const head=(t,btn)=>`<div class="sec-head"><h3 class="sec-title">${t}</h3>${btn|
 const addBtn=(kind,label)=>`<button class="addlink edit-ui" type="button" data-add="${kind}">+ ${label}</button>`;
 
 /* visual tree: parents above, brothers and sisters beside, children below */
-const fnode=(p,me,tag,cls)=>`<button class="ft-node${me?' me':''}${cls?' '+cls:''}" ${me?'disabled aria-current="true"':`data-id="${p.id}"`} aria-label="${esc(p.name)}${tag?', '+tag:''}${me?' (this person)':''}">${avatar(p,44)}<span class="n">${esc(p.name)}</span>${tag?`<span class="tag">${tag}</span>`:''}</button>`;
+/* years are shown to the admin only */
+const adminYears=p=>isAdmin()?[p.born!=null?'Born '+p.born:'',p.died!=null?'Died '+p.died:''].filter(Boolean).join(' · '):'';
+const span=p=>!isAdmin()?'':p.born!=null&&p.died!=null?`${p.born}–${p.died}`:p.born!=null?`b. ${p.born}`:p.died!=null?`d. ${p.died}`:'';
+const sub=p=>[gone(p)?'Passed away':'',adminYears(p)].filter(Boolean).join(' · ');
+const fnode=(p,me,tag,cls)=>`<button class="ft-node${me?' me':''}${cls?' '+cls:''}" ${me?'disabled aria-current="true"':`data-id="${p.id}"`} aria-label="${esc(p.name)}${tag?', '+tag:''}${me?' (this person)':''}">${avatar(p,44)}<span class="n">${esc(p.name)}</span>${span(p)?`<span class="yr">${span(p)}</span>`:''}${tag?`<span class="tag">${tag}</span>`:''}</button>`;
 function treeHTML(p,par,sps,sib,ch){
   const link='<span class="ft-link" aria-hidden="true"></span>';
   const couple=html=>`<div class="ft-couple">${html}</div>`;
@@ -399,7 +408,7 @@ function renderPerson(p){
   return `
   <div class="hero">
     ${avatar(p)}
-    <h2>${esc(p.name)}</h2>
+    <h2>${esc(p.name)}</h2>${adminYears(p)?`<p class="yrs">${adminYears(p)}</p>`:''}
   </div>
   <div class="sheet"><div class="inner">
     ${head('Family tree')}
@@ -470,16 +479,13 @@ function openEditor({id=null,prefill={},ctx=null,title}){
           <input type="radio" name="g" id="gm" value="m"${d.g==='m'?' checked':''}><label for="gm">Male</label>
           <input type="radio" name="g" id="gf" value="f"${d.g==='f'?' checked':''}><label for="gf">Female</label>
         </div></div>
-      <div class="fld"><label for="fBorn">Year of birth (required)</label><input id="fBorn" type="number" inputmode="numeric" min="1000" max="${THIS_YEAR}" value="${d.born??''}" placeholder="For example 1950" required><small>Required. This year is never shown on the site. It is used only to keep the family in chronological order. If you are not sure, enter an approximate year.</small></div>
-      <div class="fld"><label for="fPlace">Place of birth</label><input id="fPlace" type="text" value="${esc(d.place||'')}" autocomplete="off"></div>
-      <div class="fld"><label for="fJob">Work</label><input id="fJob" type="text" value="${esc(d.job||'')}" autocomplete="off" placeholder="For example teacher, farmer, housewife"></div>
+      <div class="fld"><label for="fBorn">Year of birth (required)</label><input id="fBorn" type="number" inputmode="numeric" min="1000" max="${THIS_YEAR}" value="${d.born??''}" placeholder="For example 1950" required><small>Required. Only the admin sees this year. It is used only to keep the family in chronological order. If you are not sure, enter an approximate year.</small></div>
       <div class="fld"><span class="lbl" id="sl">Living or passed away</span>
         <div class="seg" role="radiogroup" aria-labelledby="sl">
           <input type="radio" name="st" id="sLive" value="live"${d.deceased?'':' checked'}><label for="sLive">Living</label>
           <input type="radio" name="st" id="sGone" value="gone"${d.deceased?' checked':''}><label for="sGone">Passed away</label>
         </div></div>
       <div class="fld" id="diedWrap"${d.deceased?'':' hidden'}><label for="fDied">Year of death</label><input id="fDied" type="number" inputmode="numeric" min="1000" max="${THIS_YEAR}" value="${d.died??''}" placeholder="For example 2009"></div>
-      <div class="fld" id="diedPlaceWrap"${d.deceased?'':' hidden'}><label for="fDiedPlace">Place of death</label><input id="fDiedPlace" type="text" value="${esc(d.diedPlace||'')}" autocomplete="off"></div>
       <div class="fld"><label for="fBio">Bio</label><textarea id="fBio" placeholder="Where they lived, what they did, what the family remembers about them.">${esc(d.bio)}</textarea></div>
       <div class="group"><h3>Family links</h3>
         <p class="linknote">${id?'A person must keep at least one connection: a parent, a spouse or a child.':(P.length?'Required: connect this person to someone already in the tree by choosing a father, mother or spouse.':'This is the first person, so no connection is needed.')}</p>
@@ -500,7 +506,7 @@ function openEditor({id=null,prefill={},ctx=null,title}){
   preview();
   ed.querySelectorAll('input[name=g]').forEach(r=>r.onchange=preview);
   $('#fName').oninput=preview;
-  ed.querySelectorAll('input[name=st]').forEach(r=>r.onchange=()=>{const h=ed.querySelector('input[name=st]:checked').value!=='gone';$('#diedWrap').hidden=h;$('#diedPlaceWrap').hidden=h});
+  ed.querySelectorAll('input[name=st]').forEach(r=>r.onchange=()=>{const h=ed.querySelector('input[name=st]:checked').value!=='gone';$('#diedWrap').hidden=h});
   $('#photoIn').onchange=async e=>{
     const f=e.target.files[0]; if(!f)return;
     try{FORM.photo=await resizeImage(f);preview()}catch(_){$('#err').textContent='That file could not be read as a picture. Choose a JPG or PNG photo.'}
@@ -560,10 +566,10 @@ function isConnected(data,id,ctx){
   if(id&&P.length<=1) return true;                    /* a lone person has nobody to connect to */
   return data.parents.length>0||data.spouses.length>0||!!(id&&kids(id).length);
 }
-const BORN_MSG='Please enter the year of birth. It is never shown on the site and is used only to keep the family in chronological order. If you are not sure, enter an approximate year.';
+const BORN_MSG='Please enter the year of birth. Only the admin sees it. It is used only to keep the family in chronological order. If you are not sure, enter an approximate year.';
 const validBorn=v=>Number.isInteger(v)&&v>=1000&&v<=THIS_YEAR;
 const PAIR_MSG='The father and mother must already be husband and wife. Add one as the other’s spouse first, then link them.';
-const NOT_CONNECTED='A new person must be a son or daughter of someone in the tree, or a spouse. Open the relative’s page, tap Edit, then choose Add son or daughter or Add spouse.';
+const NOT_CONNECTED='A new person must be a son or daughter of someone in the tree, or a spouse. Open the relative’s page, tap Edit, then choose Add offspring or Add spouse.';
 
 function submitForm(){
   const $=s=>ed.querySelector(s), err=m=>{$('#err').textContent=m;$('#err').scrollIntoView({block:'nearest'})};
@@ -579,7 +585,7 @@ function submitForm(){
   if(born!=null&&died!=null&&died<born){err('The year of death can’t be before the year of birth.');$('#fDied').focus();return}
   const spouses=[...new Set(FORM.sp)].filter(x=>BY[x]);
   const fa=FORM.fa, mo=FORM.mo;
-  const data={name,g:ed.querySelector('input[name=g]:checked').value,born,died,deceased:gone_,bio:$('#fBio').value.trim(),photo:FORM.photo,place:$('#fPlace').value.trim(),job:$('#fJob').value.trim(),diedPlace:gone_?$('#fDiedPlace').value.trim():'',
+  const data={name,g:ed.querySelector('input[name=g]:checked').value,born,died,deceased:gone_,bio:$('#fBio').value.trim(),photo:FORM.photo,
               parents:[fa,mo].filter(Boolean),spouses};
   const lp=linkProblem(data,FORM.id);if(lp){err(lp);return}
   if(!isConnected(data,FORM.id,FORM.ctx)){err(NOT_CONNECTED);{const f=$('#fFa');if(f)f.focus()}return}
@@ -610,10 +616,10 @@ function savePerson(data,id,ctx){
   if(!isConnected(data,id,ctx)){toast(NOT_CONNECTED);return null}
   const snapshot=JSON.stringify(P);
   let p;
-  if(id){p=BY[id];Object.assign(p,{name:data.name,g:data.g,born:data.born,died:data.died,deceased:data.deceased,bio:data.bio,photo:data.photo,place:data.place,diedPlace:data.diedPlace,job:data.job,parents:data.parents})}
+  if(id){p=BY[id];Object.assign(p,{name:data.name,g:data.g,born:data.born,died:data.died,deceased:data.deceased,bio:data.bio,photo:data.photo,parents:data.parents})}
   else{
     const slug=data.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'person';
-    p={id:slug+'-'+Math.random().toString(36).slice(2,6),name:data.name,g:data.g,born:data.born,died:data.died,deceased:data.deceased,bio:data.bio,photo:data.photo,place:data.place,diedPlace:data.diedPlace,job:data.job,parents:data.parents,spouses:[]};
+    p={id:slug+'-'+Math.random().toString(36).slice(2,6),name:data.name,g:data.g,born:data.born,died:data.died,deceased:data.deceased,bio:data.bio,photo:data.photo,parents:data.parents,spouses:[]};
     P.push(p);BY[p.id]=p;
   }
   // spouses are two-way
@@ -773,8 +779,7 @@ function describe(item){
   }
   if(pr.type==='add'){
     title='Add '+d.name;
-    row('Gender',d.g==='f'?'Female':'Male');row('Birthplace',d.place);row('Work',d.job);row('Status',status(d));
-    if(d.deceased)row('Place of death',d.diedPlace);
+    row('Gender',d.g==='f'?'Female':'Male');row('Year of birth',d.born);row('Status',status(d));
     row('Parents',names(d.parents));row('Spouse',names(d.spouses));
     row('Bio',d.bio);
   }else{
@@ -783,9 +788,8 @@ function describe(item){
     title='Edit '+cur.name;
     const ch=(l,a,b)=>{if(String(a||'')!==String(b||''))rows.push([l,`${a||'(empty)'} → ${b||'(empty)'}`,{old:a||'',new:b||''}])};
     ch('Name',cur.name,d.name);ch('Gender',cur.g==='f'?'Female':'Male',d.g==='f'?'Female':'Male');
-    ch('Birthplace',cur.place,d.place);ch('Work',cur.job,d.job);ch('Status',status(cur),status(d));
-    ch('Place of death',cur.diedPlace,d.diedPlace);
-    if(cur.born!==d.born)rows.push(['Year of birth','changed (not shown on the site)']);
+    ch('Status',status(cur),status(d));
+    if(cur.born!==d.born)rows.push(['Year of birth',`${cur.born??'(empty)'} → ${d.born??'(empty)'}`]);
     ch('Parents',names(cur.parents),names(d.parents));
     ch('Spouses',names([...cur.spouses].sort()),names([...d.spouses].sort()));
     if(String(cur.bio||'')!==String(d.bio||''))rows.push(['Bio',{next:d.bio||'(empty)',now:cur.bio||'(empty)'}]); /* long text: new first, then current, no arrow */
@@ -803,7 +807,7 @@ function historyChanges(it){
   const edit_=it.proposal.type==='edit';
   if(it.proposal.type==='link')return [];
   const noYear=v=>String(v||'').replace(/ in \d{4}$/,'');
-  return describe(it).rows.filter(r=>r[0]!=='Change').map(r=>{
+  return describe(it).rows.filter(r=>r[0]!=='Change'&&(edit_||r[0]!=='Year of birth')).map(r=>{
     const f=r[0];
     if(f==='Year of birth')return {f,note:'Changed (not shown on the site)'};
     let o=r[2]?r[2].old:'', n=r[2]?r[2].new:r[1];
@@ -1178,7 +1182,7 @@ function openEditMenu(p){
   document.getElementById('emTitle').textContent='Edit '+p.name;
   document.getElementById('emItems').innerHTML=`<button class="btn ghost" type="button" data-edit="${p.id}">Edit details</button>
     <button class="btn ghost" type="button" data-add="spouse">${p.spouses.length?'Add another spouse':'Add spouse'}</button>
-    <button class="btn ghost" type="button" data-add="child">Add son or daughter</button>`;
+    <button class="btn ghost" type="button" data-add="child">Add offspring</button>`;
   em.showModal();
 }
 document.getElementById('emClose').onclick=()=>em.close();
@@ -1189,10 +1193,10 @@ async function startAdd(kind,p){
   if(!isAdmin()&&!member){toast('Sign in as a member from the menu to suggest changes.');return}
   if(kind!=='spouse'&&kind!=='child') return;
   const f=first(p);
-  const T=kind==='spouse'?`Add a spouse for ${f}`:`Add a son or daughter of ${f}`;
+  const T=kind==='spouse'?`Add a spouse for ${f}`:`Add offspring of ${f}`;
   const people=kind==='spouse'?spouseCands({id:p.id,g:p.g,parents:p.parents}):childCands(p.id);
   openPicker({title:T,people,
-    hint:kind==='spouse'?'Choose someone already in the tree, or add a new person (for example from another family).':'Tick the sons and daughters who are missing this parent, then tap Add. Or add a new person.',
+    hint:kind==='spouse'?'Choose someone already in the tree, or add a new person (for example from another family).':'Tick the offspring who are missing this parent, then tap Add. Or add a new person.',
     onAddMany:kind==='child'?ids=>linkChildren(p,ids):null,
     onPick:async q=>{
       if(kind==='spouse'){
@@ -1340,5 +1344,6 @@ addEventListener('hashchange',relFromHash);
 
 boot().then(relFromHash);
 </script>
+<script src="install.js"></script>
 </body>
 </html>
