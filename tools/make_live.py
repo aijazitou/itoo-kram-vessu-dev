@@ -2,7 +2,7 @@
 """
 make_live.py: build the live copy of the site from the dev copy.
 
-Run it from the DEV repository (itoo-kram-vessu-dev). It reads the four code
+Run it from the DEV repository (itoo-kram-vessu-dev). It reads the code
 files, changes the five dev values to the live values, checks the result, and
 writes the live files into a separate folder. You then copy that folder's
 files into the live repository (itoo-kram-vessu).
@@ -30,11 +30,11 @@ import re
 import shutil
 import sys
 
-# The four files that make up a release. data/tree.json is never part of it.
-FILES = ["tree.html", "style.css", "index.html", os.path.join("worker", "worker.js")]
+# The text files that make up a release. data/tree.json is never part of it.
+FILES = ["tree.html", "style.css", "index.html", os.path.join("worker", "worker.js"), "install.js", "manifest.webmanifest"]
 
-# The link preview picture. Copied as it is (it is not text).
-IMAGE = "share.jpg"
+# Pictures. Copied as they are (they are not text).
+IMAGES = [os.path.join("icons", n) for n in ("share.jpg", "apple-touch-icon.png", "icon-192.png", "icon-512.png")]
 SITE_DEV, SITE_LIVE = "aijazitou.github.io/itoo-kram-vessu-dev/", "aijazitou.github.io/itoo-kram-vessu/"
 
 # (what dev has, what live must have). Each dev text must appear exactly once in tree.html.
@@ -135,8 +135,9 @@ def build(src):
         files[rel] = files[rel].replace(SITE_DEV, SITE_LIVE)
         changes.append(("picture address in " + rel, "live address"))
     tree = files["tree.html"]
-    if not os.path.isfile(os.path.join(src, IMAGE)):
-        sys.exit("Stopped: %s not found. Nothing was written." % IMAGE)
+    for img in IMAGES:
+        if not os.path.isfile(os.path.join(src, img)):
+            sys.exit("Stopped: %s not found. Nothing was written." % img)
 
     for rel, colour in LIVE_THEME.items():
         text = files[rel]
@@ -164,7 +165,7 @@ def cmd_build(src, out, do_write):
     print("Changes (5 values in tree.html, and the colour):")
     for dev, live in changes:
         print("  %s\n    -> %s" % (dev, live))
-    print("style.css and worker/worker.js are copied unchanged.")
+    print("The other files and the icons folder are copied unchanged.")
     print("data/tree.json is not copied.")
     print()
     if problems:
@@ -181,7 +182,7 @@ def cmd_build(src, out, do_write):
 
     # Only overwrite a folder that holds nothing but our own files.
     if os.path.isdir(out):
-        known = set(FILES) | {IMAGE}
+        known = set(FILES) | set(IMAGES)
         for root, _dirs, names in os.walk(out):
             for n in names:
                 rel = os.path.relpath(os.path.join(root, n), out)
@@ -190,10 +191,12 @@ def cmd_build(src, out, do_write):
                     return 1
     for rel, text in files.items():
         write(os.path.join(out, rel), text)
-    shutil.copyfile(os.path.join(src, IMAGE), os.path.join(out, IMAGE))
+    for img in IMAGES:
+        os.makedirs(os.path.dirname(os.path.join(out, img)), exist_ok=True)
+        shutil.copyfile(os.path.join(src, img), os.path.join(out, img))
     print()
     print("Written to %s" % out)
-    print("Next: copy these five files into the live repository, run")
+    print("Next: copy everything in that folder (keeping the folders) into the live repository, run")
     print("  python tools/make_live.py --check <live repository folder>")
     print("and only then commit and push the live repository.")
     print("If worker/worker.js changed, paste it into the live Worker in Cloudflare and deploy it first.")
@@ -207,8 +210,9 @@ def cmd_check(folder):
         if os.path.isfile(path):
             files[rel] = read(path)
     problems = verify(files)
-    if not os.path.isfile(os.path.join(folder, IMAGE)):
-        problems.append("missing file: " + IMAGE)
+    for img in IMAGES:
+        if not os.path.isfile(os.path.join(folder, img)):
+            problems.append("missing file: " + img)
     print("Checking %s" % folder)
     if problems:
         print("PROBLEMS FOUND:")
@@ -216,7 +220,7 @@ def cmd_check(folder):
             print("  - " + p)
         print("Do not push this folder.")
         return 1
-    print("OK: the five live values are correct, no dev text, dev colour or token was found in the four files.")
+    print("OK: the five live values are correct, no dev text, dev colour or token was found in the text files.")
     print("This does not look at data/tree.json.")
     return 0
 

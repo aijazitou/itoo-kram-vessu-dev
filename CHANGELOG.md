@@ -2,6 +2,18 @@
 
 All notable changes are listed here, newest first.
 
+## v2.9.0: Save as an app (14 December 2026)
+
+- New "Save as an app" button on the welcome page and at the top of the menu. New files: `install.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`.
+- Once installed, the welcome page shows "Help us complete the tree" again.
+- All windows scroll. "Add a member" stays at the bottom of Member codes. "My changes" has a fixed height.
+- "Add son or daughter" is now "Add offspring".
+- Birthplace, work and place of death are removed. They leave `data/tree.json` at the next admin save.
+- Years of birth and death show to the admin only. Visitors and members no longer see "Died [year]" in the list.
+- `share.jpg` and the three icons are in the new `icons/` folder. `make_live.py` copies them, `install.js` and `manifest.webmanifest`.
+- Tests: new `t_app.py`; `t_history.py` added to `run_all.py`.
+- The Worker is unchanged.
+
 ## v2.8.0: How are we related and sharing (13 December 2026)
 
 - Menu: new "How are we related?" for everyone. Pick two people to see the relation and the chain, and share it on WhatsApp.

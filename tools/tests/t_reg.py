@@ -11,10 +11,10 @@ with sync_playwright() as pw:
     b=pw.chromium.launch();w=World();P=w.people()
     # ---------- Opening site ----------
     ctx,p=newpage(b,w,PH);p.goto(BASE+'index.html');p.wait_for_selector('.cta')
-    pos=p.evaluate("(()=>{const a=document.querySelector('.cta').getBoundingClientRect(),i=document.querySelector('.invite').getBoundingClientRect();return {ctaTop:a.top,invTop:i.top,ctaBottom:a.bottom,vh:innerHeight,cx:a.x+a.width/2,w:innerWidth}})()")
-    ck('welcome: View button above the Help box',pos['ctaTop']<pos['invTop']);ck('welcome: button visible without scrolling on a phone',pos['ctaBottom']<=pos['vh'])
+    pos=p.evaluate("(()=>{const a=document.querySelector('.cta').getBoundingClientRect(),i=document.querySelector('[data-install]').getBoundingClientRect();return {ctaTop:a.top,invTop:i.top,ctaBottom:a.bottom,vh:innerHeight,cx:a.x+a.width/2,w:innerWidth}})()")
+    ck('welcome: View button above Save as an app',pos['ctaTop']<pos['invTop']);ck('welcome: button visible without scrolling on a phone',pos['ctaBottom']<=pos['vh'])
     ck('welcome: button centred',abs(pos['cx']-pos['w']/2)<3);ck('welcome: maintainer line present','created and maintained by Aijaz Itoo' in p.inner_text('body'))
-    p.click('.cta');p.wait_for_selector('.hero');ck('button opens tree.html on the home person',p.url.endswith('#/p/'+HOME_ID) and P[HOME_ID]['name'] in p.inner_text('.hero h2'),p.url)
+    p.click('a.cta');p.wait_for_selector('.hero');ck('button opens tree.html on the home person',p.url.endswith('#/p/'+HOME_ID) and P[HOME_ID]['name'] in p.inner_text('.hero h2'),p.url)
     ck('opening: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- phone, visitor ----------
     ctx,p=fresh(b,PH,w)
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     ck('person page: no Living / Passed away text in the person page',not re.search(r'Living|Passed away',p.inner_text('#detail')))
     ck('visitor: no Edit button visible',not p.locator('[data-menu]').is_visible())
     ck('visitor: no add person button',not p.locator('#addPerson').is_visible())
-    ck('visitor menu',menu_items(p)[:5]==['Member sign-in','Admin sign-in','How are we related?','What’s new','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
+    ck('visitor menu',menu_items(p)[:6]==['Save as an app','Member sign-in','Admin sign-in','How are we related?','What’s new','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
     # leaf and back
     tile=p.locator('#ftwrap .ft-node[data-id]').first
     cur=p.evaluate("location.hash");tile.click();p.wait_for_timeout(300);ck('tapping a tree person opens their page',p.evaluate("location.hash")!=cur)
@@ -55,11 +55,11 @@ with sync_playwright() as pw:
     ck('data: no Yetoo/Yatoo/Eatoo in names and bios',not re.search(r'Yetoo|Yatoo|Eatoo',' '.join((v['name'] or '')+' '+(v.get('bio') or '') for v in P.values())))
     # ---------- admin ----------
     ctx,p=fresh(b,PH,w,admin=True)
-    mi=menu_items(p);ck('admin menu order',mi[:10]==['Review suggestions','Approved suggestions','Member codes','Download a backup file','Load a backup file','Suggestions key','Sign out of admin','How are we related?','What’s new','About this site'] and mi[-1]=='Version '+VERSION,mi)
+    mi=menu_items(p);ck('admin menu order',mi[:11]==['Save as an app','Review suggestions','Approved suggestions','Member codes','Download a backup file','Load a backup file','Suggestions key','Sign out of admin','How are we related?','What’s new','About this site'] and mi[-1]=='Version '+VERSION,mi)
     ck('admin: Edit button visible',p.locator('[data-menu]').is_visible());ck('admin: no "+ Add a person"',not p.locator('#addPerson').is_visible())
-    em=open_edit_menu(p);ck('Edit menu exact items',em[0]=='Edit details' and em[1] in('Add spouse','Add another spouse') and em[2]=='Add son or daughter' and len(em)==3,em)
+    em=open_edit_menu(p);ck('Edit menu exact items',em[0]=='Edit details' and em[1] in('Add spouse','Add another spouse') and em[2]=='Add offspring' and len(em)==3,em)
     # add son: empty year refused, commit, delete
-    em_click(p,'Add son');p.wait_for_selector('#picker[open]');p.fill('#pkQ','Zed Testing');p.wait_for_timeout(200)
+    em_click(p,'Add offspring');p.wait_for_selector('#picker[open]');p.fill('#pkQ','Zed Testing');p.wait_for_timeout(200)
     ck('picker has "+ Add as new person" button','Zed Testing' in p.inner_text('#pkNew'),p.inner_text('#pkNew'))
     p.click('#pkNew');p.wait_for_selector('#editor[open]')
     ck('new person form: name filled in',p.input_value('#fName')=='Zed Testing')
@@ -72,8 +72,8 @@ with sync_playwright() as pw:
     ck('add son: exactly one commit',len(w.puts)==n+1);z=[v for v in w.data['people'] if v['name']=='Zed Testing']
     ck('add son: saved with parent p109 and year hidden from page',len(z)==1 and HOME_ID in z[0]['parents']);zid=z[0]['id'] if z else None
     ck('new person appears in the family',p.locator('#ftwrap',has_text='Zed Testing').count()==1)
-    goto(p,zid);t=p.inner_text('#detail');ck('new person page shows no year of birth',' 1990' not in t and not re.search(r'\b1990\b',t))
-    open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]');ck('edit form shows birthplace, work, place of death fields',p.locator('#fPlace,#fJob').count()==2)
+    goto(p,zid);t=p.inner_text('#detail');ck('admin sees the year of birth on the person page','Born 1990' in t)
+    open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]');ck('edit form has no birthplace, work or place of death',p.locator('#fPlace,#fJob,#fDiedPlace').count()==0)
     p.fill('#fBorn','');p.click('#editor button[type=submit]');p.wait_for_timeout(300);ck('edit with empty year refused','year' in p.inner_text('#err').lower())
     p.fill('#fBorn','1991');p.fill('#fBio','A test bio');p.click('#editor button[type=submit]');p.wait_for_timeout(1200);ck('edit saves bio and year (one more commit)',len(w.puts)==n+2 and [v for v in w.data['people'] if v['id']==zid][0]['bio']=='A test bio')
     open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]');n2=len(w.puts);p.click('#del');p.wait_for_timeout(1500)
@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     ck('admin: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- member ----------
     w2=World();ctx,p=fresh(b,PH,w2,member=True)
-    mi=menu_items(p);ck('member menu',mi[0].startswith('My changes') and mi[1:5]==['Sign out','How are we related?','What’s new','About this site'],mi)
+    mi=menu_items(p);ck('member menu',mi[0]=='Save as an app' and mi[1].startswith('My changes') and mi[2:6]==['Sign out','How are we related?','What’s new','About this site'],mi)
     ck('member: Edit button visible',p.locator('[data-menu]').is_visible())
     open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]')
     ck('member form: no Delete, no photo buttons, Save says Send for approval',p.locator('#del,#photoPick,#photoRm').evaluate_all('e=>e.filter(x=>x.offsetParent!==null).length')==0 and 'Send for approval' in p.inner_text('#editor'))

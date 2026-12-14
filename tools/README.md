@@ -20,6 +20,12 @@ playwright install chromium
 
 Run from the repository folder:
 
+```PowerShell
+cd D:\Personal\Kashmiri\itoo-kram-vessu-dev
+```
+
+
+
 ```bash
 python tools/tests/run_all.py
 ```

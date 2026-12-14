@@ -11,16 +11,16 @@ To start a new chat, upload `CONTEXT.md`, `PROJECT_RULES.md` and `tree.html`. Ad
 
 Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL lines. One change per chat.
 
-## Current state (13 December 2026)
+## Current state (14 December 2026)
 
-- Released: `v2.8.0: How are we related and sharing`.
+- Released: `v2.8.0`. Built, not yet released: `v2.9.0: Save as an app`.
+- Tests pass on made-up data. Still to do: run them with the real `data/tree.json`, and check on real phones.
 - Open the data file for current counts. Many people still have no year of birth.
 
 ## To do
 
 - Rejection reason shown to the member: wanted, not built.
 - Messages between admin and member: wanted, not decided. Advice was to do the rejection reason first.
-- `t_history.py` is named in `TESTING.md` but is not in the dev repository. Add it and list it in `run_all.py`.
 - Close the GitHub issues for the connecting line bug and `tools/make_live.py`, if still open.
 
 ## Future ideas (to bring more people to the site)
@@ -36,7 +36,6 @@ In order of how likely each is to bring people.
 
 - Privacy: when to restrict access. The repository, the site and these documents are public. Encrypting the family data is one option (not decided). Decide before inviting many people.
 - Adoption (version not set): rules not agreed, nothing to be built until they are. Questions are in the GitHub issue (number to add). Idea so far: a second list of adoptive parents, shown in its own frame. A Worker update is needed if members can suggest these links.
-- "Member codes" window: a long list may be clipped, as the review window was before v2.5.1. Fix or leave?
 - Safeguard: refuse to save an empty or much smaller tree. Not built.
 
 ## Data still to do

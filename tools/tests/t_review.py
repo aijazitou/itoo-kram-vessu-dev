@@ -9,7 +9,7 @@ def prop(extra):
 def mk():
   w.data=json.loads(RAW);w.puts.clear();w.decided.clear()
   w.pending=[{'key':'p:1','name':'Test','at':'2026-12-09T10:00:00Z','proposal':prop({'bio':long_bio+'\n\nNew Text:\n'+long_bio})},
-           {'key':'p:2','name':'Second','at':'2026-12-09T11:00:00Z','proposal':prop({'bio':me.get('bio',''),'place':'Srinagar'})}]
+           {'key':'p:2','name':'Second','at':'2026-12-09T11:00:00Z','proposal':prop({'bio':me.get('bio',''),'name':'Srinagar'})}]
 with sync_playwright() as pw:
     b=pw.chromium.launch()
     for label,size in [('phone',PH),('laptop',LP)]:

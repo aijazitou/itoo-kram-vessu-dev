@@ -1,0 +1,20 @@
+"""Link preview: tags, picture, and make_live.py (no browser, no family data)."""
+import os,sys,subprocess,tempfile
+S=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));bad=[];n=0
+def ck(name,c):
+    global n;n+=1
+    if not c: bad.append(name);print('FAIL',name)
+read=lambda *a:open(os.path.join(*a),encoding='utf-8').read()
+for f in ('tree.html','index.html'):
+    h=read(S,f)
+    for t in ('og:title','og:description','og:image'): ck(f+' has '+t,h.count('property="%s"'%t)==1)
+img=os.path.join(S,'icons','share.jpg')
+ck('picture exists and is under 300 KB',os.path.isfile(img) and os.path.getsize(img)<300_000)
+with tempfile.TemporaryDirectory() as d:
+    tool=os.path.join(S,'tools','make_live.py')
+    if '-dev' in read(S,'tree.html'):
+        ck('make_live writes',subprocess.call([sys.executable,tool,'--write','--out',d],stdout=subprocess.DEVNULL)==0)
+        ck('picture copied',os.path.isfile(os.path.join(d,'icons','share.jpg')))
+        ck('live address',all('itoo-kram-vessu/icons/share.jpg' in read(d,f) for f in ('tree.html','index.html')))
+        ck('make_live --check passes',subprocess.call([sys.executable,tool,'--check',d],stdout=subprocess.DEVNULL)==0)
+print('t_preview: %d checks, %d failed'%(n,len(bad)));sys.exit(1 if bad else 0)

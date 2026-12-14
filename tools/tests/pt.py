@@ -118,10 +118,10 @@ def fx_world():
     w=World();w.data={'app':'itoo-family-tree','version':1,'people':fixture()};return w
 def fx_page(b,w,size=PH,**kw):
     ctx,p=newpage(b,w,size,**kw);p.goto(BASE+'tree.html');p.wait_for_selector('.hero');return ctx,p
-def open_add(p,id,what='Add son'):
+def open_add(p,id,what='Add offspring'):
     goto(p,id);open_edit_menu(p);em_click(p,what);p.wait_for_selector('#picker[open]')
 def add_new(p,parent,name,born,other=None):
-    """Add son or daughter > + Add as new person > (choose the other parent) > fill the year > save"""
+    """Add offspring > + Add as new person > (choose the other parent) > fill the year > save"""
     open_add(p,parent);p.fill('#pkQ',name);p.click('#pkNew')
     if other:
         p.wait_for_selector('#choiceDlg[open]');p.locator('#chBtns button',has_text=other).first.click()

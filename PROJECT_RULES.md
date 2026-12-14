@@ -10,10 +10,11 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 
 ## Files
 
-- `index.html`: welcome page. A large, centred "View the family tree" button, then the "Help us complete the tree" box, then the maintainer line. The button is visible on big phones without scrolling.
+- `index.html`: welcome page. A large, centred "View the family tree" button, then "Save as an app" (replaced by the "Help us complete the tree" box once installed), then the maintainer line. The button is visible on big phones without scrolling.
 - `tree.html`: the family tree (person pages, editing, menu). It contains no family data.
+- `install.js`, `manifest.webmanifest`, `icons/` (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`): "Save as an app". Same icon on dev and live.
 - `style.css`: styling for `tree.html`.
-- `share.jpg`: the picture shown when a link is shared (1200 x 630). It shows no names of people.
+- `icons/share.jpg`: the picture shown when a link is shared (1200 x 630). It shows no names of people.
 - `data/tree.json`: the family data, the single source of truth.
 - `worker/worker.js`: the Cloudflare Worker that holds suggestions. Setup is in `worker/SETUP.md`.
 - No build step. The site must be opened from a web address (GitHub Pages), not as a file, because it loads `data/tree.json`.
@@ -38,23 +39,24 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - Parents, brothers and sisters, spouses and sons and daughters are shown only in the family tree, each person tappable: parents above, brothers and sisters beside, children below.
 - A spouse is in a gold couple frame with a "Husband" or "Wife" label, a deeper gold tile and a thick gold line. Parents are in the same frame labelled "Father" and "Mother". Brothers, sisters and children are plain white tiles with no frame. Grey lines mean brothers, sisters and children. Gold means husband and wife.
 - More than one spouse is labelled "First wife", "Second wife" and so on. Half brothers and half sisters are labelled "Half-brother" and "Half-sister".
-- The Edit button is for the admin and signed-in members only. It opens a menu with exactly: Edit details, Add spouse (or Add another spouse), Add son or daughter. There are no other add options on the site.
-- Birthplace, work, year and place of death are stored but appear only in the Edit form.
+- The Edit button is for the admin and signed-in members only. It opens a menu with exactly: Edit details, Add spouse (or Add another spouse), Add offspring. There are no other add options on the site.
+- Birthplace, work and place of death are not stored. Use the bio.
 
 ## Behaviour and menu
 
 - The home page is Mugi Itoo (person p109). The leaf button always goes there. On phones a list button shows everyone.
 - The menu has an "About this site" link back to `index.html`. It is always the last item, above the grey note, and stays a blue underlined link.
 - The menu ends with a small grey line "Version X.Y.Z", shown to everyone, below "About this site". The number is `const VERSION` in `tree.html`, set by hand at every release and the same on dev and live. It is not part of the five dev/live values.
-- Menu order. Visitor: Member sign-in, Admin sign-in, How are we related?, What’s new, About this site. Signed-in member: My changes, Sign out, How are we related?, What’s new, About this site (no Admin sign-in). Admin: Review suggestions, Approved suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, How are we related?, What’s new, About this site.
+- "Save as an app" is first in the menu, hidden once installed.
+- Menu order below it. Visitor: Member sign-in, Admin sign-in, How are we related?, What’s new, About this site. Signed-in member: My changes, Sign out, How are we related?, What’s new, About this site (no Admin sign-in). Admin: Review suggestions, Approved suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, How are we related?, What’s new, About this site.
 - "What’s new" shows the last three releases that have something for that person. Notes are in `NEWS` in `tree.html`: plain words, only changes people would notice, admin and member lines kept apart. A note shows only when `VERSION` reaches its number. A dot shows until it is opened.
-- "How are we related?" is for everyone. It names blood relations (up to any cousin degree), husband and wife, relations through one marriage (cousins in different generations are "one generation apart", never "removed"), and otherwise shows the chain of links. No years are shown.
+- "How are we related?" is for everyone. It names blood relations (up to any cousin degree), husband and wife, relations through one marriage (cousins in different generations are "one generation apart", never "removed"), and otherwise shows the chain of links. No years are shown there.
 - Backup download and load are for the admin only.
 - "Start an empty tree" and "Restore the original family" are hidden, so members cannot wipe or reset the tree. The code is kept: `SHOW_RESET_TOOLS` set to `true` in `tree.html` shows them again.
 
 ## Privacy
 
-- Year of birth, age and year of death are never shown. The years are used only to order people.
+- Years of birth and death are shown only to the admin (person page, list, tree tiles, review screen). Visitors and members never see them. Age is never shown.
 - Do not mention the program the tree was originally made in, anywhere in the site, data or documents.
 - Unknown names appear as "Name not known".
 - The repository and site are public, so anyone with the link can read `data/tree.json` and these documents. The site is meant for the Itoo clan only.
