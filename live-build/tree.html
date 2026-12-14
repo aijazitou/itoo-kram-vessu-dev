@@ -178,15 +178,8 @@ const VERSION='2.9.0'; /* shown at the bottom of the menu: change it at every re
 /* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
    A note shows only once VERSION has reached its number. */
 const NEWS=[
-  {v:'2.9.0',date:'14 December 2026',all:['Put the site on your phone with “Save as an app”.','Long windows now scroll.'],
-    edit:['“Add son or daughter” is now “Add offspring”.','Birthplace, work and place of death are removed. Use the bio.'],
-    admin:['You now see years of birth and death.']},
-  {v:'2.8.0',date:'13 December 2026',all:['See how two people are related: open “How are we related?” in the menu.','Send a person’s page to family with “Share on WhatsApp”.','Links to the site now show a picture and short text.']},
-  {v:'2.7.0',date:'12 December 2026',member:['See your approved suggestions under “My changes”.'],
-    admin:['See each member’s approved suggestions under “Approved suggestions”.','Give a member a new code with “Reset code”.']},
-  {v:'2.6.0',date:'12 December 2026',all:['A person’s “About” heading now shows their full name.'],
-    edit:['Tick several existing children and add them in one step.']},
-  {v:'2.4.0',date:'December 2026',all:['A simpler person page: the photo, family tree and bio.']}
+	{v:'2.9.0',date:'14 December 2026',all:['Add this site to your phone like an app: open the menu (⋮) and tap “Save as an app”. It puts a family tree icon on your home screen so you can open it easily next time, just like any other app.']},
+	  {v:'2.8.0',date:'13 December 2026',all:['See how two people are related: open “How are we related?” in the menu.','Send a person’s page to family with “Share on WhatsApp”.']},
 ];
 const NEWS_KEY=MEMBER_KEY+'-news';   /* built from MEMBER_KEY, so dev and live stay apart */
 let newsSeen='';try{newsSeen=localStorage.getItem(NEWS_KEY)||''}catch(e){}
