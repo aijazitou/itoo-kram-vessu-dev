@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Fixed: on phones the photo on the person page filled the width of the screen. It is now a small circle again, so the family tree shows higher up.
 - Home screen icon is now a white “ITOO”: blue on dev, chinar orange on live. Live icons are kept in `icons/live/`; `make_live.py` puts them in `icons/` on live.
 - The dev app uses blue for its opening colour.
 

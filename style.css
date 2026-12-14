@@ -94,7 +94,7 @@ body[data-view="list"] .crumb{display:none}
 
 /* ---------- detail ---------- */
 .hero{background:linear-gradient(165deg,#BC3F12 0%,#D2581A 55%,#E0731F 100%);color:#fff;padding:8px 20px 56px;text-align:center}
-.hero .av{--s:128px;margin:6px auto 16px}
+.hero .av{display:block;--s:128px;margin:6px auto 16px}
 .hero .av .dot{border-color:#D2581A;width:30px;height:30px}
 .hero h2{font:700 clamp(1.8rem,7vw,2.5rem)/1.05 var(--display);letter-spacing:-.01em}
 .status{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 14px;border-radius:99px;font-weight:600;font-size:.88rem;background:rgba(255,255,255,.2)}
