@@ -26,12 +26,11 @@
     <button class="iconbtn back" id="back" aria-label="Back to family list"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="brand-title"><h1>Qom-i-ITOO Vessu<small id="count"></small></h1></div>
     <div class="crumb" id="crumb"></div>
-    <button class="iconbtn listbtn" id="listBtn" aria-label="Show everyone in the family"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>
+    <button class="iconbtn listbtn" id="listBtn" aria-label="Search for anyone in the family"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
     <button class="iconbtn" id="home" aria-label="Go to the home page"><svg viewBox="0 0 24 24"><path d="M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.500-5-6-5 0 3.500 2.500 5 6 5z"/></svg></button>
     <button class="iconbtn" id="menuBtn" aria-label="Open menu: backup, restore and reset"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg></button>
   </header>
 
-  <button class="qs" id="qs" type="button" aria-label="Search for anyone in the family"><span>Search by name</span></button>
 
   <aside class="list-pane" aria-label="Everyone in the family">
     <div class="search">
@@ -433,7 +432,7 @@ function route(){
     detail.scrollTop=0;scrollTo(0,0);
     alignKids();
     const fw=document.getElementById('ftwrap'),me=fw&&fw.querySelector('.me');
-    if(me) fw.scrollLeft=me.offsetLeft+me.offsetWidth/2-fw.clientWidth/2;
+    if(me){const f=fw.getBoundingClientRect(),m=me.getBoundingClientRect();fw.scrollLeft+=m.left+m.width/2-(f.left+f.width/2)}
   }else{
     detail.innerHTML=isWide()?`<div class="welcome"><div><b>Start your family tree</b>Add the first person from the list on the left.</div></div>`:'';
     document.title='Qom-i-ITOO Vessu family tree';
@@ -1243,8 +1242,7 @@ document.getElementById('mNews').onclick=()=>{
   newsBadge();menu.close();newsDlg.showModal();
 };
 document.getElementById('home').onclick=()=>{const h=homeId();h?go(h):route()};
-document.getElementById('listBtn').onclick=()=>{location.hash='#/'};
-document.getElementById('qs').onclick=()=>{location.hash='#/';setTimeout(()=>qEl.focus(),60)};
+document.getElementById('listBtn').onclick=()=>{location.hash='#/';setTimeout(()=>qEl.focus(),60)};
 qEl.addEventListener('input',()=>renderList(curId()));
 addEventListener('hashchange',route);
 addEventListener('resize',alignKids);

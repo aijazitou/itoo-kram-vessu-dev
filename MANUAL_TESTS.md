@@ -13,7 +13,7 @@ As a visitor on a phone:
 - [ ] Only the tree box scrolls sideways. The page itself does not move sideways.
 - [ ] Tap a child, then tap the leaf button. You return to Mugi Itoo.
 - [ ] The Back arrow works.
-- [ ] Search finds a person (try part of a name).
+- [ ] On the person page there is no search bar. The search icon in the top bar opens the list with the search box on top. Search finds a person (try part of a name).
 - [ ] No birth year, death year or age is visible anywhere.
 - [ ] The menu shows exactly: Member sign-in, Admin sign-in, How are we related?, What’s new, About this site, then "Version" and the current number.
 - [ ] No Edit button is visible.
@@ -27,6 +27,7 @@ As a visitor on a phone:
 - [ ] Laptop: the list is on the left, the person on the right, and the header is compact.
 - [ ] Muzaffar Rasool Itoo: the line to the children starts under him and his spouse.
 - [ ] A person at each end of a long row of siblings: the same line check.
+- [ ] A family with many brothers: open a younger brother. The tree shows him (selected, in the middle or at the right edge), not the eldest.
 - [ ] Ismail Itoo or Karim Itoo show "First wife" and "Second wife" in gold frames.
 - [ ] The browser console shows no errors (laptop).
 
