@@ -4,7 +4,7 @@ The general rules are in `PROJECT_RULES.md`.
 
 ## Saving and admin
 
-- Visitors can only read the tree. Edit, Delete and backup actions are hidden from them, and the code refuses them too.
+- Visitors can read the tree and send suggestions (as guests). They cannot save changes, delete, or use backups: those actions are hidden from them, and the code refuses them too.
 - Only the admin can change the tree. The admin signs in from the menu by pasting a GitHub access token. The token is kept only in that browser (localStorage) and must never be written into any file, committed, or shared.
 - The token should be a fine-grained token limited to this one repository, with "Contents: Read and write" only, and it should expire (for example after 90 days).
 - Each save by the admin is one commit to `data/tree.json` on branch `main`, using the GitHub API. The admin reads the data through the API, so changes show at once. Visitors see them after GitHub Pages rebuilds, usually within a minute or two.
@@ -13,10 +13,12 @@ The general rules are in `PROJECT_RULES.md`.
 
 ## Suggestions and approval
 
-- Family members can suggest changes only if the admin gave them a personal member code. One code per person. The admin can remove a code at any time. A code works on any number of devices, by choice, to keep things simple. A code that has spread is reset. Reset code gives the same member a new code and keeps their history.
+- Anyone can suggest changes. A member with a personal member code (given by the admin) is signed in and has a history. Anyone else is a guest. One code per member. The admin can remove a code at any time. A code works on any number of devices, by choice, to keep things simple. A code that has spread is reset. Reset code gives the same member a new code and keeps their history.
 - Each approved suggestion counts as 1. The Worker keeps its title and approval date, privately. The title of an edit names the changed fields, never their values. Nothing else is kept. The admin sees all members. A member sees only their own.
+- Guests can do everything a member can suggest, with no code. A guest must give a name (1 to 60 characters), which the admin sees as "Guest: name". The name is not checked, so the admin approves with that in mind. Approved guest suggestions are not counted and have no history.
+- Guest limits, set at the top of `worker/worker.js`: 30 suggestions a day from one device (address), 150 a day from everyone, and 150 guest suggestions waiting at a time (300 waiting in total). When a limit is reached the guest sees a plain message to try later. The address is kept only as a short hash, for up to two days. The limits protect the free Workers KV write limit (1,000 a day), so that the admin can always review. A guest suggestion uses about 3 writes. If the Worker is not set up (`WORKER_URL` empty), guests cannot suggest.
 - Members can suggest a new person, an edit of details, or a link between people already in the tree. They cannot delete anyone, load backups, or add photos. Photos are never sent with a suggestion; the admin adds them.
-- A suggestion never changes the tree. It waits in a private list on Cloudflare (Workers KV) until the admin approves it. Only the admin can approve or reject. A suggestion that points to someone no longer in the tree cannot be approved.
+- A suggestion never changes the tree. It waits in a private list on Cloudflare (Workers KV) until the admin approves it. Only the admin can approve or reject. A suggestion that points to someone no longer in the tree cannot be approved. Guest and member suggestions are checked in exactly the same way.
 - Approving applies the change in the admin's browser and saves it to `data/tree.json` with the admin's GitHub token. The Worker never receives that token. The Worker uses a separate secret, ADMIN_KEY, for the review list and member codes. A suggestion is kept (not deleted) if saving to GitHub fails during approval.
 - The review screen shows years of birth and death to the admin. The history never keeps years.
 - The review window scrolls inside itself, so a long suggestion never hides its buttons. Reject and Approve stay at the bottom of the window while a card is on screen. A changed bio is shown as "Suggested" (new) first, then "Current", without an arrow. Short fields show "old → new".

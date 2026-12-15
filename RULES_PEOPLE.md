@@ -15,7 +15,7 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 - The father and mother of one person must already be husband and wife: a mother can only be linked if she is already the spouse of the father. Add her as his spouse first. A person may have only a father or only a mother listed, and never more than one father and one mother.
 - The Edit form uses the same search box for Father, Mother and Spouses. Once one parent is chosen, only that person's spouses are offered for the other. The Spouses list and the Father and Mother fields are not shown when adding a new spouse.
 - Age rule: a parent can't be younger than their child. The same year is allowed. The check is skipped when either year is missing. The message does not show years. It is checked when linking, in the form, and when the admin approves. Only new or changed links are checked, so older entries can still be edited.
-- Members can link people too. This is sent as a "link" suggestion (no year needed). The admin approves it, and every rule is checked again against the current tree. A link that points to someone who is no longer in the tree can't be approved.
+- Members and guests can link people too. This is sent as a "link" suggestion (no year needed). The admin approves it, and every rule is checked again against the current tree. A link that points to someone who is no longer in the tree can't be approved.
 - Adoption is not part of the tree yet. It will be added separately, by the owner's decision.
 
 ## Connection rule
@@ -37,7 +37,7 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 
 ## Deleting
 
-- Only the admin can delete a person. Members cannot. A deleted person is gone: there is no restore option.
+- Only the admin can delete a person. Members and guests cannot. A deleted person is gone: there is no restore option.
 - The admin is asked to confirm. The message says it cannot be undone.
 - If the person has children, they stay in the tree as long as they have another parent listed. The link to the deleted person is removed.
 - A person cannot be deleted while any child has no other parent. The admin must delete those children first. The message names them. This is checked in the Delete button and again inside the delete function.

@@ -58,6 +58,17 @@
   <div class="dbody pk-list" id="pkList"></div>
   <div class="dfoot" id="pkFoot"><button class="btn ghost" type="button" id="pkAll">Select all</button><button class="btn primary" type="button" id="pkAdd">Add</button><button class="btn primary" type="button" id="pkNew"></button></div>
 </dialog>
+<dialog id="guestDlg" aria-labelledby="gdTitle">
+  <form novalidate>
+    <div class="dhead"><h2 id="gdTitle">Your name</h2></div>
+    <div class="dbody">
+      <p class="linknote">The admin sees your name with your suggestion, so they know who sent it. Nothing changes in the tree until the admin approves it.</p>
+      <div class="fld"><label for="gdName">Your name</label><input id="gdName" type="text" autocomplete="name" maxlength="60"></div>
+      <p class="err" id="gdErr" role="alert"></p>
+    </div>
+    <div class="dfoot"><button class="btn ghost" type="button" id="gdCancel">Cancel</button><button class="btn primary" type="submit">Send for approval</button></div>
+  </form>
+</dialog>
 <dialog id="choiceDlg" aria-labelledby="chTitle">
   <div class="dhead"><h2 id="chTitle"></h2></div>
   <div class="dbody"><p id="chMsg"></p></div>
@@ -192,10 +203,13 @@ function newsBadge(){
   document.getElementById('menuBtn').classList.toggle('has-news',on);
   document.getElementById('mNews').classList.toggle('has-news',on);
 }
+const canSuggest=()=>isAdmin()||!!member||!!WORKER_URL;   /* guests (no sign-in) may suggest too, when the Worker is switched on */
+const isGuest=()=>!isAdmin()&&!member;
 const syncAdminUI=()=>{
   const q=id=>document.getElementById(id), on=!!WORKER_URL;
   document.body.classList.toggle('is-admin',isAdmin());
   document.body.classList.toggle('is-member',!!member&&!isAdmin());
+  document.body.classList.toggle('is-guest',isGuest()&&on);
   const has=(()=>{try{return !!localStorage.getItem(OLD_KEY)}catch(e){return false}})();
   q('mLocal').hidden=!(isAdmin()&&has);
   q('mAdminIn').hidden=isAdmin()||(on&&!!member);q('mAdminOut').hidden=!isAdmin();
@@ -209,7 +223,7 @@ const syncAdminUI=()=>{
   newsBadge();
   q('visNote').textContent=member
     ?`You are signed in as ${member.name||'a member'}. Changes you make are sent to the admin and appear after approval.`
-    :(on?'This is the shared family tree. If you have a member code, sign in from this menu to suggest changes.':'This is the shared family tree. Only the admin can change it. To suggest a change, send it to the family admin.');
+    :(on?'This is the shared family tree. Anyone can suggest a change: open a person and tap Edit. The admin approves each one. If you have a member code, sign in from this menu to see a list of your changes.':'This is the shared family tree. Only the admin can change it. To suggest a change, send it to the family admin.');
 };
 const ghHeaders=(extra={})=>({Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...extra});
 
@@ -454,7 +468,7 @@ const ed=document.getElementById('editor');
 let FORM=null;
 
 function openEditor({id=null,prefill={},ctx=null,title}){
-  if(!isAdmin()&&!member){toast('Sign in as a member from the menu to suggest changes.');return}
+  if(!canSuggest()){toast('Suggestions are not switched on yet.');return}
   const asMember=!isAdmin();
   const cur=id?BY[id]:null;
   const d=cur?{...cur}:{name:'',g:'m',born:null,died:null,deceased:false,bio:'',photo:null,parents:[],spouses:[],...prefill};
@@ -599,13 +613,14 @@ function submitForm(){
 
 async function sendProposal(data,err){
   if(!validBorn(data.born)){err(BORN_MSG);return}      /* second check: a suggestion is never sent without a year of birth */
+  let guest;if(isGuest()){guest=await askGuestName();if(!guest)return}
   const btn=ed.querySelector('button[type=submit]');btn.disabled=true;
   const {photo,...fields}=data;   /* photos are never sent with a suggestion */
   try{
-    await api('/submit',{body:{code:member.code,proposal:{type:FORM.id?'edit':'add',id:FORM.id,data:fields,ctx:{}}}});
+    await api('/submit',{body:{code:member?member.code:undefined,guest,proposal:{type:FORM.id?'edit':'add',id:FORM.id,data:fields,ctx:{}}}});
     ed.close();toast('Sent for approval. It will show in the tree once the admin approves it.');
   }catch(e){
-    if(e.status===401){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
+    if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
     err(e.message);
   }finally{btn.disabled=false}
 }
@@ -819,10 +834,10 @@ function historyChanges(it){
 }
 function renderReview(){
   const L=$id('rvList');
-  if(!pending.length){L.innerHTML='<p class="empty"><b>Nothing waiting</b>New suggestions from members will appear here.</p>';return}
+  if(!pending.length){L.innerHTML='<p class="empty"><b>Nothing waiting</b>New suggestions from members and guests will appear here.</p>';return}
   L.innerHTML=pending.map((it,i)=>{
     const x=describe(it);
-    return `<div class="rv"><div class="rv-h"><b>${esc(x.title)}</b><span>From ${esc(it.name||'a member')}${it.at?', '+esc(when(it.at)):''}</span></div>
+    return `<div class="rv"><div class="rv-h"><b>${esc(x.title)}</b><span>${it.guest?'Guest: ':'From '}${esc(it.name||(it.guest?'no name':'a member'))}${it.at?', '+esc(when(it.at)):''}</span></div>
       <dl>${x.rows.map(r=>typeof r[1]==='object'?`<dt class="wide">${esc(r[0])}</dt><dd class="wide"><span class="rv-l">Suggested</span><span class="rv-t">${esc(r[1].next)}</span><span class="rv-l">Current</span><span class="rv-t">${esc(r[1].now)}</span></dd>`:`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
       <div class="rv-b"><button class="btn danger" type="button" data-rej="${i}">Reject</button>${x.broken?'':`<button class="btn primary" type="button" data-app="${i}">Approve</button>`}</div></div>`;
   }).join('');
@@ -833,7 +848,7 @@ async function applyProposal(it){
   else{
   const d={...pr.data};
   d.parents=d.parents.filter(i=>BY[i]);d.spouses=d.spouses.filter(i=>BY[i]);
-  if(!validBorn(d.born)){toast('This suggestion has no year of birth, so it can’t be approved. Reject it and ask the member to send it again.');return false}
+  if(!validBorn(d.born)){toast('This suggestion has no year of birth, so it can’t be approved. Reject it and ask them to send it again.');return false}
   const stale='This suggestion refers to someone who is no longer in the tree, so it can’t be approved. Reject it instead.';
   if(pr.type==='add'){
     if(pr.ctx&&pr.ctx.childId){toast('A new parent can no longer be added. Reject this suggestion.');return false}
@@ -894,7 +909,7 @@ async function loadMine(){
   $id('mMine').textContent=`My changes (${items.length})`;
   return items;
 }
-function memberGone(e){if(e.status===401){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}}
+function memberGone(e){if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}}
 $id('menuBtn').addEventListener('click',()=>{$id('mMine').textContent='My changes';loadMine().catch(memberGone)});
 $id('mMine').onclick=async()=>{
   openHist('My changes');
@@ -1046,17 +1061,32 @@ function applyLink(l,{noNav=false}={}){
   if(!noNav)route();
   return true;
 }
-async function sendLink(l){
-  await api('/submit',{body:{code:member.code,proposal:{...l,type:'link'}}});
+/* a guest gives a name (remembered in this browser) so the admin knows who sent the suggestion */
+const GUEST_KEY=MEMBER_KEY+'-guest';
+function askGuestName(){
+  return new Promise(res=>{
+    const d=$id('guestDlg'),i=$id('gdName'),e=$id('gdErr');
+    let saved='';try{saved=localStorage.getItem(GUEST_KEY)||''}catch(_){}
+    i.value=saved;e.textContent='';
+    let done=false;const fin=v=>{if(done)return;done=true;d.onclose=null;if(d.open)d.close();res(v)};
+    d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const n=i.value.trim();if(!n){e.textContent='Please enter your name so the admin knows who sent this.';i.focus();return}try{localStorage.setItem(GUEST_KEY,n)}catch(_){}fin(n)};
+    $id('gdCancel').onclick=()=>fin(null);
+    d.onclose=()=>fin(null);
+    d.showModal();
+  });
+}
+async function sendLink(l,guest){
+  await api('/submit',{body:{code:member?member.code:undefined,guest,proposal:{...l,type:'link'}}});
 }
 /* admin: save now. member: send for approval. Returns undefined when done, or {stay:true,error} to keep the list open. */
 async function commitLink(l,doneMsg){
   const err=linkError(l);
   if(err) return {error:err===STALE?'This refers to someone who is no longer in the tree.':err};
   if(isAdmin()){ if(!applyLink(l)) return {stay:true}; toast(doneMsg); return }
-  try{await sendLink(l);toast('Sent for approval. It will show in the tree once the admin approves it.')}
+  let guest;if(isGuest()){guest=await askGuestName();if(!guest)return {stay:true}}
+  try{await sendLink(l,guest);toast('Sent for approval. It will show in the tree once the admin approves it.')}
   catch(e){
-    if(e.status===401){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
+    if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
     return {error:e.message};
   }
 }
@@ -1075,16 +1105,17 @@ async function linkChildren(p,ids){
     if(!persist()){P=JSON.parse(snapshot).map(norm);reindex();return {stay:true}}
     route();toast(`${n} ${word} added to ${first(p)}.`);return;
   }
+  let guest;if(isGuest()){guest=await askGuestName();if(!guest)return {stay:true}}
   let sent=0;
   try{
     for(const l of links){
-      await sendLink(l);sent++;
+      await sendLink(l,guest);sent++;
       PK&&PK.sel.delete(l.child);
       if(PK)PK.people=PK.people.filter(c=>c.id!==l.child);   /* sent ones leave the list, so none is sent twice */
     }
     toast(`${n} ${word} sent for approval.`);
   }catch(e){
-    if(e.status===401){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
+    if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
     return {error:(sent?`${sent} of ${n} sent. The rest were not: `:'')+e.message};
   }
 }
@@ -1179,7 +1210,7 @@ pk.addEventListener('close',()=>{PK=null});
 /* Edit menu on a person's page: Edit details, Add spouse, Add son or daughter */
 const em=document.getElementById('editMenu');
 function openEditMenu(p){
-  if(!isAdmin()&&!member){toast('Sign in as a member from the menu to suggest changes.');return}
+  if(!canSuggest()){toast('Suggestions are not switched on yet.');return}
   document.getElementById('emTitle').textContent='Edit '+p.name;
   document.getElementById('emItems').innerHTML=`<button class="btn ghost" type="button" data-edit="${p.id}">Edit details</button>
     <button class="btn ghost" type="button" data-add="spouse">${p.spouses.length?'Add another spouse':'Add spouse'}</button>
@@ -1191,7 +1222,7 @@ document.getElementById('emClose').onclick=()=>em.close();
 /* Add spouse and Add son or daughter. A new person can only be a spouse or a son or daughter.
    A father or mother is never added: they are linked from people already in the tree. */
 async function startAdd(kind,p){
-  if(!isAdmin()&&!member){toast('Sign in as a member from the menu to suggest changes.');return}
+  if(!canSuggest()){toast('Suggestions are not switched on yet.');return}
   if(kind!=='spouse'&&kind!=='child') return;
   const f=first(p);
   const T=kind==='spouse'?`Add a spouse for ${f}`:`Add offspring of ${f}`;

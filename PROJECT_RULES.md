@@ -2,7 +2,7 @@
 
 These rules apply to every change. When the owner gives a new rule, add it once, in the file where it belongs.
 
-Rules about people (adding, linking, years, deleting, names) are in `RULES_PEOPLE.md`. Rules about saving, the admin and member suggestions are in `RULES_SAVING.md`. Read them when the change touches that area. Tests are in `TESTING.md`.
+Rules about people (adding, linking, years, deleting, names) are in `RULES_PEOPLE.md`. Rules about saving, the admin, and suggestions from members and guests are in `RULES_SAVING.md`. Read them when the change touches that area. Tests are in `TESTING.md`.
 
 ## Purpose
 
@@ -39,7 +39,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - Parents, brothers and sisters, spouses and sons and daughters are shown only in the family tree, each person tappable: parents above, brothers and sisters beside, children below.
 - A spouse is in a gold couple frame with a "Husband" or "Wife" label, a deeper gold tile and a thick gold line. Parents are in the same frame labelled "Father" and "Mother". Brothers, sisters and children are plain white tiles with no frame. Grey lines mean brothers, sisters and children. Gold means husband and wife.
 - More than one spouse is labelled "First wife", "Second wife" and so on. Half brothers and half sisters are labelled "Half-brother" and "Half-sister".
-- The Edit button is for the admin and signed-in members only. It opens a menu with exactly: Edit details, Add spouse (or Add another spouse), Add offspring. There are no other add options on the site.
+- The Edit button is shown to everyone (visitors, members and the admin) when suggestions are switched on (`WORKER_URL` is set). A visitor who is not signed in is a guest. Guests and members send suggestions for the admin to approve; only the admin changes the tree. It opens a menu with exactly: Edit details, Add spouse (or Add another spouse), Add offspring. There are no other add options on the site.
 - Birthplace, work and place of death are not stored. Use the bio.
 
 ## Behaviour and menu
@@ -50,6 +50,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - The menu has an "About this site" link back to `index.html`. It is always the last item, above the grey note, and stays a blue underlined link.
 - The menu ends with a small grey line "Version X.Y.Z", shown to everyone, below "About this site". The number is `const VERSION` in `tree.html`, set by hand at every release and the same on dev and live. It is not part of the five dev/live values.
 - "Save as an app" is first in the menu, hidden once installed.
+- A guest is asked for their name when they send a suggestion (once for several children). The name is remembered in that browser and shown to the admin as "Guest: name". Guests have no sign-in, no "My changes" and no history.
 - Menu order below it. Visitor: Member sign-in, Admin sign-in, How are we related?, What’s new, About this site. Signed-in member: My changes, Sign out, How are we related?, What’s new, About this site (no Admin sign-in). Admin: Review suggestions, Approved suggestions, Member codes, Download a backup file, Load a backup file, Use changes saved in this browser (only when present), Suggestions key, Sign out of admin, How are we related?, What’s new, About this site.
 - "What’s new" shows the last three releases that have something for that person. Notes are in `NEWS` in `tree.html`: plain words, only changes people would notice, admin and member lines kept apart. A note shows only when `VERSION` reaches its number. A dot shows until it is opened.
 - "How are we related?" is for everyone. It names blood relations (up to any cousin degree), husband and wife, relations through one marriage (cousins in different generations are "one generation apart", never "removed"), and otherwise shows the chain of links. No years are shown there.
@@ -64,6 +65,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - The repository and site are public, so anyone with the link can read `data/tree.json` and these documents. The site is meant for the Itoo clan only.
 - Restricting access (private repository and Cloudflare Access) is on hold by the owner's decision, not dropped. Revisit it before adding sensitive details or before many people use the site. Until then, add nothing the owner would not be comfortable having public.
 - Do not copy the family data elsewhere without the owner's consent.
+- Anyone with the link can send a suggestion as a guest. Nothing enters the tree until the admin approves it, and guest suggestions are limited (see `RULES_SAVING.md`).
 
 ## Writing
 

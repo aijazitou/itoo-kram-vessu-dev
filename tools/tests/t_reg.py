@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     ck('person page: no facts block, no lists, no legends',p.locator('.fact,.facts,.legend,.relist').count()==0)
     txt=p.inner_text('body')
     ck('person page: no Living / Passed away text in the person page',not re.search(r'Living|Passed away',p.inner_text('#detail')))
-    ck('visitor: no Edit button visible',not p.locator('[data-menu]').is_visible())
+    ck('visitor: Edit button visible (guests may suggest)',p.locator('[data-menu]').is_visible())
     ck('visitor: no add person button',not p.locator('#addPerson').is_visible())
     ck('visitor menu',menu_items(p)[:6]==['Save as an app','Member sign-in','Admin sign-in','How are we related?','What’s new','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
     # leaf and back

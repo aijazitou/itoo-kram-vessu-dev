@@ -26,7 +26,7 @@ Only `tree.html`, `style.css`, `index.html`, `share.jpg` and `worker/worker.js` 
 2. Run `python tools/make_live.py --write`. The five live files appear in `live-build/`.
 3. Copy those five files into the live repository folder.
 4. Run `python tools/make_live.py --check <live repository folder>`. It must say OK.
-5. If `worker/worker.js` changed, paste it into the live Worker in Cloudflare and deploy it first.
+5. If `worker/worker.js` changed, paste it into the live Worker in Cloudflare and deploy it first. The new site works with the old Worker only for members: guests would get an error until the Worker is updated.
 6. Pull, commit and push the live repository.
 
 The script stops without writing if a dev value is missing or edited, if dev text or something like a token is left in a live file, or if the output folder holds other files.

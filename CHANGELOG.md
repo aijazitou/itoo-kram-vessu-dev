@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Guests can suggest changes. Anyone can now use Edit (edit details, add spouse, add offspring) with no sign-in. They give their name, and the suggestion waits for the admin like a member’s. Members keep their code, sign-in and “My changes”. Guests have no history.
+- The Review screen marks them “Guest: name”. Guest suggestions are limited: 30 a day per device, 150 a day in total, 150 waiting. The Worker (`worker/worker.js`) changed: update it in Cloudflare before pushing the site.
 - On phones, the search bar is gone from the person page. The top bar now has a search icon (magnifying glass) where the list icon was. Tap it to open the list with the search box at the top, ready to type.
 - The list of everyone now shows a grey line under each name: “Parents: Father and Mother”, or “Parent: Name” if only one is known, or else “Husband: Name” or “Wife: Name”. It is shown to everyone, with no years.
 - Less empty space under the person’s name on the person page, on phones and laptops.

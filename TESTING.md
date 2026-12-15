@@ -30,6 +30,7 @@ Hand checks on real devices and real services are in `MANUAL_TESTS.md`. Use them
 - `t_preview.py` (no browser): the link preview tags, the picture, and that `make_live.py` changes the address and copies the picture.
 - `t_related.py`: How are we related: relation names, marriage cases, search, shared result link.
 - `t_app.py`: Save as an app, the icon files, scrolling windows, years for the admin only, removed fields.
+- `t_guest.py`: guests (not signed in): the real `worker.js` with test storage (a name is required, bad suggestions and wrong codes are refused, the pending list shows the guest flag, approval leaves no history, member suggestions still work, the 30 a day limit); on the site, the Edit button for visitors, the name box (empty refused, remembered, Cancel), edit, spouse link and several children as a guest, no member menu items, the Review screen marking guests, and no guest editing when `WORKER_URL` is empty.
 - `t_tree.py`: the grey Parents / Parent / Husband / Wife line in the list (priority, two wives, none, no years for visitors, years below for the admin); the family tree box scrolls to the person opened (middle of the box, or fully in view at either end), among many brothers and sisters, by tapping and by link.
 - `pt.py`: shared toolkit. `run_all.py`: runs all the scripts.
 

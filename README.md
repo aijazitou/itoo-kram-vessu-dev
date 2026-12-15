@@ -5,7 +5,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India.
 ## How it works
 
 - The family data is in `data/tree.json`. The admin signs in from the menu and every save is committed to that file.
-- Family members with a personal code can suggest new people, edits and links. Suggestions wait in a Cloudflare Worker until the admin approves them.
+- Anyone can suggest new people, edits and links, with no sign-in (as a guest, with a name) or with a personal member code. Suggestions wait in a Cloudflare Worker until the admin approves them.
 
 ## Files
 

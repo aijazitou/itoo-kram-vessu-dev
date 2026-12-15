@@ -13,7 +13,7 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 
 ## Current state (14 December 2026)
 
-- Unreleased: new home screen icon (blue dev, orange live); fix for the oversized photo on phones; search icon replaces the search bar on the phone person page; less space under the name; tree scrolls to the opened person. Still to do: update `tools/tests/` for the removed search bar, run `run_all.py`, phone check.
+- Unreleased: new home screen icon (blue dev, orange live); fix for the oversized photo on phones; search icon replaces the search bar on the phone person page; less space under the name; tree scrolls to the opened person. Guests can now suggest changes (Worker changed: paste it into the dev Worker, test, then the live Worker before the site). Still to do: run `run_all.py` with the real data, check on real phones and the real Worker.
 
 - Released: `v2.8.0`. Built, not yet released: `v2.9.0: Save as an app`.
 - Tests pass on made-up data. Still to do: run them with the real `data/tree.json`, and check on real phones.
@@ -36,6 +36,7 @@ In order of how likely each is to bring people.
 
 ## Open questions
 
+- Guest suggestions: anyone with the link can send one, with an unchecked name. Watch the Review list for junk. If it is a problem, options are a shared family passphrase, or a limit of one device per day. Not built.
 - Privacy: when to restrict access. The repository, the site and these documents are public. Encrypting the family data is one option (not decided). Decide before inviting many people.
 - Adoption (version not set): rules not agreed, nothing to be built until they are. Questions are in the GitHub issue (number to add). Idea so far: a second list of adoptive parents, shown in its own frame. A Worker update is needed if members can suggest these links.
 - Safeguard: refuse to save an empty or much smaller tree. Not built.
