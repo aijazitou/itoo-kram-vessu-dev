@@ -49,7 +49,7 @@ As a visitor on a phone:
 - [ ] Create a member code and sign in with it on another phone.
 - [ ] Not signed in (a private window), tap Edit, change a bio, send. It asks for a name, says “Sent for approval”, and the tree and GitHub are unchanged.
 - [ ] The gold dot shows on your menu button, and Review suggestions shows it as “Guest: name”. Approve it: one commit. It is not counted in Approved suggestions.
-- [ ] Cancel in the name box sends nothing. The name is remembered the next time.
+- [ ] Cancel in the name box sends nothing. The next suggestion uses the saved name without asking, and the message says “as <name>”. “Change my name” in the menu changes it.
 - [ ] The member sees Edit but no Delete and no photo buttons. The Save button says "Send for approval".
 - [ ] After a member sends a suggestion, the tree and GitHub are unchanged and a gold dot shows on your menu button.
 - [ ] Send a suggestion with a very long bio. On a phone and on a laptop, scroll inside "Suggestions waiting" (the page behind must not move). Reject and Approve stay visible while you read the card.

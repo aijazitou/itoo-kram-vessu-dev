@@ -130,6 +130,7 @@
   <div class="menuitems">
     <button class="btn ghost" type="button" id="mInstall" data-install hidden>Save as an app</button>
     <button class="btn ghost" type="button" id="mMemberIn" hidden>Member sign-in</button>
+    <button class="btn ghost" type="button" id="mGuestName" hidden>Change my name</button>
     <button class="btn ghost" type="button" id="mMine" hidden>My changes</button>
     <button class="btn ghost" type="button" id="mMemberOut" hidden>Sign out</button>
     <button class="btn ghost" type="button" id="mAdminIn">Admin sign-in</button>
@@ -183,11 +184,12 @@ let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
 let adminKey='';try{adminKey=localStorage.getItem(KEY_KEY)||''}catch(e){}
 let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
 const isAdmin=()=>!!token;
-const VERSION='2.9.0'; /* shown at the bottom of the menu: change it at every release */
+const VERSION='2.10.0'; /* shown at the bottom of the menu: change it at every release */
 
 /* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
    A note shows only once VERSION has reached its number. */
 const NEWS=[
+	{v:'2.10.0',date:'15 December 2026',all:['You no longer need to sign in to edit the tree. Open a person, tap Edit and send your change. The admin checks it before it appears.']},
 	{v:'2.9.0',date:'14 December 2026',all:['Add this site to your phone like an app: open the menu (⋮) and tap “Save as an app”. It puts a family tree icon on your home screen so you can open it easily next time, just like any other app.']},
 	  {v:'2.8.0',date:'13 December 2026',all:['See how two people are related: open “How are we related?” in the menu.','Send a person’s page to family with “Share on WhatsApp”.']},
 ];
@@ -214,6 +216,7 @@ const syncAdminUI=()=>{
   q('mLocal').hidden=!(isAdmin()&&has);
   q('mAdminIn').hidden=isAdmin()||(on&&!!member);q('mAdminOut').hidden=!isAdmin();
   q('mMemberIn').hidden=!(on&&!isAdmin()&&!member);
+  const gn=isGuest()&&on?savedGuest():'';q('mGuestName').hidden=!gn;q('mGuestName').textContent=gn?`Change my name (${gn})`:'Change my name';
   q('mMemberOut').hidden=!(on&&member&&!isAdmin());
   q('mReview').hidden=!(on&&isAdmin()&&adminKey);
   q('mCodes').hidden=!(on&&isAdmin()&&adminKey);
@@ -618,7 +621,7 @@ async function sendProposal(data,err){
   const {photo,...fields}=data;   /* photos are never sent with a suggestion */
   try{
     await api('/submit',{body:{code:member?member.code:undefined,guest,proposal:{type:FORM.id?'edit':'add',id:FORM.id,data:fields,ctx:{}}}});
-    ed.close();toast('Sent for approval. It will show in the tree once the admin approves it.');
+    ed.close();toast('Sent for approval'+(guest?' as '+guest:'')+'. It will show in the tree once the admin approves it.');
   }catch(e){
     if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
     err(e.message);
@@ -743,6 +746,7 @@ adminDlg.querySelector('form').onsubmit=async e=>{
 };
 
 /* member sign-in */
+$id('mGuestName').onclick=async()=>{menu.close();const n=await askGuestName(true);if(n)toast(`Your name is now ${n}.`)};
 $id('mMemberIn').onclick=()=>{menu.close();$id('mbCode').value='';$id('mbErr').textContent='';memberDlg.showModal();$id('mbCode').focus()};
 memberDlg.querySelector('form').onsubmit=async e=>{
   e.preventDefault();
@@ -1063,13 +1067,15 @@ function applyLink(l,{noNav=false}={}){
 }
 /* a guest gives a name (remembered in this browser) so the admin knows who sent the suggestion */
 const GUEST_KEY=MEMBER_KEY+'-guest';
-function askGuestName(){
+function savedGuest(){try{return (localStorage.getItem(GUEST_KEY)||'').trim()}catch(_){return ''}}
+/* the saved name is used without asking. The box opens only the first time, or from "Change my name" in the menu (force). */
+function askGuestName(force){
+  if(!force&&savedGuest())return Promise.resolve(savedGuest());
   return new Promise(res=>{
     const d=$id('guestDlg'),i=$id('gdName'),e=$id('gdErr');
-    let saved='';try{saved=localStorage.getItem(GUEST_KEY)||''}catch(_){}
-    i.value=saved;e.textContent='';
+    i.value=savedGuest();e.textContent='';
     let done=false;const fin=v=>{if(done)return;done=true;d.onclose=null;if(d.open)d.close();res(v)};
-    d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const n=i.value.trim();if(!n){e.textContent='Please enter your name so the admin knows who sent this.';i.focus();return}try{localStorage.setItem(GUEST_KEY,n)}catch(_){}fin(n)};
+    d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const n=i.value.trim();if(!n){e.textContent='Please enter your name so the admin knows who sent this.';i.focus();return}try{localStorage.setItem(GUEST_KEY,n)}catch(_){}syncAdminUI();fin(n)};
     $id('gdCancel').onclick=()=>fin(null);
     d.onclose=()=>fin(null);
     d.showModal();
@@ -1084,7 +1090,7 @@ async function commitLink(l,doneMsg){
   if(err) return {error:err===STALE?'This refers to someone who is no longer in the tree.':err};
   if(isAdmin()){ if(!applyLink(l)) return {stay:true}; toast(doneMsg); return }
   let guest;if(isGuest()){guest=await askGuestName();if(!guest)return {stay:true}}
-  try{await sendLink(l,guest);toast('Sent for approval. It will show in the tree once the admin approves it.')}
+  try{await sendLink(l,guest);toast('Sent for approval'+(guest?' as '+guest:'')+'. It will show in the tree once the admin approves it.')}
   catch(e){
     if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
     return {error:e.message};
@@ -1113,7 +1119,7 @@ async function linkChildren(p,ids){
       PK&&PK.sel.delete(l.child);
       if(PK)PK.people=PK.people.filter(c=>c.id!==l.child);   /* sent ones leave the list, so none is sent twice */
     }
-    toast(`${n} ${word} sent for approval.`);
+    toast(`${n} ${word} sent for approval${guest?' as '+guest:''}.`);
   }catch(e){
     if(e.status===401&&member){member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(_){}syncAdminUI()}
     return {error:(sent?`${sent} of ${n} sent. The rest were not: `:'')+e.message};
