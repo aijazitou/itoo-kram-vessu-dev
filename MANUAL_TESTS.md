@@ -13,6 +13,7 @@ As a visitor on a phone:
 - [ ] Only the tree box scrolls sideways. The page itself does not move sideways.
 - [ ] Tap a child, then tap the leaf button. You return to Mugi Itoo.
 - [ ] The Back arrow works.
+- [ ] In the list, each name has a grey line: Parents, Parent, Husband or Wife (nothing if none is known). Long names wrap and nothing scrolls sideways.
 - [ ] On the person page there is no search bar. The search icon in the top bar opens the list with the search box on top. Search finds a person (try part of a name).
 - [ ] No birth year, death year or age is visible anywhere.
 - [ ] The menu shows exactly: Member sign-in, Admin sign-in, How are we related?, What’s new, About this site, then "Version" and the current number.

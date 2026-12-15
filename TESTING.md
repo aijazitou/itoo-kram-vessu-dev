@@ -20,7 +20,7 @@ Hand checks on real devices and real services are in `MANUAL_TESTS.md`. Use them
 ## What each script covers
 
 - `t_data.py` (no browser): `data/tree.json` is valid and follows the rules: unique ids, sensible years, links point to real people, spouse links both ways, at most two parents who are husband and wife, no one their own ancestor, no parent younger than a child, everyone descends from Mugi Itoo (p109) or married in, surname spelled "Itoo", no token or ADMIN_KEY in any file. It first proves each rule on a tiny tree. Old exceptions the owner accepts go in `ACCEPTED` at the top. It also reports how many people have no year of birth and warns if the file is over 1 MB (information only). Run it after every batch of manuscript entries.
-- `t_reg.py`: welcome page and opening; phone and laptop layout; person page order and what is not shown; privacy (no years, no old spellings); visitor, member and admin menus; two wives; add, edit and delete a person; year and name refusals; spouse link; member suggestion; approval refusals; site with `WORKER_URL` empty.
+- `t_reg.py`: welcome page and opening; phone and laptop layout; no search bar on the phone person page, the search icon opens the list with the search box ready; little space under the name; person page order and what is not shown; privacy (no years, no old spellings); visitor, member and admin menus; two wives; add, edit and delete a person; year and name refusals; spouse link; member suggestion; approval refusals; site with `WORKER_URL` empty.
 - `t_children.py`: Add son or daughter. The list for a mother, father and a woman with no husband; ticking, Select all, search; one refused child means none added; admin one commit; member one suggestion per child, and a send that fails part way; new child through the form for every parent case; age refusal; the full name in About.
 - `t_links.py`: spouse list rules; confirmation for a second marriage; new spouse through the form; Edit form father and mother lists and age rules; removing all links; direct checks of each rule; a member's spouse link; approvals (parent link, spouse link, new person) and cards that can't be approved; failed save to GitHub then retry; delete rule; backup download and load.
 - `t_review.py`: the "Suggestions waiting" window: scrolling, buttons that stay visible, Suggested before Current, approve and reject.
@@ -30,6 +30,7 @@ Hand checks on real devices and real services are in `MANUAL_TESTS.md`. Use them
 - `t_preview.py` (no browser): the link preview tags, the picture, and that `make_live.py` changes the address and copies the picture.
 - `t_related.py`: How are we related: relation names, marriage cases, search, shared result link.
 - `t_app.py`: Save as an app, the icon files, scrolling windows, years for the admin only, removed fields.
+- `t_tree.py`: the grey Parents / Parent / Husband / Wife line in the list (priority, two wives, none, no years for visitors, years below for the admin); the family tree box scrolls to the person opened (middle of the box, or fully in view at either end), among many brothers and sisters, by tapping and by link.
 - `pt.py`: shared toolkit. `run_all.py`: runs all the scripts.
 
 ## Not covered by the scripts

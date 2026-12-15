@@ -5,6 +5,7 @@ All notable changes are listed here, newest first.
 ## Unreleased
 
 - On phones, the search bar is gone from the person page. The top bar now has a search icon (magnifying glass) where the list icon was. Tap it to open the list with the search box at the top, ready to type.
+- The list of everyone now shows a grey line under each name: “Parents: Father and Mother”, or “Parent: Name” if only one is known, or else “Husband: Name” or “Wife: Name”. It is shown to everyone, with no years.
 - Less empty space under the person’s name on the person page, on phones and laptops.
 - Fixed: with many brothers and sisters, the family tree showed the left-most one. It now scrolls to the person who was opened.
 - Fixed: on phones the photo on the person page filled the width of the screen. It is now a small circle again, so the family tree shows higher up.

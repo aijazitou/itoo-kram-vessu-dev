@@ -79,6 +79,7 @@ body[data-view="list"] .crumb{display:none}
 .row .meta{min-width:0;flex:1}
 .row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .sub{font-size:.85rem;color:var(--soft)}
+.row .sub:empty{display:none}
 .empty{padding:34px 20px;color:var(--soft);text-align:center}
 .empty b{display:block;color:var(--ink);font:700 1.2rem var(--display);margin-bottom:6px}
 .addbar{position:sticky;bottom:0;padding:14px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(248,239,232,0),var(--mist) 35%)}

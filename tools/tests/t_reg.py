@@ -18,6 +18,9 @@ with sync_playwright() as pw:
     ck('opening: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- phone, visitor ----------
     ctx,p=fresh(b,PH,w)
+    ck('phone: no search bar on the person page',p.locator('#qs,.qs').count()==0 and not p.is_visible('#q'))
+    ck('phone: search icon in the top bar',p.is_visible('#listBtn') and 'Search' in p.get_attribute('#listBtn','aria-label') and p.locator('#listBtn circle').count()==1)
+    ck('phone: little space under the name',p.evaluate("(()=>{const h=document.querySelector('.hero h2').getBoundingClientRect(),s=document.querySelector('.sheet .sec-head').getBoundingClientRect();return s.top-h.bottom})()")<=40)
     ck('phone: page fits width',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     ck('phone: tree box scrolls sideways itself',p.evaluate("(()=>{const f=document.getElementById('ftwrap');return f.scrollWidth>=f.clientWidth&&getComputedStyle(f).overflowX==='auto'})()"))
     ck('phone: bio does not scroll sideways',p.evaluate("(()=>{const e=document.querySelector('.bio');return e.scrollWidth<=e.clientWidth+1})()"))
@@ -35,6 +38,7 @@ with sync_playwright() as pw:
     p.click('#home');p.wait_for_timeout(300);ck('leaf button returns to the home person',p.evaluate("location.hash")=='#/p/'+HOME_ID)
     goto(p,'p10');p.click('#back');p.wait_for_timeout(300);ck('back arrow works',p.evaluate("location.hash")!='#/p/p10')
     p.click('#listBtn');p.wait_for_timeout(300);ck('list button shows everyone on a phone',p.evaluate("document.body.dataset.view")=='list' and p.locator('#list .row').count()>100)
+    ck('search icon: search box is at the top of the list and ready to type',p.is_visible('#q') and p.evaluate("document.activeElement.id")=='q' and p.locator('#q').bounding_box()['y']<150)
     p.fill('#q','Ayi');p.wait_for_timeout(300);n=p.locator('#list .row').count();ck('search narrows the list',0<n<20,n)
     ck('privacy: no 4-digit years in the list',not re.search(r'\b(1[0-9]{3}|20[0-2][0-9])\b',p.inner_text('#list')))
     ck('privacy: no years in the header',not re.search(r'\b(1[0-9]{3}|20[0-2][0-9])\b',p.inner_text('.topbar')))
@@ -50,7 +54,7 @@ with sync_playwright() as pw:
     ctx,p=fresh(b,LP,w)
     g=p.evaluate("(()=>{const l=document.querySelector('.list-pane').getBoundingClientRect(),d=document.querySelector('.detail-pane').getBoundingClientRect(),h=document.querySelector('.topbar').getBoundingClientRect();return {lx:l.x,dx:d.x,h:h.height}})()")
     ck('laptop: list on the left, person on the right',g['lx']<g['dx']);ck('laptop: compact header',g['h']<=64,g);ck('laptop: opens on home person',p.url.endswith('#/p/'+HOME_ID))
-    ck('laptop: no sideways page scroll',p.evaluate("document.documentElement.scrollWidth<=innerWidth"));ck('laptop: no console errors',not errs(p),errs(p));ctx.close()
+    ck('laptop: no search icon (the list is always there)',not p.is_visible('#listBtn'));ck('laptop: no sideways page scroll',p.evaluate("document.documentElement.scrollWidth<=innerWidth"));ck('laptop: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- data privacy ----------
     ck('data: no Yetoo/Yatoo/Eatoo in names and bios',not re.search(r'Yetoo|Yatoo|Eatoo',' '.join((v['name'] or '')+' '+(v.get('bio') or '') for v in P.values())))
     # ---------- admin ----------

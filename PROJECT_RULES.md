@@ -45,6 +45,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 ## Behaviour and menu
 
 - The home page is Mugi Itoo (person p109). The leaf button always goes there. On phones the person page has no search bar: a search icon (magnifying glass) in the top bar opens the list of everyone with the search box at the top, ready to type. On laptops the list and its search box are always on the left.
+- In the list of everyone, a grey line under each name shows the first that applies: "Parents: Father and Mother" (both known), "Parent: Name" (one known), "Husband: Name" or "Wife: Name" (several spouses are separated by commas). Nothing is shown if none is known. It is shown to everyone and holds no years. The admin's years stay below it.
 - The family tree box scrolls sideways so that the opened person is in the middle (as far as the row allows). A person at either end of a long row of brothers and sisters sits at that edge.
 - The menu has an "About this site" link back to `index.html`. It is always the last item, above the grey note, and stays a blue underlined link.
 - The menu ends with a small grey line "Version X.Y.Z", shown to everyone, below "About this site". The number is `const VERSION` in `tree.html`, set by hand at every release and the same on dev and live. It is not part of the five dev/live values.

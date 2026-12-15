@@ -335,6 +335,15 @@ function avatar(p,size){
 
 /* ================= list ================= */
 const listEl=document.getElementById('list'), qEl=document.getElementById('q');
+/* grey line under each name in the list: parents, or else husband or wife */
+function listRel(p){
+  const nm=i=>BY[i]?BY[i].name:'',pa=p.parents.filter(i=>BY[i]);
+  if(pa.length>1) return 'Parents: '+pa.map(nm).join(' and ');
+  if(pa.length===1) return 'Parent: '+nm(pa[0]);
+  const sp=p.spouses.filter(i=>BY[i]);
+  if(sp.length) return (p.g==='f'?'Husband: ':'Wife: ')+sp.map(nm).join(', ');
+  return '';
+}
 function renderList(cur){
   const q=qEl.value.trim().toLowerCase();
   document.getElementById('addbar').hidden=!(SHOW_RESET_TOOLS&&P.length===0);
@@ -347,7 +356,7 @@ function renderList(cur){
     rows.push(`<section class="gen"><h2>Generation ${n+1}</h2>${ppl.map(p=>`
       <button class="row" data-id="${p.id}" ${p.id===cur?'aria-current="true"':''}>
         ${avatar(p,48)}
-        <span class="meta"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(sub(p))}</div></span>
+        <span class="meta"><div class="nm">${esc(p.name)}</div>${listRel(p)?`<div class="sub rel">${esc(listRel(p))}</div>`:''}<div class="sub">${esc(sub(p))}</div></span>
       </button>`).join('')}</section>`);
   }
   listEl.innerHTML=any?rows.join(''):`<p class="empty">No one matches “${esc(qEl.value)}”. Check the spelling or clear the search.</p>`;
