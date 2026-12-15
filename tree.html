@@ -384,11 +384,10 @@ const head=(t,btn)=>`<div class="sec-head"><h3 class="sec-title">${t}</h3>${btn|
 const addBtn=(kind,label)=>`<button class="addlink edit-ui" type="button" data-add="${kind}">+ ${label}</button>`;
 
 /* visual tree: parents above, brothers and sisters beside, children below */
-/* years are shown to the admin only */
+/* years are shown to the admin only (person page, list and review screen, never in the tree) */
 const adminYears=p=>isAdmin()?[p.born!=null?'Born '+p.born:'',p.died!=null?'Died '+p.died:''].filter(Boolean).join(' · '):'';
-const span=p=>!isAdmin()?'':p.born!=null&&p.died!=null?`${p.born}–${p.died}`:p.born!=null?`b. ${p.born}`:p.died!=null?`d. ${p.died}`:'';
 const sub=p=>[gone(p)?'Passed away':'',adminYears(p)].filter(Boolean).join(' · ');
-const fnode=(p,me,tag,cls)=>`<button class="ft-node${me?' me':''}${cls?' '+cls:''}" ${me?'disabled aria-current="true"':`data-id="${p.id}"`} aria-label="${esc(p.name)}${tag?', '+tag:''}${me?' (this person)':''}">${avatar(p,44)}<span class="n">${esc(p.name)}</span>${span(p)?`<span class="yr">${span(p)}</span>`:''}${tag?`<span class="tag">${tag}</span>`:''}</button>`;
+const fnode=(p,me,tag,cls)=>`<button class="ft-node${me?' me':''}${cls?' '+cls:''}" ${me?'disabled aria-current="true"':`data-id="${p.id}"`} aria-label="${esc(p.name)}${tag?', '+tag:''}${me?' (this person)':''}">${avatar(p,44)}<span class="n">${esc(p.name)}</span>${tag?`<span class="tag">${tag}</span>`:''}</button>`;
 function treeHTML(p,par,sps,sib,ch){
   const link='<span class="ft-link" aria-hidden="true"></span>';
   const couple=html=>`<div class="ft-couple">${html}</div>`;
@@ -429,7 +428,6 @@ function renderPerson(p){
     <h2>${esc(p.name)}</h2>${adminYears(p)?`<p class="yrs">${adminYears(p)}</p>`:''}
   </div>
   <div class="sheet"><div class="inner">
-    ${head('Family tree')}
     ${treeHTML(p,par,sps,sib,ch)}
     ${head('About '+esc(p.name))}
     <div class="bio">${bioHTML}</div>

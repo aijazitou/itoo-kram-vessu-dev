@@ -34,7 +34,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 
 ## Person page
 
-- Top to bottom: the photo and name, the family tree, "About" with the bio, then the Edit button below the bio, then "Share on WhatsApp" (for everyone; it sends only the name and the page link). Nothing else: no facts block, no lists of relatives, no legends, no "Living" or "Passed away" text. A grey dot on the photo shows a person who has passed away.
+- Top to bottom: the photo and name, the family tree (no heading above it), "About" with the bio, then the Edit button below the bio, then "Share on WhatsApp" (for everyone; it sends only the name and the page link). Nothing else: no facts block, no lists of relatives, no legends, no "Living" or "Passed away" text. A grey dot on the photo shows a person who has passed away.
 - The "About" heading and the "no bio" message use the person's full name.
 - Parents, brothers and sisters, spouses and sons and daughters are shown only in the family tree, each person tappable: parents above, brothers and sisters beside, children below.
 - A spouse is in a gold couple frame with a "Husband" or "Wife" label, a deeper gold tile and a thick gold line. Parents are in the same frame labelled "Father" and "Mother". Brothers, sisters and children are plain white tiles with no frame. Grey lines mean brothers, sisters and children. Gold means husband and wife.
@@ -59,7 +59,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 
 ## Privacy
 
-- Years of birth and death are shown only to the admin (person page, list, tree tiles, review screen). Visitors and members never see them. Age is never shown.
+- Years of birth and death are shown only to the admin (person page, list and review screen; never in the family tree). Visitors and members never see them. Age is never shown.
 - Do not mention the program the tree was originally made in, anywhere in the site, data or documents.
 - Unknown names appear as "Name not known".
 - The repository and site are public, so anyone with the link can read `data/tree.json` and these documents. The site is meant for the Itoo clan only.

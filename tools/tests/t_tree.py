@@ -45,4 +45,13 @@ with sync_playwright() as pw:
     r=p.evaluate("(e=>[e.querySelector('.rel').textContent,e.querySelector('.rel').nextElementSibling.textContent])(document.querySelector('#list [data-id=kidm]'))")
     ck('admin list: parents line, then the years in grey below',r[0].startswith('Parents:') and 'Born 1960' in r[1],r)
     ctx.close();b.close()
+# ---------- no years in the family tree, not even for the admin ----------
+with sync_playwright() as pw:
+    b=pw.chromium.launch()
+    ctx,p=fx_page(b,fx_world(),PH,admin=True);goto(p,'dad')
+    ck('admin: years are not in the family tree tiles',not re.search(r'\b(1[0-9]{3}|20[0-2][0-9])\b',p.inner_text('#ftwrap')) and p.locator('#ftwrap .yr').count()==0,p.inner_text('#ftwrap'))
+    ck('admin: years are still on the person page',re.search(r'Born 1930',p.inner_text('.hero')) is not None)
+    ck('phone: the photo is small, so the tree starts higher',p.evaluate("document.querySelector('.hero .av').getBoundingClientRect().width")<=100)
+    ck('phone: the family tree starts within 280px of the top',p.evaluate("document.querySelector('#ftwrap').getBoundingClientRect().top")<=280,p.evaluate("document.querySelector('#ftwrap').getBoundingClientRect().top"))
+    ctx.close();b.close()
 sys.exit(summary('Tree'))

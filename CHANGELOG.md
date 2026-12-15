@@ -2,6 +2,11 @@
 
 All notable changes are listed here, newest first.
 
+## Unreleased
+
+- Years of birth and death are no longer shown in the family tree, not even to the admin. They stay on the person page, the list and the review screen for the admin.
+- Tighter top of the person page on phones: a smaller photo and less space around it and the name, so more of the family tree, with the children, is visible. The “Family tree” heading above the tree is removed.
+
 ## v2.10.0: Edit without signing in (15 December 2026)
 
 - Guests can suggest changes. Anyone can now use Edit (edit details, add spouse, add offspring) with no sign-in. They give their name once (kept in the browser; “Change my name” in the menu changes it), and the suggestion waits for the admin like a member’s. Members keep their code, sign-in and “My changes”. Guests have no history.

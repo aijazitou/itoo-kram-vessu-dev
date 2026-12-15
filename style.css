@@ -92,10 +92,10 @@ body[data-view="list"] .crumb{display:none}
 .av.gone .dot{background:var(--ash)}
 
 /* ---------- detail ---------- */
-.hero{background:linear-gradient(165deg,#BC3F12 0%,#D2581A 55%,#E0731F 100%);color:#fff;padding:8px 20px 40px;text-align:center}
-.hero .av{display:block;--s:128px;margin:6px auto 12px}
-.hero .av .dot{border-color:#D2581A;width:30px;height:30px}
-.hero h2{font:700 clamp(1.8rem,7vw,2.5rem)/1.05 var(--display);letter-spacing:-.01em}
+.hero{background:linear-gradient(165deg,#BC3F12 0%,#D2581A 55%,#E0731F 100%);color:#fff;padding:4px 20px 34px;text-align:center}
+.hero .av{display:block;--s:92px;margin:2px auto 8px}
+.hero .av .dot{border-color:#D2581A;width:24px;height:24px}
+.hero h2{font:700 clamp(1.6rem,6.4vw,2.2rem)/1.05 var(--display);letter-spacing:-.01em}
 .status{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 14px;border-radius:99px;font-weight:600;font-size:.88rem;background:rgba(255,255,255,.2)}
 .status i{width:9px;height:9px;border-radius:50%;background:#8FE07A;box-shadow:0 0 0 4px rgba(143,224,122,.3)}
 .status.gone i{background:#E4D2C8;box-shadow:none}
@@ -320,4 +320,3 @@ dialog .dbody,dialog .menuitems{flex:1 1 auto;min-height:0;overflow-y:auto;overs
 #histDlg[open]{height:92vh;height:92dvh}
 @media (min-width:900px){#histDlg[open]{height:min(640px,86vh)}}
 .yrs{font-size:.9rem;opacity:.85}
-.ft-node .yr{font-size:.68rem;opacity:.75}

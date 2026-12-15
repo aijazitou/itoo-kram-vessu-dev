@@ -2,6 +2,8 @@
 
    What it does
    - Family members who have a personal code can send a suggestion (add a person or edit details).
+   - Guests (no code) can send one too, giving a name. Their suggestions are limited per day and per
+     device, and wait for approval in the same way. Guests have no history.
    - Suggestions wait in a private pending list (Workers KV). They never touch the family tree.
    - Only the admin (who knows ADMIN_KEY) can read the pending list, manage member codes, and remove
      a suggestion after approving or rejecting it. Approving is done in the site, which saves the change
@@ -16,6 +18,9 @@
 const MAX_BODY = 30000;          /* bytes: a suggestion is only text, so this is generous */
 const MAX_PER_MEMBER = 20;       /* pending suggestions one member may have at a time */
 const MAX_PENDING = 300;         /* pending suggestions in total */
+const MAX_GUEST_PENDING = 150;   /* pending guest suggestions at a time */
+const MAX_GUEST_PER_DAY = 30;    /* guest suggestions one device (address) may send per day */
+const MAX_GUEST_ALL_DAY = 150;   /* guest suggestions from everyone per day: keeps the free KV write limit for the admin */
 const KEEP_DAYS = 90;            /* an unreviewed suggestion disappears after this long */
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   /* no look-alike letters or digits */
 const ID = /^[\w-]{1,60}$/;
@@ -60,6 +65,18 @@ const changes = a => (Array.isArray(a) ? a : []).slice(0, 20).map(c => ({ f: str
 async function detail(env, mid, id) {
   if (!ID.test(String(mid)) || !ID.test(String(id))) return [];
   try { const v = JSON.parse(await env.KV.get('h:' + mid + ':' + id)); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+/* guest limits: a counter per device and per day. The address is only kept as a short hash, for one to two days. */
+async function guestLimit(env, req) {
+  const day = new Date().toISOString().slice(0, 10);
+  const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+  const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('g' + ip))).slice(0, 8), x => x.toString(16).padStart(2, '0')).join('');
+  const keys = [['r:' + h + ':' + day, MAX_GUEST_PER_DAY], ['r:all:' + day, MAX_GUEST_ALL_DAY]];
+  const counts = await Promise.all(keys.map(async ([k]) => parseInt(await env.KV.get(k), 10) || 0));
+  if (counts[0] >= MAX_GUEST_PER_DAY) return 'You have sent many suggestions today. Please try again tomorrow.';
+  if (counts[1] >= MAX_GUEST_ALL_DAY) return 'Too many suggestions were sent today. Please try again tomorrow.';
+  await Promise.all(keys.map(([k], i) => env.KV.put(k, String(counts[i] + 1), { expirationTtl: 2 * 86400 })));
+  return '';
 }
 const newCode = () => {
   const b = crypto.getRandomValues(new Uint8Array(10));
@@ -159,20 +176,35 @@ export default {
 
     if (path === '/submit' && req.method === 'POST') {
       const code = normCode(body.code);
-      const rec = await env.KV.getWithMetadata('c:' + code);
-      if (!rec.value) return reply(env, req, { error: 'Your code is not recognised. Sign in again from the menu.' }, 401);
+      let rec = null, guest = '';
+      if (code) {                                              /* a member */
+        rec = await env.KV.getWithMetadata('c:' + code);
+        if (!rec.value) return reply(env, req, { error: 'Your code is not recognised. Sign in again from the menu.' }, 401);
+      } else {                                                 /* a guest: no code, but a name */
+        guest = str(body.guest, 60);
+        if (!guest) return reply(env, req, { error: 'Please enter your name so the admin knows who sent this.' }, 400);
+      }
       const r = check(body.proposal);
       if (r.error) return reply(env, req, { error: r.error }, 400);
       const list = await env.KV.list({ prefix: 'p:' });
       if (list.keys.length >= MAX_PENDING) return reply(env, req, { error: 'Too many suggestions are waiting. Try again later.' }, 429);
+      const at = new Date().toISOString();
+      const key = 'p:' + String(Date.now()).padStart(15, '0') + '-' + newCode().slice(0, 4);
+      if (!code) {
+        if (list.keys.filter(k => k.metadata && k.metadata.guest).length >= MAX_GUEST_PENDING)
+          return reply(env, req, { error: 'Too many suggestions are waiting. Please try again later.' }, 429);
+        const limited = await guestLimit(env, req);
+        if (limited) return reply(env, req, { error: limited }, 429);
+        await env.KV.put(key, JSON.stringify(r.value), { metadata: { guest: true, name: guest, at }, expirationTtl: KEEP_DAYS * 86400 });
+        return reply(env, req, { ok: true });
+      }
       const mid = await midOf(code, rec.metadata);
-      const mine = await Promise.all(list.keys.map(async k => !!k.metadata && await midOf(k.metadata.code, k.metadata) === mid));
+      const mine = await Promise.all(list.keys.map(async k => !!k.metadata && !!k.metadata.code && await midOf(k.metadata.code, k.metadata) === mid));
       if (mine.filter(Boolean).length >= MAX_PER_MEMBER)
         return reply(env, req, { error: 'You already have many suggestions waiting. Please wait for the admin to review them.' }, 429);
       const name = (rec.metadata && rec.metadata.name) || 'A member';
-      const key = 'p:' + String(Date.now()).padStart(15, '0') + '-' + newCode().slice(0, 4);
       await env.KV.put(key, JSON.stringify(r.value), {
-        metadata: { code, mid, name, at: new Date().toISOString() },
+        metadata: { code, mid, name, at },
         expirationTtl: KEEP_DAYS * 86400
       });
       return reply(env, req, { ok: true });
@@ -188,7 +220,7 @@ export default {
         for (const k of list.keys) {
           const v = await env.KV.get(k.name);
           if (!v) continue;
-          try { items.push({ key: k.name, name: k.metadata && k.metadata.name || '', at: k.metadata && k.metadata.at || '', proposal: JSON.parse(v) }); } catch (e) {}
+          try { items.push({ key: k.name, guest: !!(k.metadata && k.metadata.guest), name: k.metadata && k.metadata.name || '', at: k.metadata && k.metadata.at || '', proposal: JSON.parse(v) }); } catch (e) {}
         }
         return reply(env, req, { ok: true, items });
       }
@@ -197,8 +229,8 @@ export default {
         const title = str(body.title, 200);
         if (body.approved === true && title) {
           const m = (await env.KV.getWithMetadata(body.key)).metadata;
-          /* the history key comes from the pending key, so a repeated approval is not counted twice */
-          if (m) await env.KV.put('h:' + await midOf(m.code, m) + ':' + body.key.slice(2), JSON.stringify(changes(body.changes)), { metadata: { name: m.name, title, at: new Date().toISOString() } });
+          /* the history key comes from the pending key, so a repeated approval is not counted twice. Guests have no history. */
+          if (m && m.code) await env.KV.put('h:' + await midOf(m.code, m) + ':' + body.key.slice(2), JSON.stringify(changes(body.changes)), { metadata: { name: m.name, title, at: new Date().toISOString() } });
         }
         await env.KV.delete(body.key);
         return reply(env, req, { ok: true });
