@@ -40,6 +40,9 @@ As a visitor on a phone:
 - [ ] Saving with an empty year of birth is refused.
 - [ ] Delete a person who is the only parent of a child: it is refused and names the child.
 - [ ] After about two minutes, a second phone (visitor) shows the change.
+- [ ] Two devices: sign in as admin on the phone and on a laptop. Open the tree on both. Add a person on the phone. Without reloading, add a different person on the laptop. Both people are in GitHub (check the file), and the laptop shows the phone's person.
+- [ ] Two devices: change the same person's bio on both. The second save is refused with a plain message, and the first device's text stays.
+- [ ] Leave the laptop tab in the background, save from the phone, return to the laptop tab: it shows the phone's change.
 - [ ] Turn off the internet and save: a clear error appears, and the next save retries.
 - [ ] Download a backup file works, and it opens as readable text.
 - [ ] Sign out of admin hides the edit buttons.
