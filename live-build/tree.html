@@ -230,12 +230,22 @@ const syncAdminUI=()=>{
 };
 const ghHeaders=(extra={})=>({Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...extra});
 
+/* remoteSha = the version of data/tree.json this page last read or wrote. BASE = the people as they were then
+   (id -> text). A save compares them with the file on GitHub, so changes made on another device are kept. */
+let remoteSha=null, BASE=new Map();
+const pkey=p=>JSON.stringify(norm(p));
+const snap=list=>new Map(list.map(p=>[p.id,pkey(p)]));
 async function fetchPublished(){
+  remoteSha=null;
   if(isAdmin()){ /* the admin reads through the API so edits show at once, without waiting for the site to rebuild */
     try{
+      /* the version number is read first: if the file changes in between, the next save notices */
+      let sha=null;
+      const s=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
+      if(s.ok) sha=(await s.json()).sha;
       const r=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});
-      if(r.ok) return await r.json();
-      if(r.status===401){token='';try{localStorage.removeItem(TOKEN_KEY)}catch(e){}syncAdminUI();toast('Your admin sign-in has expired. Sign in again from the menu.')}
+      if(r.ok){const j=await r.json();remoteSha=sha;return j}
+      if(r.status===401||s.status===401){token='';try{localStorage.removeItem(TOKEN_KEY)}catch(e){}syncAdminUI();toast('Your admin sign-in has expired. Sign in again from the menu.')}
     }catch(e){}
   }
   const r=await fetch('data/tree.json?v='+Date.now(),{cache:'no-store'});
@@ -245,7 +255,7 @@ async function fetchPublished(){
 async function loadData(){
   const j=await fetchPublished(), list=Array.isArray(j)?j:j.people;
   if(!Array.isArray(list)) throw new Error('bad data');
-  P=list.map(norm);reindex();cleanLinks();
+  P=list.map(norm);reindex();cleanLinks();BASE=snap(P);
 }
 
 /* talking to the suggestions Worker */
@@ -263,27 +273,95 @@ async function api(path,{method='POST',body,admin=false}={}){
 /* saving: one commit per save, newest data always wins */
 let dirty=false, chain=Promise.resolve();
 const b64=str=>{const by=new TextEncoder().encode(str);let bin='';for(let i=0;i<by.length;i+=0x8000)bin+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(bin)};
-const serialize=()=>'{\n"app":"itoo-family-tree","version":1,"updated":"'+new Date().toISOString()+'",\n"people":[\n'+P.map(p=>JSON.stringify(p)).join(',\n')+'\n]\n}\n';
+const serialize=(list=P)=>'{\n"app":"itoo-family-tree","version":1,"updated":"'+new Date().toISOString()+'",\n"people":[\n'+list.map(p=>JSON.stringify(p)).join(',\n')+'\n]\n}\n';
+/* Merge by person. base = how the people were when this page last read the file, mine = what this page has now,
+   remote = the file on GitHub now. A person only one side changed is taken from that side. A person both sides
+   changed in different ways is a conflict, and so is a link to someone who is no longer there. */
+function mergeLists(base,mine,remote,preferMine){
+  const mm=new Map(mine.map(p=>[p.id,p])), rm=new Map(remote.map(p=>[p.id,p]));
+  const conflicts=[], out=[], seen=new Set();
+  const decide=id=>{
+    const m=mm.get(id), r=rm.get(id), b=base.get(id);
+    const mk=m?pkey(m):undefined, rk=r?pkey(r):undefined;
+    if(mk===b) return r||null;                 /* not changed here: take the file's version */
+    if(rk===b||rk===mk) return m||null;        /* not changed there, or changed the same way: take ours */
+    conflicts.push(id);
+    return preferMine?(m||null):(r||null);
+  };
+  remote.forEach(r=>{seen.add(r.id);const x=decide(r.id);if(x)out.push(x)});
+  mine.forEach(m=>{if(!seen.has(m.id)){seen.add(m.id);const x=decide(m.id);if(x)out.push(x)}});
+  const ids=new Set(out.map(p=>p.id));
+  out.forEach(p=>{if(!conflicts.includes(p.id)&&[...p.parents,...p.spouses].some(x=>!ids.has(x)))conflicts.push(p.id)});
+  const names=conflicts.map(id=>(mm.get(id)||rm.get(id)||{}).name||'a person');
+  return {list:out,conflicts,names};
+}
+let saving=false;
 async function commit(){
   if(!dirty) return;
-  dirty=false;
-  const text=serialize();
+  dirty=false;saving=true;
+  try{
   let lastErr='';
-  for(let attempt=0;attempt<3;attempt++){
+  for(let attempt=0;attempt<4;attempt++){
+    const sent=P.map(norm), sentBase=BASE;      /* what this save is about */
     const g=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
     let sha;
     if(g.ok) sha=(await g.json()).sha; else if(g.status!==404){lastErr='read '+g.status;break}
+    let out=sent, merged=false, remoteCount=0;
+    if(sha&&sha!==remoteSha){
+      /* the file is not the one this page read: someone saved from another device. Merge, never overwrite. */
+      const r=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});
+      if(!r.ok){lastErr='read '+r.status;break}
+      const j=await r.json(), rl=(Array.isArray(j)?j:j.people||[]).map(norm);
+      remoteCount=rl.length;
+      const m=mergeLists(sentBase,sent,rl);
+      if(m.conflicts.length){
+        dirty=true;
+        const n=m.names.slice(0,3).join(', ')+(m.names.length>3?' and more':'');
+        throw new Error('Another device saved changes to '+n+' after this page was opened, so nothing was saved here and nothing was overwritten. Reload the page, then make this change again.');
+      }
+      out=m.list;merged=true;
+    }
+    if(merged&&remoteCount>=20&&out.length<remoteCount/2){
+      dirty=true;
+      throw new Error('This save would remove more than half of the people in the family tree, so it was stopped. Nothing was saved. Reload the page and check.');
+    }
     const put=await fetch(API,{method:'PUT',headers:ghHeaders({'Content-Type':'application/json'}),
-      body:JSON.stringify({message:`Update family tree (${P.length} people)`,content:b64(text),sha,branch:REPO.branch})});
-    if(put.ok){toast('Saved to the family tree on GitHub.');return}
+      body:JSON.stringify({message:`Update family tree (${out.length} people)`,content:b64(serialize(out)),sha,branch:REPO.branch})});
+    if(put.ok){
+      let ns=null;try{ns=(await put.json()).content.sha}catch(e){}
+      remoteSha=ns||null;
+      BASE=snap(out);
+      if(merged){
+        /* bring the other device's changes into this page, keeping anything edited while saving */
+        P=mergeLists(snap(sent),P.map(norm),out,true).list;reindex();
+        try{route()}catch(e){}
+        toast('Saved. Changes made on another device were kept too.');
+      }else toast('Saved to the family tree on GitHub.');
+      return;
+    }
     lastErr='write '+put.status;
-    if(put.status===409||put.status===422) continue;   /* someone else committed first: fetch the new version and try again */
+    if(put.status===409||put.status===422) continue;   /* the file changed while saving: read it again and merge */
     break;
   }
   dirty=true;
   const bad=/ 401| 403/.test(lastErr);
   throw new Error(bad?'GitHub refused the save. Check that your token is valid and allowed to write to this repository.':'Could not save to GitHub ('+lastErr+'). Your change is shown here but is not saved yet. Make any change again to retry.');
+  }finally{saving=false}
 }
+/* an admin page that was left open gets the newest tree when it is used again, if nothing is waiting to be saved */
+let checking=false;
+async function refreshIfStale(){
+  if(checking||saving||dirty||!isAdmin()||!remoteSha||document.hidden||document.querySelector('dialog[open]'))return;
+  checking=true;
+  try{
+    const g=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
+    if(!g.ok)return;
+    const s=(await g.json()).sha;
+    if(s&&s!==remoteSha&&!saving&&!dirty&&!document.querySelector('dialog[open]')){await loadData();route();toast('The family tree was updated from another device.')}
+  }catch(e){}finally{checking=false}
+}
+document.addEventListener('visibilitychange',refreshIfStale);
+addEventListener('focus',refreshIfStale);
 function persist(){
   if(!isAdmin()){toast('Only the admin can save changes.');return false}
   dirty=true;
