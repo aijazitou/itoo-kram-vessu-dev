@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-15T08:39:48.906Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-17T09:04:32.606Z",
 "people":[
 {"id":"p1","name":"Aijaz Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null},
@@ -308,6 +308,7 @@
 {"id":"masood-ah-itoo-m334","name":"Masood Ah Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["ab-khaliq-itoo-93n5","taja-begum-pguo"],"spouses":[],"bio":"","photo":null},
 {"id":"sartaj-ah-itoo-1a5y","name":"Sartaj Ah Itoo","g":"m","born":1980,"died":null,"deceased":false,"parents":["ab-khaliq-itoo-93n5","taja-begum-pguo"],"spouses":[],"bio":"","photo":null},
 {"id":"sayar-ah-itoo-kd5m","name":"Sayar Ah Itoo","g":"m","born":1978,"died":null,"deceased":false,"parents":["ab-khaliq-itoo-93n5","taja-begum-pguo"],"spouses":[],"bio":"","photo":null},
-{"id":"tariq-ah-itoo-walu","name":"Tariq Ah Itoo","g":"m","born":1975,"died":null,"deceased":false,"parents":["ab-khaliq-itoo-93n5","taja-begum-pguo"],"spouses":[],"bio":"","photo":null}
+{"id":"tariq-ah-itoo-walu","name":"Tariq Ah Itoo","g":"m","born":1975,"died":null,"deceased":false,"parents":["ab-khaliq-itoo-93n5","taja-begum-pguo"],"spouses":[],"bio":"","photo":null},
+{"id":"test-80je","name":"Test","g":"m","born":2020,"died":null,"deceased":false,"parents":["p1","sumaya-akhter-fx0i"],"spouses":[],"bio":"","photo":null}
 ]
 }
