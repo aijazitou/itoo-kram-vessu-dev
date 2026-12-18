@@ -1448,7 +1448,9 @@ qEl.addEventListener('input',()=>renderList(curId()));
 addEventListener('hashchange',route);
 addEventListener('resize',alignKids);
 addEventListener('resize',()=>{ if(isWide()&&!curId()) route() });
-[ed,menu,adminDlg,memberDlg,reviewDlg,codesDlg,histDlg,pk,em].forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close() })); /* tap outside to close */
+[menu,adminDlg,memberDlg,reviewDlg,codesDlg,histDlg,pk,em].forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close() })); /* tap outside to close */
+/* the edit window never closes by a tap outside or by Esc: only Save, Send for approval, Cancel or Delete close it, so typed text is not lost by accident */
+ed.addEventListener('cancel',e=>e.preventDefault());
 /* ================= how are we related? ================= */
 const relDlg=$id('relDlg'), relPick=['',''];
 const sexed=(p,m,f)=>p.g==='f'?f:m;

@@ -40,6 +40,7 @@ Family tree of the Itoo Kram of village Vessu, Qazigund, Anantnag, J&K, India. F
 - A spouse is in a gold couple frame with a "Husband" or "Wife" label, a deeper gold tile and a thick gold line. Parents are in the same frame labelled "Father" and "Mother". Brothers, sisters and children are plain white tiles with no frame. Grey lines mean brothers, sisters and children. Gold means husband and wife.
 - More than one spouse is labelled "First wife", "Second wife" and so on. Half brothers and half sisters are labelled "Half-brother" and "Half-sister".
 - The Edit button is shown to everyone (visitors, members and the admin) when suggestions are switched on (`WORKER_URL` is set). A visitor who is not signed in is a guest. Guests and members send suggestions for the admin to approve; only the admin changes the tree. It opens a menu with exactly: Edit details, Add spouse (or Add another spouse), Add offspring. There are no other add options on the site.
+- The edit window closes only with Save (Send for approval), Cancel or Delete. A tap outside it or the Esc key never closes it, so typed text is not lost. The pickers opened from it still close with a tap outside.
 - Birthplace, work and place of death are not stored. Use the bio.
 
 ## Behaviour and menu

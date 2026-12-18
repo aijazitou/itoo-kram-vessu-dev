@@ -39,6 +39,13 @@ As a visitor on a phone:
 - [ ] Approve a member's or guest's "add" suggestion: the person gets the date and shows in the list.
 - [ ] Add another person: the dot comes back on the second phone.
 
+## A4. Edit window stays open (dev site, real phone and laptop)
+
+- [ ] Tap Edit, Edit details, type in the Bio, then tap the dark area outside the window: it stays open and the text is still there. Same for Add spouse and Add offspring forms.
+- [ ] On a laptop, press Esc in the edit window: it stays open.
+- [ ] Cancel closes it. Save (or Send for approval) closes it after a successful save.
+- [ ] Tap outside a picker (the list of people) opened from the edit window: only the picker closes, the edit window stays.
+
 ## B. Real device and layout (before each release, dev site)
 
 - [ ] Phone: the page fits the width, long names wrap, the bio wraps, buttons are easy to tap.
