@@ -5,6 +5,7 @@
    - Guests (no code) can send one too, giving a name. Their suggestions are limited per day and per
      device, and wait for approval in the same way. Guests have no history.
    - Suggestions wait in a private pending list (Workers KV). They never touch the family tree.
+   - A member can also save which person in the tree they are ("Who are you?"), so the site opens on them on any device.
    - Only the admin (who knows ADMIN_KEY) can read the pending list, manage member codes, and remove
      a suggestion after approving or rejecting it. Approving is done in the site, which saves the change
      to data/tree.json on GitHub with the admin's own GitHub token. This Worker never sees that token.
@@ -171,7 +172,24 @@ export default {
     if (path === '/check' && req.method === 'POST') {
       const rec = await env.KV.getWithMetadata('c:' + normCode(body.code));
       if (!rec.value) return reply(env, req, { error: 'That code is not recognised. Check it and try again.' }, 401);
-      return reply(env, req, { ok: true, name: rec.metadata && rec.metadata.name || '' });
+      return reply(env, req, { ok: true, name: rec.metadata && rec.metadata.name || '', me: rec.metadata && rec.metadata.me || '' });
+    }
+    /* "Who are you?": the person a member chose as themselves (a person id). It lives with the code, so it follows a reset. */
+    if (path === '/me' && req.method === 'POST') {
+      const rec = await env.KV.getWithMetadata('c:' + normCode(body.code));
+      if (!rec.value) return reply(env, req, { error: 'Your code is not recognised. Sign in again from the menu.' }, 401);
+      return reply(env, req, { ok: true, me: rec.metadata && rec.metadata.me || '' });
+    }
+    if (path === '/me/set' && req.method === 'POST') {
+      const code = normCode(body.code);
+      const rec = await env.KV.getWithMetadata('c:' + code);
+      if (!rec.value) return reply(env, req, { error: 'Your code is not recognised. Sign in again from the menu.' }, 401);
+      const me = body.me === '' || body.me == null ? '' : String(body.me);
+      if (me && !ID.test(me)) return reply(env, req, { error: 'That person is not valid.' }, 400);
+      const meta = { ...(rec.metadata || {}) };
+      if (me) meta.me = me; else delete meta.me;
+      await env.KV.put('c:' + code, '1', { metadata: meta });
+      return reply(env, req, { ok: true, me });
     }
 
     if (path === '/submit' && req.method === 'POST') {

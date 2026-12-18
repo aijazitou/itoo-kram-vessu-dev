@@ -15,6 +15,7 @@ _html=open(os.path.join(SITE,'tree.html'),encoding='utf-8').read()
 def _const(name):
     m=re.search(name+r"='([^']*)'",_html);assert m,'tree.html has no '+name;return m.group(1)
 TOKEN_KEY,KEY_KEY,MEMBER_KEY=_const('TOKEN_KEY'),_const('KEY_KEY'),_const('MEMBER_KEY')   # read from tree.html, so dev and live both work
+ME_KEY=MEMBER_KEY+'-me'     # who the browser's person is: a person id, '-' for "Not now", missing when not asked yet
 WURL=_const('WORKER_URL').rstrip('/')
 HOME_ID=_const('HOME_ID');VERSION=_const('VERSION')
 class _Q(http.server.SimpleHTTPRequestHandler):
@@ -35,10 +36,12 @@ def summary(name):
 class World:
     def __init__(s):
         s.data=json.loads(RAW);s.puts=[];s.posts=[];s.decided=[];s.codes=[{'code':'AAAAA-BBBBB','name':'Test','at':''}]
-        s.pending=[];s.hist=[];s.bodies=[]
+        s.pending=[];s.hist=[];s.bodies=[];s.me='';s.mebodies=[]    # s.me: the person the test member saved on the Worker
     def people(s):return {p['id']:p for p in s.data['people']}
-def setup(ctx,w,admin=False,member=False,worker=True,patch=None):
+def setup(ctx,w,admin=False,member=False,worker=True,patch=None,me='-'):
+    """me='-' means the browser already answered "Who are you?" with Not now, so the question does not open over the test. me=None leaves it unanswered; me='<id>' sets that person."""
     init=[]
+    if me is not None: init.append("if(localStorage.getItem(%s)===null)localStorage.setItem(%s,%s);"%(json.dumps(ME_KEY),json.dumps(ME_KEY),json.dumps(me)))
     if admin: init.append("localStorage.setItem(%s,'x');localStorage.setItem(%s,'y');"%(json.dumps(TOKEN_KEY),json.dumps(KEY_KEY)))
     if member: init.append("localStorage.setItem(%s,JSON.stringify({code:'AAAAA-BBBBB',name:'Test'}));"%json.dumps(MEMBER_KEY))
     if init: ctx.add_init_script(''.join(init))
@@ -58,7 +61,9 @@ def setup(ctx,w,admin=False,member=False,worker=True,patch=None):
         path=req.url.replace(WURL,'')
         body=json.loads(req.post_data) if req.post_data else {}
         def J(d,st=200):route.fulfill(status=st,content_type='application/json',headers=cors,body=json.dumps(d))
-        if path=='/check': return J({'ok':True,'name':'Test'})
+        if path=='/check': return J({'ok':True,'name':'Test','me':w.me})
+        if path=='/me': return J({'ok':True,'me':w.me})
+        if path=='/me/set': w.mebodies.append(body);w.me=body.get('me','');return J({'ok':True,'me':w.me})
         if path=='/submit': w.posts.append(body);return J({'ok':True})
         if path=='/admin/pending': return J({'ok':True,'items':w.pending})
         if path=='/admin/decide':

@@ -1,0 +1,90 @@
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from pt import *
+"""Who are you?: the first-time question, the start page, the menu items, and a member's saved choice."""
+def stored(p):return p.evaluate("k=>localStorage.getItem(k)",ME_KEY)
+def hash_(p):return p.evaluate("location.hash")
+def question_open(p):return p.evaluate("(()=>{const d=document.getElementById('picker');return d.open&&document.getElementById('pkTitle').textContent==='Who are you?'})()")
+def open_tree(b,w,hash='',**kw):
+    ctx,p=newpage(b,w,PH,**kw);p.goto(BASE+'tree.html'+hash);p.wait_for_selector('.hero');p.wait_for_timeout(900);return ctx,p
+def menu_texts(p):
+    p.click('#menuBtn');p.wait_for_timeout(200)
+    t=p.evaluate("[...document.querySelectorAll('#menu .menuitems > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>e.textContent.trim())")
+    return t
+def close_menu(p):p.click('#menu [data-close]');p.wait_for_timeout(150)
+with sync_playwright() as pw:
+    b=pw.chromium.launch()
+    # ---------- first visit: the question, Not now ----------
+    w=fx_world();ctx,p=open_tree(b,w,me=None)
+    ck('first visit: the question opens',question_open(p))
+    ck('first visit: it has a Not now button',p.is_visible('#pkSkip') and p.inner_text('#pkSkip')=='Not now')
+    ck('first visit: opens on the home person behind the question',hash_(p)=='#/p/'+HOME_ID,hash_(p))
+    p.fill('#pkQ','dad');p.wait_for_timeout(200);nm=pick_names(p)
+    ck('question: matches the person\u2019s own name, not their father\u2019s',nm==['Dad Itoo'],nm)
+    p.click('#pkSkip');p.wait_for_timeout(300)
+    ck('Not now: closes and is remembered as answered',not question_open(p) and stored(p)=='-')
+    p.reload();p.wait_for_selector('.hero');p.wait_for_timeout(900)
+    ck('after Not now: never asked again, opens on the home person',not question_open(p) and hash_(p)=='#/p/'+HOME_ID)
+    ck('after Not now: menu has Find myself and no Go to Mugi Itoo',['Find myself']==[x for x in menu_texts(p) if 'Find myself' in x or 'Mugi' in x]);close_menu(p)
+    ctx.close()
+    # closing the question with the cross counts as Not now
+    ctx,p=open_tree(b,fx_world(),me=None);p.click('#pkClose');p.wait_for_timeout(300)
+    ck('closing the question with the cross counts as Not now',stored(p)=='-');ctx.close()
+    # ---------- choosing ----------
+    w=fx_world();ctx,p=open_tree(b,w,me=None)
+    p.fill('#pkQ','kidc');p.wait_for_timeout(200);ck('question: search finds the person',pick_ids(p)==['kidc'],pick_ids(p))
+    p.locator('#pkList .pkrow').first.click();p.wait_for_timeout(500)
+    ck('choosing: closes, opens their page, remembers them',not question_open(p) and hash_(p)=='#/p/kidc' and stored(p)=='kidc',(hash_(p),stored(p)))
+    ck('guest choosing sends nothing to the Worker',w.mebodies==[])
+    goto(p,'dad');p.click('#home');p.wait_for_timeout(300)
+    ck('leaf button goes to me',hash_(p)=='#/p/kidc',hash_(p))
+    t=menu_texts(p);ck('menu: Find myself shows the name and Go to Mugi Itoo appears',any(x=='Find myself (Kidc Itoo)' for x in t) and 'Go to Mugi Itoo' in t,t)
+    p.click('#mHome');p.wait_for_timeout(300);ck('Go to Mugi Itoo opens Mugi Itoo',hash_(p)=='#/p/'+HOME_ID)
+    p.goto(BASE+'tree.html');p.wait_for_selector('.hero');p.wait_for_timeout(900)
+    ck('next visit without a link opens on me, no question',hash_(p)=='#/p/kidc' and not question_open(p),hash_(p))
+    p.click('#menuBtn');p.click('#mMe');p.wait_for_selector('#picker[open]')
+    ck('Find myself: not the first-time question, offers Forget my choice',p.inner_text('#pkSkip')=='Forget my choice')
+    p.fill('#pkQ','kidd');p.wait_for_timeout(200);p.locator('#pkList .pkrow').first.click();p.wait_for_timeout(500)
+    ck('Find myself: changing the choice works',stored(p)=='kidd' and hash_(p)=='#/p/kidd')
+    p.click('#menuBtn');p.click('#mMe');p.wait_for_selector('#picker[open]');p.click('#pkSkip');p.wait_for_timeout(300);p.click('#home');p.wait_for_timeout(300)
+    ck('Forget my choice: leaf goes back to Mugi Itoo',stored(p)=='-' and hash_(p)=='#/p/'+HOME_ID,(stored(p),hash_(p)))
+    ck('no console errors',not errs(p),errs(p));ctx.close()
+    # ---------- shared link ----------
+    ctx,p=open_tree(b,fx_world(),'#/p/dad',me=None)
+    ck('shared link: shows the linked person, no question this visit',hash_(p)=='#/p/dad' and not question_open(p) and stored(p) is None,(hash_(p),stored(p)))
+    p.goto(BASE+'tree.html');p.wait_for_selector('.hero');p.wait_for_timeout(900)
+    ck('next visit without a link: the question opens',question_open(p));ctx.close()
+    # ---------- a person who was deleted ----------
+    ctx,p=open_tree(b,fx_world(),me='gone-id')
+    ck('saved person no longer in the tree: opens on Mugi Itoo, no error',hash_(p)=='#/p/'+HOME_ID and not errs(p),errs(p));ctx.close()
+    # ---------- laptop ----------
+    ctx=b.new_context(viewport=LP);w=fx_world();setup(ctx,w,me='sis');p=ctx.new_page();p.goto(BASE+'tree.html');p.wait_for_selector('.hero');p.wait_for_timeout(500)
+    ck('laptop: opens on me',hash_(p)=='#/p/sis',hash_(p));ctx.close()
+    # ---------- members ----------
+    w=fx_world();w.me='sis';ctx,p=open_tree(b,w,member=True,me=None)
+    ck('member with a saved choice: not asked, opens on it',hash_(p)=='#/p/sis' and not question_open(p) and stored(p)=='sis',(hash_(p),stored(p),question_open(p)))
+    ctx.close()
+    w=fx_world();w.me='sis';ctx,p=open_tree(b,w,member=True,me='bro')
+    ck('member: the saved choice wins over this browser\u2019s',hash_(p)=='#/p/sis' and stored(p)=='sis',(hash_(p),stored(p)));ctx.close()
+    w=fx_world();w.me='';ctx,p=open_tree(b,w,member=True,me='bro')
+    ck('member with nothing saved: this browser\u2019s choice is sent to the Worker',w.me=='bro' and hash_(p)=='#/p/bro',(w.me,hash_(p)));ctx.close()
+    w=fx_world();ctx,p=open_tree(b,w,member=True,me=None)
+    ck('member with nothing anywhere: asked once',question_open(p))
+    p.fill('#pkQ','bach');p.wait_for_timeout(200);p.locator('#pkList .pkrow').first.click();p.wait_for_timeout(500)
+    ck('member choosing: saved on the Worker with the code',w.me=='bach' and w.mebodies[-1]['code']=='AAAAA-BBBBB',w.mebodies)
+    p.click('#menuBtn');p.click('#mMe');p.wait_for_selector('#picker[open]');p.click('#pkSkip');p.wait_for_timeout(300)
+    ck('member forgetting: cleared on the Worker',w.me=='' and stored(p)=='-',(w.me,stored(p)));ctx.close()
+    # member signs in from the menu on a phone with another choice
+    w=fx_world();w.me='sis';ctx,p=open_tree(b,w,me='bro')
+    ck('before sign-in: this browser\u2019s choice',hash_(p)=='#/p/bro')
+    p.click('#menuBtn');p.click('#mMemberIn');p.fill('#mbCode','AAAAA-BBBBB');p.click('#memberDlg button[type=submit]');p.wait_for_timeout(600)
+    ck('sign-in: the member\u2019s saved choice replaces this browser\u2019s',stored(p)=='sis',stored(p));ctx.close()
+    # ---------- Worker off ----------
+    ctx,p=open_tree(b,fx_world(),me=None,patch=lambda t:re.sub(r"const WORKER_URL='[^']*'","const WORKER_URL=''",t))
+    ck('WORKER_URL empty: the question still works',question_open(p));p.click('#pkSkip');p.wait_for_timeout(200);ck('WORKER_URL empty: no console errors',not errs(p),errs(p));ctx.close()
+    # ---------- spouse search matches the person's own name only (a separate fix, checked here) ----------
+    w=fx_world();ctx,p=open_tree(b,w)
+    open_add(p,'sis','Add spouse');p.fill('#pkQ','dad');p.wait_for_timeout(200)
+    ck('spouse search: a father\u2019s name does not bring up his sons',[n for n in pick_names(p) if n.startswith('Kid')]==[],pick_names(p))
+    p.fill('#pkQ','kida');p.wait_for_timeout(200);ck('spouse search: the person\u2019s own name still finds them',pick_names(p)==['Kida Itoo'],pick_names(p));ctx.close()
+    b.close()
+sys.exit(summary('Who are you'))

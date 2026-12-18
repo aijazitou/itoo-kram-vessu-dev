@@ -57,6 +57,7 @@
   <p class="err pk-err" id="pkErr" role="alert"></p>
   <div class="dbody pk-list" id="pkList"></div>
   <div class="dfoot" id="pkFoot"><button class="btn ghost" type="button" id="pkAll">Select all</button><button class="btn primary" type="button" id="pkAdd">Add</button><button class="btn primary" type="button" id="pkNew"></button></div>
+  <div class="dfoot" id="pkSkipBar" hidden><button class="btn ghost" type="button" id="pkSkip"></button></div>
 </dialog>
 <dialog id="guestDlg" aria-labelledby="gdTitle">
   <form novalidate>
@@ -146,6 +147,8 @@
     <button class="btn ghost" type="button" id="mAdminOut" hidden>Sign out of admin</button>
     <button class="btn ghost" type="button" id="mRel">How are we related?</button>
     <button class="btn ghost" type="button" id="mNews">What’s new</button>
+    <button class="btn ghost" type="button" id="mMe">Find myself</button>
+    <button class="btn ghost" type="button" id="mHome" hidden>Go to Mugi Itoo</button>
     <a class="btn ghost" href="index.html">About this site</a>
     <p class="admin-only">You are signed in as admin. Every change you save is added to the family tree on GitHub and shows for everyone after about a minute.</p>
     <p class="visitor-only" id="visNote"></p>
@@ -193,6 +196,8 @@ const NEWS=[
 	{v:'2.9.0',date:'14 December 2026',all:['Add this site to your phone like an app: open the menu (⋮) and tap “Save as an app”. It puts a family tree icon on your home screen so you can open it easily next time, just like any other app.']},
 	  {v:'2.8.0',date:'13 December 2026',all:['See how two people are related: open “How are we related?” in the menu.','Send a person’s page to family with “Share on WhatsApp”.']},
 ];
+const ME_KEY=MEMBER_KEY+'-me';   /* who this browser's person is: a person id, or '-' when they chose "Not now" */
+const OPENED_WITH_LINK=location.hash.length>2;   /* opened from a shared link: the question waits for the next visit */
 const NEWS_KEY=MEMBER_KEY+'-news';   /* built from MEMBER_KEY, so dev and live stay apart */
 let newsSeen='';try{newsSeen=localStorage.getItem(NEWS_KEY)||''}catch(e){}
 const newer=(a,b)=>String(a).localeCompare(String(b),'en',{numeric:true})>0;
@@ -223,6 +228,7 @@ const syncAdminUI=()=>{
   q('mMine').hidden=q('mMemberOut').hidden;
   q('mHistory').hidden=q('mReview').hidden;
   q('mAdminKey').hidden=!(on&&isAdmin());
+  const mp=myId()?BY[myId()]:null;q('mMe').textContent=mp?`Find myself (${mp.name})`:'Find myself';q('mHome').hidden=!mp;
   newsBadge();
   q('visNote').textContent=member
     ?`You are signed in as ${member.name||'a member'}. Changes you make are sent to the admin and appear after approval.`
@@ -378,8 +384,38 @@ async function boot(){
     document.getElementById('list').innerHTML='<div class="empty"><b>The family tree could not load</b>Check your internet connection and reload. Open the site from its web address; it can’t load when opened as a file.</div>';
     return;
   }
-  route();
+  if(member&&WORKER_URL) await Promise.race([meSync(),new Promise(r=>setTimeout(r,2500))]);   /* a member's saved choice wins */
+  syncAdminUI();route();
   loadPending();
+  askWhoAmI();
+}
+
+/* ================= who am I ================= */
+/* The choice is kept in this browser. A member's choice is also kept with their code in the Worker, so it follows them to other devices. */
+function applyServerMe(me){
+  if(typeof me==='string'&&me){try{localStorage.setItem(ME_KEY,me)}catch(e){}}    /* the member's saved choice wins */
+  else if(myId()&&member) api('/me/set',{body:{code:member.code,me:myId()}}).catch(()=>{});   /* nothing saved yet: keep this browser's choice */
+}
+async function meSync(){
+  try{const j=await api('/me',{body:{code:member.code}});applyServerMe(j.me)}catch(e){}
+}
+function setMe(id){
+  try{localStorage.setItem(ME_KEY,id)}catch(e){}
+  if(member&&WORKER_URL) api('/me/set',{body:{code:member.code,me:id==='-'?'':id}}).catch(()=>{});
+  syncAdminUI();
+}
+function openWhoAmI(first){
+  const had=!!myId();
+  openPicker({title:'Who are you?',nameOnly:true,people:P.slice(),
+    hint:'Type your name and tap yourself. The app will then open on your page.',
+    skipText:first?'Not now':(had?'Forget my choice':'Close'),
+    onSkip:()=>{if(first||had)setMe('-')},
+    onClose:()=>{if(first&&meRaw()===null)setMe('-')},   /* closing the first question counts as "Not now" */
+    onPick:q=>{setMe(q.id);go(q.id);toast(`You are ${q.name}. The app now opens on your page.`)}});
+}
+function askWhoAmI(){
+  if(!P.length||meRaw()!==null||OPENED_WITH_LINK||document.querySelector('dialog[open]'))return;
+  setTimeout(()=>{if(meRaw()===null&&!document.querySelector('dialog[open]'))openWhoAmI(true)},400);
 }
 
 /* ================= helpers ================= */
@@ -517,7 +553,10 @@ function renderPerson(p){
 /* ================= routing ================= */
 const isWide=()=>matchMedia('(min-width:900px)').matches;
 const detail=document.getElementById('detail');
-const homeId=()=>BY[HOME_ID]?HOME_ID:rootId();
+const startId=()=>BY[HOME_ID]?HOME_ID:rootId();   /* Mugi Itoo */
+const meRaw=()=>{try{return localStorage.getItem(ME_KEY)}catch(e){return null}};
+const myId=()=>{const v=meRaw();return v&&BY[v]?v:''};
+const homeId=()=>myId()||startId();
 const curId=()=>{const m=location.hash.match(/^#\/p\/(.+)$/);return m&&BY[m[1]]?m[1]:null};
 function route(){
   if((location.hash===''||location.hash==='#')&&homeId()) history.replaceState(null,'','#/p/'+homeId());
@@ -832,10 +871,15 @@ memberDlg.querySelector('form').onsubmit=async e=>{
   try{
     const j=await api('/check',{body:{code}});
     member={code,name:j.name||''};try{localStorage.setItem(MEMBER_KEY,JSON.stringify(member))}catch(_){}
+    applyServerMe(j.me);
     memberDlg.close();syncAdminUI();route();toast(`Welcome${member.name?', '+member.name:''}. You can now suggest changes.`);
   }catch(ex){err.textContent=ex.message}
 };
 $id('mMemberOut').onclick=()=>{member=null;try{localStorage.removeItem(MEMBER_KEY)}catch(e){}menu.close();syncAdminUI();route();toast('Signed out.')};
+
+/* who am I: menu items */
+$id('mMe').onclick=()=>{menu.close();openWhoAmI(false)};
+$id('mHome').onclick=()=>{menu.close();const h=startId();if(h)go(h)};
 
 /* review suggestions (admin) */
 let pending=[];
@@ -1228,7 +1272,7 @@ async function confirmExtraSpouse(p,s){
 const pk=document.getElementById('picker'),pkQ=document.getElementById('pkQ'),pkList=document.getElementById('pkList'),pkErr=document.getElementById('pkErr'),pkNew=document.getElementById('pkNew'),pkFoot=document.getElementById('pkFoot');
 let PK=null;
 function openPicker(o){
-  PK=o;document.getElementById('pkTitle').textContent=o.title;document.getElementById('pkHint').textContent=o.hint||'';pkQ.value='';pkErr.textContent='';pkFoot.hidden=!o.onNew;
+  PK=o;document.getElementById('pkSkipBar').hidden=!o.skipText;document.getElementById('pkSkip').textContent=o.skipText||'';document.getElementById('pkTitle').textContent=o.title;document.getElementById('pkHint').textContent=o.hint||'';pkQ.value='';pkErr.textContent='';pkFoot.hidden=!o.onNew;
   o.sel=new Set();o.busy=false;
   renderPicker();pk.showModal();pkQ.focus();
 }
@@ -1287,7 +1331,8 @@ document.getElementById('pkAdd').onclick=async()=>{
 };
 pkNew.addEventListener('click',()=>{if(PK&&PK.onNew)pkRun(()=>PK.onNew(pkQ.value.trim()))});
 document.getElementById('pkClose').onclick=()=>pk.close();
-pk.addEventListener('close',()=>{PK=null});
+document.getElementById('pkSkip').onclick=()=>{const o=PK;if(o&&o.onSkip)o.onSkip();pk.close()};
+pk.addEventListener('close',()=>{const o=PK;PK=null;if(o&&o.onClose)o.onClose()});
 
 /* Edit menu on a person's page: Edit details, Add spouse, Add son or daughter */
 const em=document.getElementById('editMenu');

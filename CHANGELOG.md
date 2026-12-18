@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- New: "Who are you?". The first time someone opens the tree without a link, a search box asks who they are, with a "Not now" button. Once chosen, the tree opens on their page and the leaf button goes to them. New menu items: "Find myself" (change or forget the choice) and "Go to Mugi Itoo" (shown once someone has chosen). Someone who opens a shared link sees that person first, and is asked the next time. The choice is kept in the browser. A member's choice is also kept with their code, so it follows them to other devices, and on sign-in the member's saved choice wins. The Worker (`worker/worker.js`) changed: update it in Cloudflare before pushing the site.
+- Tests: new `t_me.py`. `pt.py` gets `me=` (the test browser has already answered by default) and the Worker test copy knows `/me`. Menu checks in `t_reg.py` now include "Find myself".
 - Fixed: when choosing a spouse, typing a name also showed people whose father had that name. The spouse search now matches only the person's own name. Other lists are unchanged.
 - Fixed: saving from two devices could lose people. A page that was opened before another device saved would write its old copy over the file. Now each save checks the file on GitHub first. Changes made on another device are kept and added to the page. If the same person was changed on both devices, or a link points to someone who was deleted, nothing is saved and the admin is told to reload. A save that would remove more than half of the people is stopped. An admin page left open updates itself when it is used again, if nothing is waiting to be saved. The Worker is unchanged.
 - Tests: new `t_concurrency.py`.

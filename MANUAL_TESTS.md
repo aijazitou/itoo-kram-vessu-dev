@@ -21,6 +21,15 @@ As a visitor on a phone:
 - [ ] "Share on WhatsApp" opens WhatsApp with the name and link. Tap the link on another phone: the same person opens.
 - [ ] "What’s new" opens, reads well, and its dot goes away and stays away after a reload.
 
+## A2. Who are you? (dev site, real phone)
+
+- [ ] Open the tree from the welcome page in a new private window: the question "Who are you?" opens. Type part of your name: only people whose own name matches are listed.
+- [ ] Tap yourself: your page opens. Close the browser tab, open the site again: it opens on you. The leaf button goes to you.
+- [ ] Menu: "Find myself (your name)" and "Go to Mugi Itoo" are there. "Go to Mugi Itoo" opens him. "Forget my choice" brings the leaf button back to Mugi Itoo.
+- [ ] A new private window, open a WhatsApp share link: the shared person opens and no question. Open the site again without the link: the question opens.
+- [ ] Not now: never asked again in that browser.
+- [ ] Member: choose yourself on the phone, then sign in with the same code on a laptop with no choice: it opens on you. Sign in on a phone that had another person chosen: it changes to yours.
+
 ## B. Real device and layout (before each release, dev site)
 
 - [ ] Phone: the page fits the width, long names wrap, the bio wraps, buttons are easy to tap.

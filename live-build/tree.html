@@ -635,10 +635,10 @@ function openEditor({id=null,prefill={},ctx=null,title}){
   }
   const spPeople=skip=>spouseCands({id,g:curG(),parents:[FORM.fa,FORM.mo].filter(Boolean),have:FORM.sp.filter((_,i)=>i!==skip)});
   if($('#spAdd')){
-    $('#spAdd').onclick=()=>openPicker({title:'Choose a spouse',people:spPeople(-1),onPick:q=>{FORM.sp.push(q.id);draw()}});
+    $('#spAdd').onclick=()=>openPicker({title:'Choose a spouse',nameOnly:true,people:spPeople(-1),onPick:q=>{FORM.sp.push(q.id);draw()}});
     $('#spList').onclick=e=>{
       const rm=e.target.closest('[data-rmsp]'); if(rm){FORM.sp.splice(+rm.dataset.rmsp,1);draw();return}
-      const ch=e.target.closest('[data-spi]'); if(ch){const i=+ch.dataset.spi;openPicker({title:'Choose a spouse',people:spPeople(i),onPick:q=>{FORM.sp[i]=q.id;draw()}})}
+      const ch=e.target.closest('[data-spi]'); if(ch){const i=+ch.dataset.spi;openPicker({title:'Choose a spouse',nameOnly:true,people:spPeople(i),onPick:q=>{FORM.sp[i]=q.id;draw()}})}
     };
   }
   if(id&&$('#del')) $('#del').onclick=()=>{
@@ -1234,7 +1234,7 @@ function openPicker(o){
 }
 const pkMatches=()=>{
   const q=pkQ.value.trim().toLowerCase();
-  const hit=p=>{if(!q)return true;const f=fatherOf(p);return p.name.toLowerCase().includes(q)||(!!f&&f.name.toLowerCase().includes(q))};
+  const hit=p=>{if(!q)return true;if(PK.nameOnly)return p.name.toLowerCase().includes(q);const f=fatherOf(p);return p.name.toLowerCase().includes(q)||(!!f&&f.name.toLowerCase().includes(q))};
   return PK.people.filter(hit).sort((a,b)=>a.name.localeCompare(b.name)||relText(a).localeCompare(relText(b))).slice(0,150);
 };
 /* the buttons under a list where several people can be ticked */
@@ -1309,7 +1309,7 @@ async function startAdd(kind,p){
   const f=first(p);
   const T=kind==='spouse'?`Add a spouse for ${f}`:`Add offspring of ${f}`;
   const people=kind==='spouse'?spouseCands({id:p.id,g:p.g,parents:p.parents}):childCands(p.id);
-  openPicker({title:T,people,
+  openPicker({title:T,people,nameOnly:kind==='spouse',
     hint:kind==='spouse'?'Choose someone already in the tree, or add a new person (for example from another family).':'Tick the offspring who are missing this parent, then tap Add. Or add a new person.',
     onAddMany:kind==='child'?ids=>linkChildren(p,ids):null,
     onPick:async q=>{
