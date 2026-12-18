@@ -80,6 +80,9 @@ body[data-view="list"] .crumb{display:none}
 .row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .sub{font-size:.85rem;color:var(--soft)}
 .row .sub:empty{display:none}
+.row .nm.hasnew{display:flex;align-items:center;gap:8px}
+.row .nm.hasnew .nmt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.newtag{flex:none;font-size:.72rem;font-weight:700;line-height:1;padding:4px 8px;border-radius:999px;background:var(--sun);color:var(--ink)}
 .empty{padding:34px 20px;color:var(--soft);text-align:center}
 .empty b{display:block;color:var(--ink);font:700 1.2rem var(--display);margin-bottom:6px}
 .addbar{position:sticky;bottom:0;padding:14px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(rgba(248,239,232,0),var(--mist) 35%)}
@@ -139,8 +142,8 @@ body[data-view="list"] .crumb{display:none}
 
 /* ---------- suggestions: review and member codes ---------- */
 #menuBtn{position:relative}
-#mNews.has-news::after{content:"";width:11px;height:11px;margin-left:auto;border-radius:50%;background:var(--sun)}
-#menuBtn.has-news::after,#menuBtn.has-pending::after{content:"";position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--sun);border:2px solid var(--deep)}
+#mNews.has-news::after,#mNewP.has-new-people::after{content:"";width:11px;height:11px;margin-left:auto;border-radius:50%;background:var(--sun)}
+#menuBtn.has-news::after,#menuBtn.has-pending::after,#menuBtn.has-new-people::after{content:"";position:absolute;top:4px;right:4px;width:11px;height:11px;border-radius:50%;background:var(--sun);border:2px solid var(--deep)}
 .rv{background:var(--paper);border-radius:var(--r);padding:14px;margin-bottom:14px}
 .rv-h b{display:block;font:700 1.05rem var(--display)}
 .rv-h span{display:block;font-size:.84rem;color:var(--soft);margin-bottom:8px}

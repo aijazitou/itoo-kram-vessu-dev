@@ -30,6 +30,15 @@ As a visitor on a phone:
 - [ ] Not now: never asked again in that browser.
 - [ ] Member: choose yourself on the phone, then sign in with the same code on a laptop with no choice: it opens on you. Sign in on a phone that had another person chosen: it changes to yours.
 
+## A3. New in the tree (dev site, real phone and real GitHub)
+
+- [ ] As admin, add a person. In `data/tree.json` on GitHub that person has `"added"` with today's date and nobody else has one.
+- [ ] Edit an old person's bio: no `added` appears on them.
+- [ ] On a second phone (visitor): after about two minutes the menu button shows a gold dot. Menu: "New in the tree" lists the person with "Added today". The dot goes when the list is opened and stays gone after closing the tab.
+- [ ] The person has a "New" tag in the list of everyone, and the name still fits on a small phone.
+- [ ] Approve a member's or guest's "add" suggestion: the person gets the date and shows in the list.
+- [ ] Add another person: the dot comes back on the second phone.
+
 ## B. Real device and layout (before each release, dev site)
 
 - [ ] Phone: the page fits the width, long names wrap, the bio wraps, buttons are easy to tap.

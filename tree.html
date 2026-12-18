@@ -114,6 +114,10 @@
   <div class="dhead"><h2 id="nwTitle">What’s new</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody" id="nwList"></div>
 </dialog>
+<dialog id="newPDlg" aria-labelledby="npTitle">
+  <div class="dhead"><h2 id="npTitle">New in the tree</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dbody" id="npList"></div>
+</dialog>
 <dialog id="codesDlg" aria-labelledby="cdTitle">
   <div class="dhead"><h2 id="cdTitle">Member codes</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody">
@@ -147,6 +151,7 @@
     <button class="btn ghost" type="button" id="mAdminOut" hidden>Sign out of admin</button>
     <button class="btn ghost" type="button" id="mRel">How are we related?</button>
     <button class="btn ghost" type="button" id="mNews">What’s new</button>
+    <button class="btn ghost" type="button" id="mNewP">New in the tree</button>
     <button class="btn ghost" type="button" id="mMe">Find myself</button>
     <button class="btn ghost" type="button" id="mHome" hidden>Go to Mugi Itoo</button>
     <a class="btn ghost" href="index.html">About this site</a>
@@ -167,7 +172,8 @@ function norm(p){
     born:yr(p.born), died:yr(p.died), deceased:p.deceased!=null?!!p.deceased:p.died!=null,
     parents:Array.isArray(p.parents)?p.parents.filter(Boolean):[],
     spouses:Array.isArray(p.spouses)?p.spouses.filter(Boolean):(p.spouse?[p.spouse]:[]),
-    bio:String(p.bio||''), photo:p.photo||null};
+    bio:String(p.bio||''), photo:p.photo||null,
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(p.added||'')?{added:p.added}:{})};   /* the day a person was added: only for people added from now on */
 }
 let P=[], isSample=false, BY={};
 function reindex(){BY=Object.fromEntries(P.map(p=>[p.id,p]))}
@@ -229,7 +235,7 @@ const syncAdminUI=()=>{
   q('mHistory').hidden=q('mReview').hidden;
   q('mAdminKey').hidden=!(on&&isAdmin());
   const mp=myId()?BY[myId()]:null;q('mMe').textContent=mp?`Find myself (${mp.name})`:'Find myself';q('mHome').hidden=!mp;
-  newsBadge();
+  newsBadge();newPeopleBadge();
   q('visNote').textContent=member
     ?`You are signed in as ${member.name||'a member'}. Changes you make are sent to the admin and appear after approval.`
     :(on?'This is the shared family tree. Anyone can suggest a change: open a person and tap Edit. The admin approves each one. If you have a member code, sign in from this menu to see a list of your changes.':'This is the shared family tree. Only the admin can change it. To suggest a change, send it to the family admin.');
@@ -475,7 +481,23 @@ function listRel(p){
   if(sp.length) return (p.g==='f'?'Husband: ':'Wife: ')+sp.map(nm).join(', ');
   return '';
 }
+/* ================= newly added people ================= */
+const NEW_DAYS=30, NEW_MAX=50, NEWP_KEY=MEMBER_KEY+'-newppl';   /* NEWP_KEY is built from MEMBER_KEY, so dev and live stay apart */
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayNum=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/86400000)};
+const daysAgo=p=>p.added?Math.max(0,dayNum(todayISO())-dayNum(p.added)):null;
+const addedText=p=>{const n=daysAgo(p);return n===0?'Added today':n===1?'Added yesterday':`Added ${n} days ago`};
+/* everyone added in the last 30 days (at most 50), newest first. Edits never count: only the day of adding is kept. */
+const newPeople=()=>P.map((p,i)=>[p,i]).filter(([p])=>p.added&&daysAgo(p)<=NEW_DAYS).sort((a,b)=>b[0].added.localeCompare(a[0].added)||b[1]-a[1]).slice(0,NEW_MAX).map(x=>x[0]);
+let newSeen=new Set();try{newSeen=new Set(JSON.parse(localStorage.getItem(NEWP_KEY)||'[]'))}catch(e){}
+function markSeenNew(id){newSeen.add(id);try{localStorage.setItem(NEWP_KEY,JSON.stringify([...newSeen].slice(-200)))}catch(e){}}
+function newPeopleBadge(){
+  const on=newPeople().some(p=>!newSeen.has(p.id));   /* comes back when someone not yet seen is added */
+  document.getElementById('menuBtn').classList.toggle('has-new-people',on);
+  document.getElementById('mNewP').classList.toggle('has-new-people',on);
+}
 function renderList(cur){
+  const NEWSET=new Set(newPeople().map(p=>p.id));
   const q=qEl.value.trim().toLowerCase();
   document.getElementById('addbar').hidden=!(SHOW_RESET_TOOLS&&P.length===0);
   document.getElementById('sampleNote').innerHTML=(isSample&&SHOW_RESET_TOOLS)?`<p class="note">This is a sample family. Edit it to try things out, or <button type="button" id="noteEmpty">start your own empty tree</button>.</p>`:'';
@@ -487,7 +509,7 @@ function renderList(cur){
     rows.push(`<section class="gen"><h2>Generation ${n+1}</h2>${ppl.map(p=>`
       <button class="row" data-id="${p.id}" ${p.id===cur?'aria-current="true"':''}>
         ${avatar(p,48)}
-        <span class="meta"><div class="nm">${esc(p.name)}</div>${listRel(p)?`<div class="sub rel">${esc(listRel(p))}</div>`:''}<div class="sub">${esc(sub(p))}</div></span>
+        <span class="meta"><div class="nm${NEWSET.has(p.id)?' hasnew':''}">${NEWSET.has(p.id)?`<span class="nmt">${esc(p.name)}</span><span class="newtag">New</span>`:esc(p.name)}</div>${listRel(p)?`<div class="sub rel">${esc(listRel(p))}</div>`:''}<div class="sub">${esc(sub(p))}</div></span>
       </button>`).join('')}</section>`);
   }
   listEl.innerHTML=any?rows.join(''):`<p class="empty">No one matches “${esc(qEl.value)}”. Check the spelling or clear the search.</p>`;
@@ -563,7 +585,7 @@ function route(){
   let id=curId();
   if(!id&&isWide()) id=homeId();
   document.body.dataset.view=id?'person':'list';
-  renderList(id);
+  renderList(id);newPeopleBadge();
   document.getElementById('count').textContent=`${P.length} people · ${P.filter(p=>!gone(p)).length} living`;
   if(id){
     const p=BY[id];
@@ -753,8 +775,8 @@ function savePerson(data,id,ctx){
   if(id){p=BY[id];Object.assign(p,{name:data.name,g:data.g,born:data.born,died:data.died,deceased:data.deceased,bio:data.bio,photo:data.photo,parents:data.parents})}
   else{
     const slug=data.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'person';
-    p={id:slug+'-'+Math.random().toString(36).slice(2,6),name:data.name,g:data.g,born:data.born,died:data.died,deceased:data.deceased,bio:data.bio,photo:data.photo,parents:data.parents,spouses:[]};
-    P.push(p);BY[p.id]=p;
+    p={id:slug+'-'+Math.random().toString(36).slice(2,6),name:data.name,g:data.g,born:data.born,died:data.died,deceased:data.deceased,bio:data.bio,photo:data.photo,parents:data.parents,spouses:[],added:todayISO()};
+    P.push(p);BY[p.id]=p;markSeenNew(p.id);   /* the admin who adds someone does not get a dot for them */
   }
   // spouses are two-way
   (p.spouses||[]).filter(x=>!data.spouses.includes(x)).forEach(x=>{if(BY[x])BY[x].spouses=BY[x].spouses.filter(s=>s!==p.id)});
@@ -1408,6 +1430,18 @@ document.getElementById('mNews').onclick=()=>{
   if(list.length){newsSeen=list[0].v;try{localStorage.setItem(NEWS_KEY,newsSeen)}catch(e){}}
   newsBadge();menu.close();newsDlg.showModal();
 };
+const newPDlg=document.getElementById('newPDlg');
+document.getElementById('mNewP').onclick=()=>{
+  const list=newPeople();
+  document.getElementById('npList').innerHTML=list.length
+    ?list.map(p=>`<button class="row" type="button" data-id="${esc(p.id)}">${avatar(p,48)}<span class="meta"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(relText(p))}</div><div class="sub">${esc(addedText(p))}</div></span></button>`).join('')
+    :`<p class="linknote">No one has been added in the last ${NEW_DAYS} days.</p>`;
+  list.forEach(p=>markSeenNew(p.id));newPeopleBadge();   /* opening the list clears the dot */
+  menu.close();newPDlg.showModal();
+};
+document.getElementById('npList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;newPDlg.close();go(b.dataset.id)};
+newPDlg.querySelector('[data-close]').onclick=()=>newPDlg.close();
+newPDlg.addEventListener('click',e=>{ if(e.target===newPDlg) newPDlg.close() });
 document.getElementById('home').onclick=()=>{const h=homeId();h?go(h):route()};
 document.getElementById('listBtn').onclick=()=>{location.hash='#/';setTimeout(()=>qEl.focus(),60)};
 qEl.addEventListener('input',()=>renderList(curId()));

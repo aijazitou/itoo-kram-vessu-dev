@@ -18,6 +18,12 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 - Members and guests can link people too. This is sent as a "link" suggestion (no year needed). The admin approves it, and every rule is checked again against the current tree. A link that points to someone who is no longer in the tree can't be approved.
 - Adoption is not part of the tree yet. It will be added separately, by the owner's decision.
 
+## Date added
+
+- A person added from now on gets `added`, the day they were added (`YYYY-MM-DD`, the admin's local date). It is set in one place, the save of a new person, so it holds for the admin adding someone, for a new spouse, and for approving a member's or guest's suggestion (the day of approval).
+- Editing, linking, or adding a link between people already in the tree never sets or changes it. People who were in the tree before this feature have no date, and are never shown as new.
+- A value that is not `YYYY-MM-DD` is ignored. The date is shown to everyone only as "Added N days ago" in "New in the tree".
+
 ## Connection rule
 
 - The root of the tree is Mugi Itoo (p109). Everyone else must descend from him, or be a spouse who married in.
