@@ -710,6 +710,7 @@ function openEditor({id=null,prefill={},ctx=null,title}){
   };
   ed.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>ed.close());
   $('form').onsubmit=e=>{e.preventDefault();submitForm()};
+  ed.style.transform='';   /* always opens in its usual place */
   ed.showModal();
   if(!id) $('#fName').focus();
 }
@@ -1451,6 +1452,29 @@ addEventListener('resize',()=>{ if(isWide()&&!curId()) route() });
 [menu,adminDlg,memberDlg,reviewDlg,codesDlg,histDlg,pk,em].forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close() })); /* tap outside to close */
 /* the edit window never closes by a tap outside or by Esc: only Save, Send for approval, Cancel or Delete close it, so typed text is not lost by accident */
 ed.addEventListener('cancel',e=>e.preventDefault());
+/* the edit window can be moved by dragging its title bar (mouse, finger or pen). It is a modal dialog, so it always stays above the page and above the pickers opened from it, and it can't be dragged out of reach: the title bar always stays on screen */
+(()=>{
+  let g=null,tx=0,ty=0;
+  ed.addEventListener('pointerdown',e=>{
+    const h=e.target.closest('.dhead'); if(!h||e.target.closest('button')||(e.button!==undefined&&e.button!==0))return;
+    const r=ed.getBoundingClientRect();
+    g={id:e.pointerId,x:e.clientX,y:e.clientY,r,tx,ty,h};
+    try{h.setPointerCapture(e.pointerId)}catch(_){}
+    e.preventDefault();
+  });
+  ed.addEventListener('pointermove',e=>{
+    if(!g||e.pointerId!==g.id)return;
+    const vw=innerWidth,vh=innerHeight,r=g.r;
+    let dx=e.clientX-g.x,dy=e.clientY-g.y;
+    dx=Math.max(-(r.left+r.width-80),Math.min(vw-80-r.left,dx));   /* keep 80px of the window on screen sideways */
+    dy=Math.max(-r.top,Math.min(vh-60-r.top,dy));                   /* title bar never leaves the screen */
+    tx=g.tx+dx;ty=g.ty+dy;
+    ed.style.transform=`translate(${tx}px,${ty}px)`;
+  });
+  const end=e=>{if(g&&e.pointerId===g.id){try{g.h.releasePointerCapture(e.pointerId)}catch(_){}g=null}};
+  ed.addEventListener('pointerup',end);ed.addEventListener('pointercancel',end);
+  new MutationObserver(()=>{if(!ed.open){tx=0;ty=0;g=null}}).observe(ed,{attributes:true,attributeFilter:['open']});
+})();
 /* ================= how are we related? ================= */
 const relDlg=$id('relDlg'), relPick=['',''];
 const sexed=(p,m,f)=>p.g==='f'?f:m;

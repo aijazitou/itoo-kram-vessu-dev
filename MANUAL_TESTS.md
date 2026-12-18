@@ -44,6 +44,9 @@ As a visitor on a phone:
 - [ ] Tap Edit, Edit details, type in the Bio, then tap the dark area outside the window: it stays open and the text is still there. Same for Add spouse and Add offspring forms.
 - [ ] On a laptop, press Esc in the edit window: it stays open.
 - [ ] Cancel closes it. Save (or Send for approval) closes it after a successful save.
+- [ ] Drag the title bar of the edit window (mouse on a laptop, finger on a phone): the window moves and the page behind is readable. It stays on top. It can't be dragged so far that the title bar leaves the screen. The × button still works and does not start a drag.
+- [ ] While it is moved, tap a Father/Mother/Spouse field: the picker opens on top. Close the edit window and open it again: it is back in its usual place.
+- [ ] On a phone, scrolling the form inside the window still works (only the title bar drags).
 - [ ] Tap outside a picker (the list of people) opened from the edit window: only the picker closes, the edit window stays.
 
 ## B. Real device and layout (before each release, dev site)

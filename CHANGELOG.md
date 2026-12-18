@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- New: the edit window can be moved. Drag its title bar (mouse or finger) to see the page behind it, for example a parent's details. It always stays on top of the page, and the title bar can't be dragged off the screen. It opens in its usual place each time. The grey layer behind it is lighter so the page stays readable. The Worker is unchanged.
 - Fixed: the edit window (Edit details, Add spouse, Add offspring) no longer closes when you tap outside it or press Esc, so typed text is not lost by accident. It closes only with Save (or Send for approval), Cancel or Delete. Other windows still close with a tap outside. The Worker is unchanged.
 - New: "New in the tree". Every person added from now on gets the day they were added (`added`, for example `2026-12-18`), whether the admin adds them or approves a suggestion. Edits and links never change it, and people already in the tree have no date. New menu item "New in the tree" lists everyone added in the last 30 days (at most 50), newest first, with who they are related to and "Added 3 days ago". A dot shows on the menu button until the list is opened, and comes back when someone new is added. People added in the last 30 days have a small "New" tag in the list of everyone. The Worker is unchanged.
 - Tests: new `t_new.py`. Menu checks in `t_reg.py` now include "New in the tree".
