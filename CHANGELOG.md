@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Fixed: when choosing a spouse, typing a name also showed people whose father had that name. The spouse search now matches only the person's own name. Other lists are unchanged.
 - Fixed: saving from two devices could lose people. A page that was opened before another device saved would write its old copy over the file. Now each save checks the file on GitHub first. Changes made on another device are kept and added to the page. If the same person was changed on both devices, or a link points to someone who was deleted, nothing is saved and the admin is told to reload. A save that would remove more than half of the people is stopped. An admin page left open updates itself when it is used again, if nothing is waiting to be saved. The Worker is unchanged.
 - Tests: new `t_concurrency.py`.
 - Years of birth and death are no longer shown in the family tree, not even to the admin. They stay on the person page, the list and the review screen for the admin.
