@@ -557,6 +557,13 @@ function alignKids(){
 
 /* WhatsApp opens with a short message and the link to this person's page. No years or other details. */
 const shareURL=p=>'https://wa.me/?text='+encodeURIComponent(p.name+' in the Qom-i-ITOO Vessu family tree:\n'+location.origin+location.pathname+'#/p/'+encodeURIComponent(p.id));
+/* Invite a relative: a WhatsApp message asking someone to check their page. For a living person the link asks "Is this you?"; for someone who has passed away it is a plain page link and the message is for the family. */
+const unknownName=p=>/^(name[_ ]?not[_ ]?known|son|daughter)\b/i.test(p.name||'');
+const FIRST_PREFIX=/^(mohd|mohammad|muhammad|ab|ab\.|abdul|gh|gh\.|ghulam|mst|mst\.)$/i;   /* a first word like Mohd or Gh. is not enough to name someone: add the next word */
+function inviteName(p){const w=String(p.name||'').trim().split(/\s+/);return w.length>1&&FIRST_PREFIX.test(w[0])?w[0]+' '+w[1]:w[0]}
+const inviteLabel=p=>gone(p)?'Ask the family to check this page':unknownName(p)?'Ask this person to check this page':`Ask ${inviteName(p)} to check this page`;
+const inviteLink=p=>location.origin+location.pathname+(gone(p)?'#/p/':'#/invite/')+encodeURIComponent(p.id);
+const inviteURL=p=>'https://wa.me/?text='+encodeURIComponent('Assalamu alaikum. I found '+(gone(p)&&!unknownName(p)?p.name+'’s':'your')+' page in our Itoo family tree (Qom-i-ITOO Vessu). Please open it, check the details, and add anyone or anything that is missing:\n'+inviteLink(p));
 function renderPerson(p){
   const par=p.parents.map(i=>BY[i]).filter(Boolean);
   const sps=p.spouses.map(i=>BY[i]).filter(Boolean);
@@ -572,7 +579,8 @@ function renderPerson(p){
     ${head('About '+esc(p.name))}
     <div class="bio">${bioHTML}</div>
     <div class="editbar edit-ui"><button class="btn primary" type="button" data-menu="${p.id}">Edit</button></div>
-    <div class="sharebar"><a class="btn wa" data-share href="${esc(shareURL(p))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.1M8.7 13.4l6.6 4.1"/></svg>Share on WhatsApp</a></div>
+    <div class="sharebar"><a class="btn wa" data-share href="${esc(shareURL(p))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.1M8.7 13.4l6.6 4.1"/></svg>Share on WhatsApp</a>
+      <a class="btn wa alt" data-invite href="${esc(inviteURL(p))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 3.5-7 8-7M18 8v6M15 11h6"/></svg>${esc(inviteLabel(p))}</a></div>
   </div></div>`;
 }
 
@@ -1606,8 +1614,18 @@ function relFromHash(){
   if(BY[a]&&BY[b])openRelation(a,b);
 }
 addEventListener('hashchange',relFromHash);
+/* an invite link: #/invite/id opens that person and asks "Is this you?". Yes makes them the person the app opens on. */
+async function inviteFromHash(){
+  const m=location.hash.match(/^#\/invite\/([^/]+)$/);if(!m)return;
+  const id=decodeURIComponent(m[1]), p=BY[id];
+  history.replaceState(null,'',p?'#/p/'+id:'#/');route();
+  if(!p||gone(p)||myId()===id)return;
+  const v=await askChoice('Is this you?',unknownName(p)?'If this page is about you, the app will open on it every time.':`Are you ${p.name}? If you are, the app will open on your page every time.`,[{label:'Yes, this is me',value:'y',cls:'primary'},{label:'No',value:null}]);
+  if(v==='y'){setMe(id);toast(`You are ${p.name}. The app now opens on your page.`)}
+}
+addEventListener('hashchange',inviteFromHash);
 
-boot().then(relFromHash);
+boot().then(()=>{relFromHash();inviteFromHash()});
 </script>
 <script src="install.js"></script>
 </body>

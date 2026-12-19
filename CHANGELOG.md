@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- New: “Invite a relative”. A second green button under “Share on WhatsApp” on every person page: “Ask Fayaz to check this page” (for someone who has passed away: “Ask the family to check this page”). It opens WhatsApp with a short message asking them to open the page, check the details and add what is missing, and a link. For a living person the link asks “Is this you?” when it is opened: Yes makes the app open on that person from then on (and for a member it is kept with their code, like “Find myself”), No leaves things as they are and the usual “Who are you?” is still asked on a later visit. For someone who has passed away the link is a plain page link. Nothing is stored or counted. The Worker is unchanged.
+- Tests: new `t_invite.py`.
 - New: Kashmiri names in “How are we related?”. The answer shows the Kashmiri word first and the English in brackets, for example “Petir (father’s brother)”, “Pitur Boi (first cousin, father’s brother’s son)” or “Hehribab (wife’s father)”. The step words under the answer too (“Mol (Father)”). Where there is no Kashmiri word (for example second cousins, great-grandchildren, a co-wife) the English is shown as before. The list of words is in `RULES_PEOPLE.md`. The Worker is unchanged.
 - Tests: new `t_kinship.py` (every word, in a made-up family). `t_related.py` follows the new wording.
 - Changed: a shorter menu. "Member sign-in" and "Admin sign-in" are now one "Sign in" (it asks "Member or Admin?"). For the admin, Approved suggestions, Member codes and Suggestions key are inside "Manage", and the backup items are inside "Backup". Tap a group to open it. "Sign out" is now just before "About this site" for everyone.
