@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- New: Kashmiri names in “How are we related?”. The answer shows the Kashmiri word first and the English in brackets, for example “Petir (father’s brother)”, “Pitur Boi (first cousin, father’s brother’s son)” or “Hehribab (wife’s father)”. The step words under the answer too (“Mol (Father)”). Where there is no Kashmiri word (for example second cousins, great-grandchildren, a co-wife) the English is shown as before. The list of words is in `RULES_PEOPLE.md`. The Worker is unchanged.
+- Tests: new `t_kinship.py` (every word, in a made-up family). `t_related.py` follows the new wording.
 - Changed: a shorter menu. "Member sign-in" and "Admin sign-in" are now one "Sign in" (it asks "Member or Admin?"). For the admin, Approved suggestions, Member codes and Suggestions key are inside "Manage", and the backup items are inside "Backup". Tap a group to open it. "Sign out" is now just before "About this site" for everyone.
 - Changed: "What’s new" is now for the admin only.
 - Changed: "New in the tree" is now called "Recently added people".

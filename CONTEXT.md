@@ -13,7 +13,7 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 
 ## Current state (14 December 2026)
 
-- Unreleased: "Recently added people" (was "New in the tree"; `added` date on new people, menu list, dot, "New" tag; Worker unchanged; people already in the tree have no date). Also "Who are you?" (first-time question, start page, Find myself, a member's choice kept in the Worker; Worker changed: dev Worker first, then live). Spouse search now matches only the person's own name. Also: saving from two devices no longer overwrites the other device's changes (3-way merge by person, `t_concurrency.py`); needs `run_all.py` with the existing fake GitHub, and the two-device hand check in `MANUAL_TESTS.md` C. Also: new home screen icon (blue dev, orange live); fix for the oversized photo on phones; search icon replaces the search bar on the phone person page; less space under the name; tree scrolls to the opened person. Guests can now suggest changes (Worker changed: paste it into the dev Worker, test, then the live Worker before the site). Also: a shorter menu (one "Sign in", Manage and Backup groups, "What’s new" for the admin only, no "Go to Mugi Itoo", Sign out just before About this site); the surname spelling rule is removed. Worker unchanged. Still to do: run `run_all.py` with the real data, check on real phones and the real Worker.
+- Unreleased: "Recently added people" (was "New in the tree"; `added` date on new people, menu list, dot, "New" tag; Worker unchanged; people already in the tree have no date). Also "Who are you?" (first-time question, start page, Find myself, a member's choice kept in the Worker; Worker changed: dev Worker first, then live). Spouse search now matches only the person's own name. Also: saving from two devices no longer overwrites the other device's changes (3-way merge by person, `t_concurrency.py`); needs `run_all.py` with the existing fake GitHub, and the two-device hand check in `MANUAL_TESTS.md` C. Also: new home screen icon (blue dev, orange live); fix for the oversized photo on phones; search icon replaces the search bar on the phone person page; less space under the name; tree scrolls to the opened person. Guests can now suggest changes (Worker changed: paste it into the dev Worker, test, then the live Worker before the site). Also: a shorter menu (one "Sign in", Manage and Backup groups, "What’s new" for the admin only, no "Go to Mugi Itoo", Sign out just before About this site); the surname spelling rule is removed. Worker unchanged. Also: Kashmiri names in "How are we related?" (Worker unchanged; words in `RULES_PEOPLE.md`). Still to do: run `run_all.py` with the real data, check on real phones and the real Worker.
 
 - Released: `v2.8.0`. Built, not yet released: `v2.9.0: Save as an app`.
 - Tests pass on made-up data. Still to do: run them with the real `data/tree.json`, and check on real phones.
@@ -21,15 +21,18 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 
 ## To do
 
+- Kashmiri words still missing: co-wife, great-grandchildren and further down. English is shown until the owner gives them.
 - Rejection reason shown to the member: wanted, not built.
 - Messages between admin and member: wanted, not decided. Advice was to do the rejection reason first.
 - Close the GitHub issues for the connecting line bug and `tools/make_live.py`, if still open.
 
 ## Future ideas (to bring more people to the site)
 
-In order of how likely each is to bring people.
+Agreed, to be built one per chat, in this order: "Invite a relative" (WhatsApp message with a link to that person), "My line to Mugi Itoo" (chain of fathers and the generation, as a card to share), a family quiz with a streak (progress kept in the browser).
 
-- Urdu language option (English and Urdu only, for names, buttons and messages).
+Other ideas, in order of how likely each is to bring people.
+
+- Urdu language option, on hold (English and Urdu only, for names, buttons and messages).
 - Missing details list, so people can see where to help.
 - Family stories: history of the Kram and the village.
 - "Add to home screen" on phones.

@@ -1493,25 +1493,52 @@ function upLines(id){
   while(q.length){const x=q.shift();for(const y of BY[x].parents)if(BY[y]&&!m.has(y)){m.set(y,[...m.get(x),y]);q.push(y)}}
   return m;
 }
-/* what b is to a by blood, or null */
+/* Kashmiri names: the Kashmiri word first, the English in brackets. A relation with no Kashmiri word shows the English only. */
+const kd=(ks,en)=>ks?`${ks} (${en})`:en;
+/* what b is to a by blood, or null. term: English word; ks: Kashmiri word ('' if none); en: English for the brackets; k: key used for in-law words */
 function blood(a,b){
   const A=upLines(a), B=upLines(b);let best=null;
   for(const [c,up] of A){const down=B.get(c);if(down&&(!best||up.length+down.length<best.up.length+best.down.length))best={up,down}}
   if(!best)return null;
-  const x=best.up.length-1, y=best.down.length-1, p=BY[b];
+  const x=best.up.length-1, y=best.down.length-1, p=BY[b], M=p.g!=='f';
   const line=(n,word)=>n===1?word:greats(n-2)+'grand'+word;
-  let term;
+  let term,ks='',en='',k='';
   if(!x&&!y)return null;
-  else if(!x)term=line(y,sexed(p,'son','daughter'));
-  else if(!y)term=line(x,sexed(p,'father','mother'));
+  else if(!x){
+    term=line(y,sexed(p,'son','daughter'));
+    if(y===1){ks=sexed(p,'Nechuv','Koor');k=sexed(p,'son','daughter')}
+    else if(y===2)ks='Zur';
+  }
+  else if(!y){
+    term=line(x,sexed(p,'father','mother'));
+    if(x===1){ks=sexed(p,'Mol','Moj');k=sexed(p,'father','mother')}
+    else if(x===2)ks=sexed(p,'Bidibab','Naien');
+    else if(x===3)ks=sexed(p,'Badih Bidibab','Badih Naien');
+    else ks='Jad';
+  }
   else if(x===1&&y===1){
     const pa=BY[a].parents, pb=p.parents;
     term=(pa.length===2&&pb.length===2&&pa.filter(i=>pb.includes(i)).length===1?'half-':'')+sexed(p,'brother','sister');
+    ks=sexed(p,'Boi','Beni');k=sexed(p,'brother','sister');
   }
-  else if(x===1)term=(y>2?greats(y-3)+'grand':'')+sexed(p,'nephew','niece');
-  else if(y===1)term=greats(x-2)+sexed(p,'uncle','aunt');
-  else{const r=Math.abs(x-y);term=ordinal(Math.min(x,y)-1)+' cousin'+(r?' ('+(['','one','two','three','four','five'][r]||r)+' generation'+(r>1?'s':'')+' apart)':'')}
-  return {term,path:[...best.up,...best.down.slice(0,-1).reverse()]};
+  else if(x===1){
+    term=(y>2?greats(y-3)+'grand':'')+sexed(p,'nephew','niece');
+    if(y===2){const sis=BY[best.down[1]].g==='f';ks=sis?sexed(p,'Benthir','Benz'):sexed(p,'Baapethir','Baavzi');en=(sis?'sister’s ':'brother’s ')+sexed(p,'son','daughter')}
+  }
+  else if(y===1){
+    term=greats(x-2)+sexed(p,'uncle','aunt');
+    if(x===2){const mo=BY[best.up[1]].g==='f';ks=M?(mo?'Maam':'Petir'):(mo?'Maas':'Pof');k=ks.toLowerCase();en=(mo?'mother’s ':'father’s ')+sexed(p,'brother','sister')}
+    else if(x===3&&BY[best.up[2]].g!=='f'){ks='Bidibab sund '+sexed(p,'Boi','Beni');en='grandfather’s '+sexed(p,'brother','sister')}
+  }
+  else{
+    const r=Math.abs(x-y);term=ordinal(Math.min(x,y)-1)+' cousin'+(r?' ('+(['','one','two','three','four','five'][r]||r)+' generation'+(r>1?'s':'')+' apart)':'');
+    if(x===2&&y===2){
+      const mo=BY[best.up[1]].g==='f', sis=BY[best.down[1]].g==='f';
+      ks=(mo?(sis?'Maas':'Maam'):(sis?'Pof':'Pi'))+(M?'tur Boi':'tir Beni');
+      en='first cousin, '+(mo?'mother’s ':'father’s ')+(sis?'sister’s ':'brother’s ')+sexed(p,'son','daughter');
+    }
+  }
+  return {term,ks,en:en||term,k,path:[...best.up,...best.down.slice(0,-1).reverse()]};
 }
 /* shortest chain through any family link, for people connected only by marriage */
 function linkPath(a,b){
@@ -1522,16 +1549,29 @@ function linkPath(a,b){
   }
   return null;
 }
+/* words for the relatives of a husband or wife: s is the husband or wife, k what the person is to them */
+const inLawKs=(s,k)=>({father:'Hehribab',mother:'Hash',brother:s.g==='f'?'Hehar':'Drui',sister:s.g==='f'?'Saal':'Zaam'})[k]||'';
+/* words for the husband or wife of a blood relative: k what the relative is to me, g the gender of the husband or wife */
+const spouseKs=(k,g)=>{const m={son:['Nosh','f'],daughter:['Zaamtur','m'],brother:['Bayikakin','f'],sister:['Baimi','m'],petir:['Pechin','f'],pof:['Pofuv','m'],maam:['Maamin','f'],maas:['Maasuv','m']}[k];return m&&m[1]===(g==='f'?'f':'m')?m[0]:''};
 function relation(a,b){
   const A=BY[a].name, B=BY[b].name, say=t=>`${B} is ${A}’s ${t}.`;
-  if(BY[a].spouses.includes(b))return {text:say(sexed(BY[b],'husband','wife')),path:[a,b]};
-  const r=blood(a,b);if(r)return {text:say(r.term),path:r.path};
-  for(const s of BY[a].spouses){const t=BY[s]&&blood(s,b);if(t)return {text:`${B} is the ${t.term} of ${A}’s ${sexed(BY[s],'husband','wife')}, ${BY[s].name}.`,path:[a,...t.path]}}
-  for(const s of BY[b].spouses){const t=BY[s]&&blood(a,s);if(t)return {text:`${B} is the ${sexed(BY[b],'husband','wife')} of ${A}’s ${t.term}, ${BY[s].name}.`,path:[...t.path,b]}}
+  if(BY[a].spouses.includes(b))return {text:say(kd(sexed(BY[b],'Khaandaar','Khaandaarin'),sexed(BY[b],'husband','wife'))),path:[a,b]};
+  const r=blood(a,b);if(r)return {text:say(kd(r.ks,r.en)),path:r.path};
+  for(const s of BY[a].spouses){const t=BY[s]&&blood(s,b);if(t){
+    const sp=sexed(BY[s],'husband','wife'), ks=inLawKs(BY[s],t.k);
+    return {text:ks?say(kd(ks,sp+'’s '+t.term)):`${B} is the ${t.term} of ${A}’s ${sp}, ${BY[s].name}.`,path:[a,...t.path]}}}
+  for(const c of kids(a))for(const cs of c.spouses)if(BY[cs]&&BY[cs].parents.includes(b))   /* the parents of my son's wife or my daughter's husband */
+    return {text:say(kd('Soni','parent of '+sexed(c,'son’s','daughter’s')+' '+sexed(BY[cs],'husband','wife'))),path:[a,c.id,cs,b]};
+  for(const s of BY[b].spouses){const t=BY[s]&&blood(a,s);if(t){
+    const ks=spouseKs(t.k,BY[b].g), sp=sexed(BY[b],'husband','wife');
+    return {text:ks?say(kd(ks,t.en+'’s '+sp)):`${B} is the ${sp} of ${A}’s ${t.term}, ${BY[s].name}.`,path:[...t.path,b]}}}
+  for(const w of BY[a].spouses)for(const s of BY[b].spouses){const t=BY[w]&&BY[s]&&blood(w,s);   /* wife's sister's husband, husband's brother's wife */
+    if(t&&t.k==='sister'&&BY[w].g==='f'&&BY[b].g!=='f')return {text:say(kd('Sajuv','wife’s sister’s husband')),path:[a,...t.path,b]};
+    if(t&&t.k==='brother'&&BY[w].g!=='f'&&BY[b].g==='f')return {text:say(kd('Dirikaakin','husband’s brother’s wife')),path:[a,...t.path,b]};}
   const path=linkPath(a,b);
   return path?{text:`${A} and ${B} are connected through marriage.`,path}:{text:`No connection is recorded between ${A} and ${B}.`,path:[]};
 }
-const stepWord=(from,to)=>{const p=BY[to];return BY[from].parents.includes(to)?sexed(p,'Father','Mother'):BY[from].spouses.includes(to)?sexed(p,'Husband','Wife'):sexed(p,'Son','Daughter')};
+const stepWord=(from,to)=>{const p=BY[to];return BY[from].parents.includes(to)?kd(sexed(p,'Mol','Moj'),sexed(p,'Father','Mother')):BY[from].spouses.includes(to)?kd(sexed(p,'Khaandaar','Khaandaarin'),sexed(p,'Husband','Wife')):kd(sexed(p,'Nechuv','Koor'),sexed(p,'Son','Daughter'))};
 const childOf=p=>{const f=BY[p.parents[0]];if(f)return sexed(p,'Son','Daughter')+' of '+f.name;const s=BY[p.spouses[0]];return s?sexed(p,'Husband','Wife')+' of '+s.name:''};
 function showRelation(){
   const out=$id('relOut'), [a,b]=relPick;

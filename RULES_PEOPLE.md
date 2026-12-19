@@ -56,3 +56,16 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 - "Begum" is added only to a woman who has no surname (for example Jana Begum). A woman who already has a surname keeps it (for example Inunnoor Rasool Itoo).
 - Pet names and notes from the manuscripts go in the bio (for example "Known as Momi").
 - Do not change existing names without the owner's approval. New entries follow this standard.
+
+## Kashmiri names in "How are we related?"
+
+The words were given by the owner. They are used in the answer and in the step list. The Kashmiri word comes first and the English is in brackets, for example "Petir (father's brother)". A relation with no Kashmiri word shows the English only. Who is speaking does not matter, and nor does elder or younger. They are in `blood()`, `inLawKs`, `spouseKs` and `relation()` in `tree.html`.
+
+- Direct line: father Mol, mother Moj; son Nechuv, daughter Koor; grandfather Bidibab, grandmother Naien (both sides); grandson and granddaughter Zur; great-grandfather Badih Bidibab, great-grandmother Badih Naien; anyone further back Jad. Great-grandchildren and further down have no word.
+- Brothers and sisters (half too): Boi, Beni.
+- Father's brother Petir (wife Pechin); father's sister Pof (husband Pofuv); mother's brother Maam (wife Maamin); mother's sister Maas (husband Maasuv).
+- First cousins: father's brother's child Pitur Boi or Pitir Beni; father's sister's child Poftur Boi or Poftir Beni; mother's brother's child Maamtur Boi or Maamtir Beni; mother's sister's child Maastur Boi or Maastir Beni. Boy ends in "tur", girl in "tir". Cousins a generation apart and second cousins and further: English only.
+- Brother's son Baapethir, daughter Baavzi; sister's son Benthir, daughter Benz.
+- Grandfather's brother and sister (either side): Bidibab sund Boi, Bidibab sund Beni. A grandmother's brother, and parents' cousins: English only.
+- Husband Khaandaar, wife Khaandaarin; father-in-law Hehribab, mother-in-law Hash (either side); son-in-law Zaamtur, daughter-in-law Nosh; husband's brother Drui, husband's sister Zaam; wife's brother Hehar, wife's sister Saal; brother's wife Bayikakin, sister's husband Baimi; wife's sister's husband Sajuv; husband's brother's wife Dirikaakin; the parents of a son's wife or a daughter's husband Soni.
+- No word given yet: co-wife (English only).

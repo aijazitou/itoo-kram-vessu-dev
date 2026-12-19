@@ -13,10 +13,10 @@ with sync_playwright() as pw:
     for size,n in ((PH,'phone'),(LP,'laptop')):
         w=World();w.data['people']=fam();ctx,p=newpage(b,w,size);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
         say=lambda x,y:p.evaluate('([x,y])=>relation(x,y).text',[x,y])
-        for x,y,t in (('p109','a','son'),('a2','p109','great-grandfather'),('a','b','sister'),('a','b1','niece'),('b1','a','uncle'),
-                      ('a2','b','great-aunt'),('a1','b1','first cousin'),('a2','b1','first cousin (one generation apart)'),('a3','b1','first cousin (two generations apart)'),('a1','w','wife')):
+        for x,y,t in (('p109','a','Nechuv (son)'),('a2','p109','Badih Bidibab (great-grandfather)'),('a','b','Beni (sister)'),('a','b1','Benz (sister’s daughter)'),('b1','a','Maam (mother’s brother)'),
+                      ('a2','b','Bidibab sund Beni (grandfather’s sister)'),('a1','b1','Poftir Beni (first cousin, father’s sister’s daughter)'),('a2','b1','first cousin (one generation apart)'),('a3','b1','first cousin (two generations apart)'),('a1','w','Khaandaarin (wife)')):
             ck(n+' %s>%s is %s'%(x,y,t),say(x,y)=='N %s is N %s’s %s.'%(y,x,t),say(x,y))
-        ck(n+' through my wife',say('a1','wb')=='N wb is the father of N a1’s wife, N w.',say('a1','wb'))
+        ck(n+' through my wife',say('a1','wb')=='N wb is N a1’s Hehribab (wife’s father).',say('a1','wb'))
         ck(n+' spouse of my relative',say('a1','h')=='N h is the husband of N a1’s first cousin, N b1.',say('a1','h'))
         ck(n+' two marriages',('connected through marriage' in say('wb','h')),say('wb','h'))
         p.click('#menuBtn');p.click('#mRel');ck(n+' current person filled in',p.input_value('#rel0')=='N p109')
