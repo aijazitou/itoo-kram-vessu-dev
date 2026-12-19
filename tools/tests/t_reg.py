@@ -3,7 +3,7 @@ from pt import *
 """Regression checks of the existing site: pages, layout, menus, editing, members, approvals."""
 def menu_items(p):
     p.click('#menuBtn');p.wait_for_timeout(200)
-    t=p.evaluate("[...document.querySelectorAll('#menu .menuitems > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>e.textContent.trim())")
+    t=p.evaluate("[...document.querySelectorAll('#menu .menuitems > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>(e.matches('details')?e.querySelector('summary'):e).textContent.trim())")
     p.click('#menu [data-close]');p.wait_for_timeout(150);return t
 def fresh(b,size,w,**kw):
     ctx,p=newpage(b,w,size,**kw);p.goto(BASE+'tree.html');p.wait_for_selector('.hero');return ctx,p
@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     ck('person page: no Living / Passed away text in the person page',not re.search(r'Living|Passed away',p.inner_text('#detail')))
     ck('visitor: Edit button visible (guests may suggest)',p.locator('[data-menu]').is_visible())
     ck('visitor: no add person button',not p.locator('#addPerson').is_visible())
-    ck('visitor menu',menu_items(p)[:8]==['Save as an app','Member sign-in','Admin sign-in','How are we related?','What’s new','New in the tree','Find myself','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
+    ck('visitor menu',menu_items(p)[:6]==['Save as an app','Sign in','How are we related?','Recently added people','Find myself','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
     # leaf and back
     tile=p.locator('#ftwrap .ft-node[data-id]').first
     cur=p.evaluate("location.hash");tile.click();p.wait_for_timeout(300);ck('tapping a tree person opens their page',p.evaluate("location.hash")!=cur)
@@ -56,10 +56,9 @@ with sync_playwright() as pw:
     ck('laptop: list on the left, person on the right',g['lx']<g['dx']);ck('laptop: compact header',g['h']<=64,g);ck('laptop: opens on home person',p.url.endswith('#/p/'+HOME_ID))
     ck('laptop: no search icon (the list is always there)',not p.is_visible('#listBtn'));ck('laptop: no sideways page scroll',p.evaluate("document.documentElement.scrollWidth<=innerWidth"));ck('laptop: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- data privacy ----------
-    ck('data: no Yetoo/Yatoo/Eatoo in names and bios',not re.search(r'Yetoo|Yatoo|Eatoo',' '.join((v['name'] or '')+' '+(v.get('bio') or '') for v in P.values())))
     # ---------- admin ----------
     ctx,p=fresh(b,PH,w,admin=True)
-    mi=menu_items(p);ck('admin menu order',mi[:13]==['Save as an app','Review suggestions','Approved suggestions','Member codes','Download a backup file','Load a backup file','Suggestions key','Sign out of admin','How are we related?','What’s new','New in the tree','Find myself','About this site'] and mi[-1]=='Version '+VERSION,mi)
+    mi=menu_items(p);ck('admin menu order',mi[:10]==['Save as an app','Review suggestions','Manage','Backup','How are we related?','What’s new','Recently added people','Find myself','Sign out of admin','About this site'] and mi[-1]=='Version '+VERSION,mi)
     ck('admin: Edit button visible',p.locator('[data-menu]').is_visible());ck('admin: no "+ Add a person"',not p.locator('#addPerson').is_visible())
     em=open_edit_menu(p);ck('Edit menu exact items',em[0]=='Edit details' and em[1] in('Add spouse','Add another spouse') and em[2]=='Add offspring' and len(em)==3,em)
     # add son: empty year refused, commit, delete
@@ -90,7 +89,7 @@ with sync_playwright() as pw:
     if only:
         goto(p,only[0]);open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]');n3=len(w.puts);p.click('#del');p.wait_for_timeout(800)
         ck('delete of sole parent refused, nothing committed',len(w.puts)==n3 and any(v['id']==only[0] for v in w.data['people']),'')
-        p.keyboard.press('Escape');p.wait_for_timeout(200)
+        p.click('#editor [data-close]');p.wait_for_timeout(200)
     # spouse link at once
     goto(p,HOME_ID);p.keyboard.press('Escape')
     male=[v for v in w.data['people'] if v['g']=='m' and not v['spouses'] and v['parents']];cand=male[0]
@@ -103,7 +102,7 @@ with sync_playwright() as pw:
     ck('admin: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- member ----------
     w2=World();ctx,p=fresh(b,PH,w2,member=True)
-    mi=menu_items(p);ck('member menu',mi[0]=='Save as an app' and mi[1].startswith('My changes') and mi[2:8]==['Sign out','How are we related?','What’s new','New in the tree','Find myself','About this site'],mi)
+    mi=menu_items(p);ck('member menu',mi[0]=='Save as an app' and mi[1].startswith('My changes') and mi[2:7]==['How are we related?','Recently added people','Find myself','Sign out','About this site'],mi)
     ck('member: Edit button visible',p.locator('[data-menu]').is_visible())
     open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]')
     ck('member form: no Delete, no photo buttons, Save says Send for approval',p.locator('#del,#photoPick,#photoRm').evaluate_all('e=>e.filter(x=>x.offsetParent!==null).length')==0 and 'Send for approval' in p.inner_text('#editor'))
@@ -127,6 +126,8 @@ with sync_playwright() as pw:
     ck('link to a missing person: card says it can\u2019t be approved and has no Approve button','be approved' in c2.inner_text() and c2.locator('[data-app]').count()==0,c2.inner_text());ctx.close()
     # ---------- worker switched off ----------
     ctx,p=newpage(b,World(),PH,patch=lambda t:re.sub(r"const WORKER_URL='[^']*'","const WORKER_URL=''",t));p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
-    ck('WORKER_URL empty: site works, no member sign-in',p.locator('.hero').count()==1 and 'Member sign-in' not in menu_items(p));ctx.close()
+    ck('WORKER_URL empty: site works',p.locator('.hero').count()==1)
+    p.click('#menuBtn');p.click('#mSignIn');p.wait_for_timeout(300)
+    ck('WORKER_URL empty: Sign in goes straight to the admin box, no member question',p.evaluate("document.getElementById('adminDlg').open") and not p.evaluate("document.getElementById('choiceDlg').open"));ctx.close()
     b.close()
 sys.exit(summary('Regression'))

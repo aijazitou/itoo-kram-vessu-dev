@@ -8,7 +8,7 @@ def open_tree(b,w,hash='',**kw):
     ctx,p=newpage(b,w,PH,**kw);p.goto(BASE+'tree.html'+hash);p.wait_for_selector('.hero');p.wait_for_timeout(900);return ctx,p
 def menu_texts(p):
     p.click('#menuBtn');p.wait_for_timeout(200)
-    t=p.evaluate("[...document.querySelectorAll('#menu .menuitems > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>e.textContent.trim())")
+    t=p.evaluate("[...document.querySelectorAll('#menu .menuitems > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>(e.matches('details')?e.querySelector('summary'):e).textContent.trim())")
     return t
 def close_menu(p):p.click('#menu [data-close]');p.wait_for_timeout(150)
 with sync_playwright() as pw:
@@ -37,8 +37,8 @@ with sync_playwright() as pw:
     ck('guest choosing sends nothing to the Worker',w.mebodies==[])
     goto(p,'dad');p.click('#home');p.wait_for_timeout(300)
     ck('leaf button goes to me',hash_(p)=='#/p/kidc',hash_(p))
-    t=menu_texts(p);ck('menu: Find myself shows the name and Go to Mugi Itoo appears',any(x=='Find myself (Kidc Itoo)' for x in t) and 'Go to Mugi Itoo' in t,t)
-    p.click('#mHome');p.wait_for_timeout(300);ck('Go to Mugi Itoo opens Mugi Itoo',hash_(p)=='#/p/'+HOME_ID)
+    t=menu_texts(p);ck('menu: Find myself shows the name, and there is no Go to Mugi Itoo',any(x=='Find myself (Kidc Itoo)' for x in t) and not any('Mugi' in x for x in t),t)
+    close_menu(p)
     p.goto(BASE+'tree.html');p.wait_for_selector('.hero');p.wait_for_timeout(900)
     ck('next visit without a link opens on me, no question',hash_(p)=='#/p/kidc' and not question_open(p),hash_(p))
     p.click('#menuBtn');p.click('#mMe');p.wait_for_selector('#picker[open]')
@@ -76,7 +76,7 @@ with sync_playwright() as pw:
     # member signs in from the menu on a phone with another choice
     w=fx_world();w.me='sis';ctx,p=open_tree(b,w,me='bro')
     ck('before sign-in: this browser\u2019s choice',hash_(p)=='#/p/bro')
-    p.click('#menuBtn');p.click('#mMemberIn');p.fill('#mbCode','AAAAA-BBBBB');p.click('#memberDlg button[type=submit]');p.wait_for_timeout(600)
+    p.click('#menuBtn');p.click('#mSignIn');p.wait_for_selector('#choiceDlg[open]');p.locator('#chBtns button',has_text='Member').click();p.fill('#mbCode','AAAAA-BBBBB');p.click('#memberDlg button[type=submit]');p.wait_for_timeout(600)
     ck('sign-in: the member\u2019s saved choice replaces this browser\u2019s',stored(p)=='sis',stored(p));ctx.close()
     # ---------- Worker off ----------
     ctx,p=open_tree(b,fx_world(),me=None,patch=lambda t:re.sub(r"const WORKER_URL='[^']*'","const WORKER_URL=''",t))

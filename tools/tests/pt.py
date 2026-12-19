@@ -135,3 +135,7 @@ def track_toasts(p):
     """Remember every message shown, because "Saved to the family tree on GitHub" replaces the first message within a moment."""
     p.evaluate("window.__t=[];const o=toast;toast=m=>{window.__t.push(m);o(m)}")
 def all_toasts(p):return ' | '.join(str(x) for x in p.evaluate("window.__t"))
+
+def open_group(p,id):
+    """Open a menu group (Manage or Backup) if it is closed. Call it after the menu is open."""
+    p.evaluate("id=>{document.getElementById(id).open=true}",id);p.wait_for_timeout(100)

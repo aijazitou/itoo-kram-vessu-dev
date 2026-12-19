@@ -22,7 +22,7 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 
 - A person added from now on gets `added`, the day they were added (`YYYY-MM-DD`, the admin's local date). It is set in one place, the save of a new person, so it holds for the admin adding someone, for a new spouse, and for approving a member's or guest's suggestion (the day of approval).
 - Editing, linking, or adding a link between people already in the tree never sets or changes it. People who were in the tree before this feature have no date, and are never shown as new.
-- A value that is not `YYYY-MM-DD` is ignored. The date is shown to everyone only as "Added N days ago" in "New in the tree".
+- A value that is not `YYYY-MM-DD` is ignored. The date is shown to everyone only as "Added N days ago" in "Recently added people".
 
 ## Connection rule
 
@@ -51,7 +51,7 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 
 ## Names
 
-- The surname is spelled only "Itoo" (not Yetoo, Yatoo or Eatoo). Person IDs (for example `rayaan-rasool-yetoo-1110`) are internal, never shown, and are not renamed, because links depend on them.
+- Any spelling of the surname is allowed (Itoo, Yetoo, Yatoo, Eatoo and so on). There is no spelling check in the tests. Person IDs (for example `rayaan-rasool-yetoo-1110`) are internal, never shown, and are not renamed, because links depend on them.
 - Muhammad variants are written "Mohd". Ghulam variants are written "Gh.". Abdul is written in full.
 - "Begum" is added only to a woman who has no surname (for example Jana Begum). A woman who already has a surname keeps it (for example Inunnoor Rasool Itoo).
 - Pet names and notes from the manuscripts go in the bio (for example "Known as Momi").

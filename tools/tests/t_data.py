@@ -7,7 +7,7 @@ THIS_YEAR=datetime.date.today().year
 ACCEPTED={}   # rule -> person ids the owner has decided to accept, for example {'parent not younger than child':{'p10'}}
 RULES=['ids are unique','fields are valid','years are sensible','links point to people who exist','no one is their own parent or spouse','spouse links go both ways',
        'at most one father and one mother','father and mother are husband and wife','no one is their own ancestor','parent not younger than child',
-       'everyone belongs to the tree','surname is spelled Itoo','the root person exists']
+       'everyone belongs to the tree','the root person exists']
 def check(people,root=HOME_ID):
     bad={r:[] for r in RULES};ids=[p.get('id') for p in people];B={p['id']:p for p in people if isinstance(p,dict) and p.get('id')}
     seen=set()
@@ -29,7 +29,6 @@ def check(people,root=HOME_ID):
         elif len(ps)==2 and ps[1]['id'] not in ps[0].get('spouses',[]):bad['father and mother are husband and wife'].append(pid)
         for q in ps:
             if isinstance(q.get('born'),int) and isinstance(bo,int) and q['born']>bo:bad['parent not younger than child'].append(f"{q['id']} is younger than {pid}")
-        if re.search(r'Yetoo|Yatoo|Eatoo',(p['name'] or '')+' '+str(p.get('bio') or '')):bad['surname is spelled Itoo'].append(pid)
     for i in B:                                   # loops: someone who is their own ancestor
         st=[x for x in B[i].get('parents',[]) if x in B];seen2=set()
         while st:
@@ -65,14 +64,13 @@ def mutate(rule):
     elif rule=='no one is their own ancestor':B[HOME_ID]['parents']=['k']
     elif rule=='parent not younger than child':B['k']['born']=1925
     elif rule=='everyone belongs to the tree':t.append(dict(id='stray',name='Stray Itoo',g='m',born=1950,parents=[],spouses=[]))
-    elif rule=='surname is spelled Itoo':B['k']['name']='K Yetoo'
     elif rule=='the root person exists':t=[p for p in t if p['id']!=HOME_ID]
     return t
 # 1. the checker itself
 clean=check(tiny());ck('checker: a clean tiny tree has no problems',not any(clean.values()),{k:v for k,v in clean.items() if v})
 for r in RULES:
     got=check(mutate(r));ck('checker catches: '+r,bool(got[r]),{k:v for k,v in got.items() if v})
-ACCEPTED['surname is spelled Itoo']={'k'};skipped=check(mutate('surname is spelled Itoo'))['surname is spelled Itoo'];ACCEPTED.clear()
+ACCEPTED['parent not younger than child']={'a'};skipped=check(mutate('parent not younger than child'))['parent not younger than child'];ACCEPTED.clear()
 ck('checker: an accepted exception is skipped',skipped==[],skipped)
 # 2. the real file
 path=os.path.join(SITE,'data','tree.json');raw=open(path,encoding='utf-8').read()

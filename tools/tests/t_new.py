@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     w=world({'kida':3,'kidb':0,'kidc':1,'kidd':30,'kide':31,'bach':None})
     w.data['people'][[x['id'] for x in w.data['people']].index('kidb')]['added']=day(0)
     ctx,p=start(b,w)
-    ck('menu: New in the tree is there, after What\u2019s new and before Find myself',(lambda t:'What’s new' in t and t.index('New in the tree')==t.index('What’s new')+1 and t[t.index('New in the tree')+1]=='Find myself')(p.evaluate("[...document.querySelectorAll('#menu .menuitems > *')].filter(e=>e.textContent.trim()).map(e=>e.textContent.trim())") if p.click('#menuBtn') is None else []))
+    ck('menu: Recently added people is there, after How are we related? and before Find myself',(lambda t:'Recently added people' in t and t.index('Recently added people')==t.index('How are we related?')+1 and t[t.index('Recently added people')+1]=='Find myself')(p.evaluate("[...document.querySelectorAll('#menu .menuitems > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>(e.matches('details')?e.querySelector('summary'):e).textContent.trim())") if p.click('#menuBtn') is None else []))
     p.click('#menu [data-close]');p.wait_for_timeout(100)
     open_new(p);r=rows(p);ids=[x[-1] for x in r]
     ck('list: added in the last 30 days, newest first; 31 days and no date left out',ids==['kidb','kidc','kida','kidd'],ids)

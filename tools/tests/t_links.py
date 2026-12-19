@@ -120,6 +120,7 @@ with sync_playwright() as pw:
     ck('the deleted wife is gone from her husband',sp(w,'dad')==['mum2']);ctx.close()
     # ---------- backup ----------
     w=fx_world();ctx,p=fx_page(b,w,admin=True);p.click('#menuBtn')
+    open_group(p,'gBackup')
     with p.expect_download() as dl:p.click('#mExport')
     j=json.load(open(dl.value.path(),encoding='utf-8'))
     ck('backup download: readable file with everyone in it',len(j['people'])==len(w.data['people']) and {x['id'] for x in j['people']}=={x['id'] for x in w.data['people']})

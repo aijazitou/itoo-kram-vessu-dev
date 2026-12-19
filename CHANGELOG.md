@@ -2,6 +2,15 @@
 
 All notable changes are listed here, newest first.
 
+## Unreleased
+
+- Changed: a shorter menu. "Member sign-in" and "Admin sign-in" are now one "Sign in" (it asks "Member or Admin?"). For the admin, Approved suggestions, Member codes and Suggestions key are inside "Manage", and the backup items are inside "Backup". Tap a group to open it. "Sign out" is now just before "About this site" for everyone.
+- Changed: "What’s new" is now for the admin only.
+- Changed: "New in the tree" is now called "Recently added people".
+- Removed: "Go to Mugi Itoo" from the menu. He is first in the list of everyone.
+- Removed: the rule that the surname must be spelled "Itoo". Any spelling is allowed. The check is gone from `t_data.py` and `t_reg.py`.
+- Tests: menu checks in `t_reg.py`, `t_me.py`, `t_new.py`, `t_news.py`, `t_history.py` and `t_links.py` follow the new menu. `pt.py` has a new helper, `open_group`. The Worker is unchanged.
+
 ## v2.11.0: New in the tree (18 December 2026)
 
 - New: the edit window can be moved. Drag its title bar (mouse or finger) to see the page behind it, for example a parent's details. It always stays on top of the page, and the title bar can't be dragged off the screen. It opens in its usual place each time. The grey layer behind it is lighter so the page stays readable. The Worker is unchanged.
