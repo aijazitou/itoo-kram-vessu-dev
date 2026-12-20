@@ -202,11 +202,12 @@ let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
 let adminKey='';try{adminKey=localStorage.getItem(KEY_KEY)||''}catch(e){}
 let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
 const isAdmin=()=>!!token;
-const VERSION='2.11.0'; /* shown at the bottom of the menu: change it at every release */
+const VERSION='2.13.0'; /* shown at the bottom of the menu: change it at every release */
 
 /* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
    A note shows only once VERSION has reached its number. */
 const NEWS=[
+	{v:'2.13.0',date:'20 December 2026',all:['Try the new Family quiz: open “Family quiz” in the menu. It asks ten questions about the family, and you can share your score on WhatsApp.','In “How are we related?” the Kashmiri word now comes first, for example “Petir (father’s brother)”, and a new Swap button switches the two people.','The menu is shorter: there is one “Sign in”, and the admin tools are in “Manage” and “Backup”.']},
 	{v:'2.11.0',date:'18 December 2026',all:['You can now see who was added recently: open “Recently added people” in the menu.']},
 	{v:'2.10.0',date:'15 December 2026',all:['You no longer need to sign in to edit the tree. Open a person, tap Edit and send your change. The admin checks it before it appears.']},
 	{v:'2.9.0',date:'14 December 2026',all:['Add this site to your phone like an app: open the menu (⋮) and tap “Save as an app”. It puts a family tree icon on your home screen so you can open it easily next time, just like any other app.']},
