@@ -16,10 +16,10 @@ As a visitor on a phone:
 - [ ] In the list, each name has a grey line: Parents, Parent, Husband or Wife (nothing if none is known). Long names wrap and nothing scrolls sideways.
 - [ ] On the person page there is no search bar. The search icon in the top bar opens the list with the search box on top. Search finds a person (try part of a name).
 - [ ] No birth year, death year or age is visible anywhere.
-- [ ] The menu shows exactly: Member sign-in, Admin sign-in, How are we related?, What’s new, About this site, then "Version" and the current number.
+- [ ] The menu shows exactly: Sign in, How are we related?, Family quiz, Recently added people, Find myself, About this site, then "Version" and the current number (and "Save as an app" first when it is not installed).
 - [ ] The Edit button is visible. There is no Delete and no photo button in it.
 - [ ] "Share on WhatsApp" opens WhatsApp with the name and link. Tap the link on another phone: the same person opens.
-- [ ] "What’s new" opens, reads well, and its dot goes away and stays away after a reload.
+- [ ] "What’s new" opens, reads well, and its dot goes away and stays away after a reload (admin only).
 
 ## A2. Who are you? (dev site, real phone)
 
@@ -48,6 +48,19 @@ As a visitor on a phone:
 - [ ] While it is moved, tap a Father/Mother/Spouse field: the picker opens on top. Close the edit window and open it again: it is back in its usual place.
 - [ ] On a phone, scrolling the form inside the window still works (only the title bar drags).
 - [ ] Tap outside a picker (the list of people) opened from the edit window: only the picker closes, the edit window stays.
+
+## A5. Family quiz (dev site, real phone, real data)
+
+- [ ] Menu: "Family quiz" opens a window with "Start the quiz". The questions make sense to a family member: read all ten of one round and note any that are confusing, unfair or wrong.
+- [ ] No question shows a year, an age or a place.
+- [ ] The four answers never look alike (no two Ahmads, no Mohd and Mohammad together).
+- [ ] Tap a right answer: green with a tick. Tap a wrong one: red with a cross and the right one is green, with the letter named.
+- [ ] Finish a round: the score, "Share on WhatsApp" opens WhatsApp with the score and the link, "Play again" gives ten different questions.
+- [ ] Play 3 rounds in a row: no question comes twice.
+- [ ] Rename a person (as admin) and wait about two minutes: on a second phone, reload and play until that person comes up (or use a question about their relatives): the new name shows.
+- [ ] Next day: play again. The start screen says "Streak: 2 days in a row". Skip a day: the streak is gone.
+- [ ] Close the tab half way and open the quiz again: it starts from the start screen.
+- [ ] The Kashmiri words in the questions match what the family says.
 
 ## B. Real device and layout (before each release, dev site)
 

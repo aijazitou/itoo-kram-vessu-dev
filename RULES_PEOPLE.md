@@ -69,3 +69,4 @@ The words were given by the owner. They are used in the answer and in the step l
 - Grandfather's brother and sister (either side): Bidibab sund Boi, Bidibab sund Beni. A grandmother's brother, and parents' cousins: English only.
 - Husband Khaandaar, wife Khaandaarin; father-in-law Hehribab, mother-in-law Hash (either side); son-in-law Zaamtur, daughter-in-law Nosh; husband's brother Drui, husband's sister Zaam; wife's brother Hehar, wife's sister Saal; brother's wife Bayikakin, sister's husband Baimi; wife's sister's husband Sajuv; husband's brother's wife Dirikaakin; the parents of a son's wife or a daughter's husband Soni.
 - No word given yet: co-wife (English only).
+- The Family quiz uses the same words (`QZ_WORDS` in `tree.html`, and `MEAN` in `tools/tests/t_quiz.py`, typed again on purpose). When a word is added or changed here, change it in those two places too.

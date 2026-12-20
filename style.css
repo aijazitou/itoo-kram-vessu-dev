@@ -331,3 +331,30 @@ dialog .dbody,dialog .menuitems{flex:1 1 auto;min-height:0;overflow-y:auto;overs
 #histDlg[open]{height:92vh;height:92dvh}
 @media (min-width:900px){#histDlg[open]{height:min(640px,86vh)}}
 .yrs{font-size:.9rem;opacity:.85}
+
+/* ---------- family quiz ---------- */
+#quizDlg .dbody{min-height:0;overscroll-behavior:contain}
+.qz-lead{font-size:1.05rem;margin:4px 0 14px}
+.qz-chip{display:inline-block;margin:0 8px 12px 0;padding:6px 12px;border-radius:99px;background:#FFE9B8;border:1.5px solid var(--sun);font-size:.9rem;font-weight:600;color:#3A1D0D}
+.qz-step{margin:2px 0 8px;font-size:.85rem;font-weight:600;color:var(--soft)}
+.qz-q{margin:0 0 6px;font:700 1.3rem/1.25 var(--display);overflow-wrap:anywhere;outline:0}
+.qz-ctx{margin:0 0 6px;font-size:.9rem;color:var(--soft);white-space:pre-line;overflow-wrap:anywhere}
+.qz-opts{display:grid;gap:10px;margin:14px 0 16px}
+.qz-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;font:inherit;font-size:1.02rem;color:var(--ink)}
+.qz-opt b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--mist);font:700 .95rem var(--display);color:var(--deep-2)}
+.qz-opt span{min-width:0;overflow-wrap:anywhere}
+.qz-opt:not(:disabled):hover{border-color:var(--deep-2)}
+.qz-opt:disabled{color:var(--ink);opacity:1;cursor:default}
+.qz-opt.ok{background:#E6F2E1;border-color:var(--leaf)}
+.qz-opt.ok b{background:var(--leaf);color:#fff}
+.qz-opt.bad{background:#FBE6E3;border-color:var(--danger)}
+.qz-opt.bad b{background:var(--danger);color:#fff}
+#qzFb .rel-ans{font-size:1.02rem;margin:0 0 12px}
+.qz-score{margin:6px 0 4px;font:700 3.4rem/1 var(--display);color:var(--deep-2)}
+.qz-score small{margin-left:8px;font:600 1rem var(--body);color:var(--soft)}
+#qzBody .btn.wide,#qzBody .btn.wa{margin-bottom:12px}
+.qz-h{margin:18px 0 8px;font:700 1.05rem var(--display)}
+.qz-miss{list-style:none;margin:0 0 8px;padding:0}
+.qz-miss li{margin-bottom:10px;padding:10px 12px;background:var(--paper);border-radius:12px;font-size:.92rem;overflow-wrap:anywhere}
+.qz-miss b{display:block;margin-top:2px;color:var(--deep-2)}
+#qzBody .btn.wa{text-decoration:none}
