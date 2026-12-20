@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- New: a “Swap” button in “How are we related?” that switches the first and second person. The answer updates at once.
 - Fixed: in “How are we related?”, typing a name matched the person's own name and also their husband, wife, father or children (for example a wife appeared when her husband was typed). It now matches the person's own name only.
 - Changed: a tap outside Admin sign-in, Member sign-in, Member codes and “How are we related?” no longer closes them, so typed text or a choice is not lost by accident. Their × and Cancel buttons still close them. The menu, Edit menu, pickers, Review, My changes and the two lists still close on a tap outside.
 - New: Kashmiri names in “How are we related?”. The answer shows the Kashmiri word first and the English in brackets, for example “Petir (father’s brother)”, “Pitur Boi (first cousin, father’s brother’s son)” or “Hehribab (wife’s father)”. The step words under the answer too (“Mol (Father)”). Where there is no Kashmiri word (for example second cousins, great-grandchildren, a co-wife) the English is shown as before. The list of words is in `RULES_PEOPLE.md`. The Worker is unchanged.
