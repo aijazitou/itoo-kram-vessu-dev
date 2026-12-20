@@ -49,14 +49,6 @@ As a visitor on a phone:
 - [ ] On a phone, scrolling the form inside the window still works (only the title bar drags).
 - [ ] Tap outside a picker (the list of people) opened from the edit window: only the picker closes, the edit window stays.
 
-## A5. Invite a relative (dev site, two real phones)
-
-- [ ] On a person page, the second green button reads "Ask <first name> to check this page" and fits on one line or wraps neatly on a small phone.
-- [ ] Tap it: WhatsApp opens with the message and the link. Send it to the second phone.
-- [ ] On the second phone, tap the link: the person opens and "Is this you?" asks. Tap Yes: close the browser, open the site again: it opens on that person. The leaf button goes to them.
-- [ ] Do it again with No: nothing changes, and the usual "Who are you?" is asked on a later visit without a link.
-- [ ] On a person who has passed away the button says "Ask the family to check this page" and the link opens the page with no question.
-
 ## B. Real device and layout (before each release, dev site)
 
 - [ ] Phone: the page fits the width, long names wrap, the bio wraps, buttons are easy to tap.

@@ -316,9 +316,6 @@ dialog form{display:flex;flex-direction:column;max-height:92dvh}
 /* share buttons: WhatsApp green, dark enough for white text */
 .btn.wa,.btn.wa:visited{display:flex;align-items:center;justify-content:center;gap:10px;background:#128C7E;border-color:#128C7E;color:#fff}
 .btn.wa:hover{background:#0F7A6E}
-.btn.wa.alt,.btn.wa.alt:visited{background:#fff;color:#0F7A6E}
-.btn.wa.alt:hover{background:#E8F5F3}
-.sharebar .btn+.btn{margin-top:10px}
 
 /* every window scrolls inside itself */
 dialog[open]{display:flex;flex-direction:column}
