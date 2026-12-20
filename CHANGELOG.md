@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+## v2.12.0: Kashmiri kinship names and menu tidy-up (20 December 2026)
+
 - New: a “Swap” button in “How are we related?” that switches the first and second person. The answer updates at once.
 - Fixed: in “How are we related?”, typing a name matched the person's own name and also their husband, wife, father or children (for example a wife appeared when her husband was typed). It now matches the person's own name only.
 - Changed: a tap outside Admin sign-in, Member sign-in, Member codes and “How are we related?” no longer closes them, so typed text or a choice is not lost by accident. Their × and Cancel buttons still close them. The menu, Edit menu, pickers, Review, My changes and the two lists still close on a tap outside.
