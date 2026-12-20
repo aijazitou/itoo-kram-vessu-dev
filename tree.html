@@ -1456,7 +1456,7 @@ qEl.addEventListener('input',()=>renderList(curId()));
 addEventListener('hashchange',route);
 addEventListener('resize',alignKids);
 addEventListener('resize',()=>{ if(isWide()&&!curId()) route() });
-[menu,adminDlg,memberDlg,reviewDlg,codesDlg,histDlg,pk,em].forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close() })); /* tap outside to close */
+[menu,reviewDlg,histDlg,pk,em].forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close() })); /* tap outside to close. Not the sign-in windows, Member codes and How are we related?: they hold typed text or a choice, so only their buttons close them */
 /* the edit window never closes by a tap outside or by Esc: only Save, Send for approval, Cancel or Delete close it, so typed text is not lost by accident */
 ed.addEventListener('cancel',e=>e.preventDefault());
 /* the edit window can be moved by dragging its title bar (mouse, finger or pen). It is a modal dialog, so it always stays above the page and above the pickers opened from it, and it can't be dragged out of reach: the title bar always stays on screen */
@@ -1587,12 +1587,12 @@ function openRelation(a,b){setRel(0,a);setRel(1,b);showRelation();menu.close();r
   $id('rel'+i).oninput=e=>{
     relPick[i]='';showRelation();
     const words=e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits=words.length?P.filter(p=>words.every(w=>(p.name+' '+childOf(p)).toLowerCase().includes(w))).slice(0,6):[];
+    const hits=words.length?P.filter(p=>words.every(w=>p.name.toLowerCase().includes(w))).slice(0,6):[];
     $id('relList'+i).innerHTML=hits.map(p=>`<button type="button" data-pick="${esc(p.id)}"><b>${esc(p.name)}</b><span>${esc(childOf(p))}</span></button>`).join('')||(words.length?'<p class="linknote">No one found.</p>':'');
   };
 });
 relDlg.onclick=e=>{
-  if(e.target===relDlg||e.target.closest('[data-close]'))return relDlg.close();
+  if(e.target.closest('[data-close]'))return relDlg.close();
   const pick=e.target.closest('[data-pick]'), to=e.target.closest('[data-go]');
   if(pick){setRel(+pick.parentNode.id.slice(-1),pick.dataset.pick);showRelation()}
   if(to){relDlg.close();go(to.dataset.go)}
