@@ -240,8 +240,13 @@ dialog form{display:flex;flex-direction:column;max-height:92dvh}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- edit button and menu (v2.4.0) ---------- */
+.actions{display:flex;flex-direction:column;gap:10px;margin:6px 0 40px}
+.actions>div{margin:0}
+.quizbar .btn{width:100%}
+.btn.quiz{background:var(--sun);color:var(--ink)}
+.btn.quiz:hover{background:#E3922A}
 .editbar{margin:6px 0 10px}
-.sharebar{margin:6px 0 40px}
+.sharebar{margin:0}
 .sharebar .btn{width:100%;text-decoration:none}
 .editbar .btn{width:100%}
 #editMenu[open]{display:flex;flex-direction:column}

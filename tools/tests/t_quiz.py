@@ -336,6 +336,33 @@ with sync_playwright() as pw:
     # the dev and live copies keep their own memory
     ck('the quiz memory key is built from MEMBER_KEY',MEMBER_KEY+'-quiz'==QK and QK!='itoo-member-quiz' or not MEMBER_KEY.startswith('itoo-dev'))
 
+    # ================= the Family quiz button on the person page =================
+    for size,n in ((PH,'phone'),(LP,'laptop')):
+        w=World();ctx,p=newpage(b,w,size);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
+        order=p.evaluate("[...document.querySelectorAll('.sheet .actions > div')].map(d=>d.className.split(' ')[0])")
+        ck(n+' person page buttons are in the order Family quiz, Share on WhatsApp, Edit',order==['quizbar','sharebar','editbar'],order)
+        txt=p.evaluate("[...document.querySelectorAll('.sheet .actions .btn')].map(e=>e.textContent.trim())")
+        ck(n+' the three buttons say what they do',txt==['Family quiz','Share on WhatsApp','Edit'],txt)
+        tops=p.evaluate("[...document.querySelectorAll('.sheet .actions .btn')].map(e=>e.getBoundingClientRect().top)")
+        ck(n+' they sit one under the other, in that order',tops==sorted(tops) and len(set(tops))==3,tops)
+        ck(n+' they sit below the bio',p.evaluate("document.querySelector('.bio').getBoundingClientRect().bottom<=document.querySelector('.quizbar .btn').getBoundingClientRect().top"))
+        ck(n+' the three buttons are equally wide and easy to tap (44 px or more)',p.evaluate("(b=>b.every(e=>e.getBoundingClientRect().height>=44)&&new Set(b.map(e=>Math.round(e.getBoundingClientRect().width))).size===1)([...document.querySelectorAll('.sheet .actions .btn')])"))
+        ck(n+' the page does not scroll sideways',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        p.evaluate("document.querySelector('.quizbar').scrollIntoView()");p.screenshot(path=OUT+'/quiz_buttons_%s.png'%n)
+        p.click('.quizbar .btn');p.wait_for_selector('#quizDlg[open]');p.wait_for_selector('#qzGo')
+        ck(n+' the Family quiz button opens the quiz at its start screen',p.inner_text('#qzTitle')=='Family quiz' and p.inner_text('#qzGo')=='Start the quiz')
+        p.click('#qzGo');p.wait_for_selector('.qz-opt');p.click('#quizDlg [data-close]');p.wait_for_timeout(150)
+        ck(n+' closing the quiz leaves the same person page open',p.evaluate("location.hash")=='#/p/p109' or p.evaluate("location.hash")=='',p.evaluate("location.hash"))
+        goto(p,'p10');ck(n+' every person page has the three buttons',p.evaluate("document.querySelectorAll('.sheet .actions .btn').length")==3)
+        ck(n+' no errors',not errs(p),errs(p));ctx.close()
+    for kw,label in (({'member':True},'member'),({'admin':True},'admin')):
+        w=World();ctx,p=newpage(b,w,PH,**kw);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
+        ck(label+' sees the same three buttons in the same order',p.evaluate("[...document.querySelectorAll('.sheet .actions .btn')].map(e=>e.textContent.trim())")==['Family quiz','Share on WhatsApp','Edit'])
+        ctx.close()
+    w=World();ctx,p=newpage(b,w,PH,patch=lambda h:re.sub(r"WORKER_URL='[^']*'","WORKER_URL=''",h));p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
+    ck('with suggestions switched off: Family quiz and Share stay, Edit is hidden, no gap left',p.evaluate("[...document.querySelectorAll('.sheet .actions .btn')].filter(e=>e.offsetParent!==null).map(e=>e.textContent.trim())")==['Family quiz','Share on WhatsApp'])
+    p.click('.quizbar .btn');p.wait_for_selector('#quizDlg[open]');ck('the quiz still opens when suggestions are off',p.is_visible('#qzGo'));ctx.close()
+
     # ================= a small or odd tree: no crash =================
     w=fx_world();ctx,p=fx_page(b,w);open_quiz(p);p.click('#qzGo');p.wait_for_timeout(500)
     msg=p.inner_text('#qzBody')

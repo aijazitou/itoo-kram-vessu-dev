@@ -17,7 +17,8 @@ As a visitor on a phone:
 - [ ] On the person page there is no search bar. The search icon in the top bar opens the list with the search box on top. Search finds a person (try part of a name).
 - [ ] No birth year, death year or age is visible anywhere.
 - [ ] The menu shows exactly: Sign in, How are we related?, Family quiz, Recently added people, Find myself, About this site, then "Version" and the current number (and "Save as an app" first when it is not installed).
-- [ ] The Edit button is visible. There is no Delete and no photo button in it.
+- [ ] Under the bio there are three buttons in this order: Family quiz (gold), Share on WhatsApp (green), Edit (blue). The Edit button opens a menu with no Delete and no photo button.
+- [ ] "Family quiz" on a person's page opens the quiz, and closing it returns to the same person.
 - [ ] "Share on WhatsApp" opens WhatsApp with the name and link. Tap the link on another phone: the same person opens.
 - [ ] "What’s new" opens, reads well, and its dot goes away and stays away after a reload (admin only).
 
