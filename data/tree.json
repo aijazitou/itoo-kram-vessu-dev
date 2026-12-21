@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-21T10:27:57.010Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-21T10:28:47.039Z",
 "people":[
 {"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null},
@@ -237,7 +237,7 @@
 {"id":"aafiya-738c","name":"Aafiya Yousuf","g":"f","born":1989,"died":null,"deceased":false,"parents":["p42","shameema-akhter-z9jm"],"spouses":["raja-adil-hussain-bhat-gqb1"],"bio":"","photo":null},
 {"id":"fiaz-un-nissa-btsy","name":"Faiz Un Nissa","g":"f","born":1995,"died":null,"deceased":false,"parents":["p42","shameema-akhter-z9jm"],"spouses":["dr-bhat-ubran-z2ga"],"bio":"Dr Faiz Un Nissa is a dentish from GDC Srinagar. She is married in Mattan to Dr Bhat Ubran, also a dentist.","photo":null},
 {"id":"yasir-yousif-z2qt","name":"Yasir Yousuf Yetoo","g":"m","born":1997,"died":null,"deceased":false,"parents":["p42","shameema-akhter-z9jm"],"spouses":["misba-maqbool-drv4"],"bio":"","photo":null},
-{"id":"manzoor-a-itoo-e2jy","name":"Manzoor Ahmad Itoo","g":"m","born":1979,"died":null,"deceased":false,"parents":["ab-ahad-itoo-fst7","haleema-begum-173l"],"spouses":[],"bio":"Manzoor Ahmad was born in Tonjli Dooru. He is adopted son of Abdul Ahad Itoo.","photo":null,"birth":["sara-begum-5f83"]},
+{"id":"manzoor-a-itoo-e2jy","name":"Manzoor Ahmad Itoo","g":"m","born":1979,"died":null,"deceased":false,"parents":["ab-ahad-itoo-fst7","haleema-begum-173l"],"spouses":[],"bio":"Manzoor Ahmad was born in Tonjli Dooru. He is adopted son of Abdul Ahad Itoo.","photo":null,"birth":["mohd-yousuf-lone-0o61","sara-begum-5f83"]},
 {"id":"haleema-begum-173l","name":"Haleema Begum","g":"f","born":1954,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":["ab-ahad-itoo-fst7"],"bio":"Haleema Begum was married to her cousin Ab Ahad Itoo S/O Ami Kak.","photo":null},
 {"id":"saida-begum-4yxj","name":"Saida Begum","g":"f","born":1958,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":[],"bio":"Resides in Qaimoh Kulgam","photo":null},
 {"id":"mubeena-begum-7jz0","name":"Mubeena Begum","g":"f","born":1960,"died":null,"deceased":false,"parents":["p126"],"spouses":[],"bio":"","photo":null},
