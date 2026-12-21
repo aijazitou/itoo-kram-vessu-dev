@@ -565,7 +565,7 @@ function treeHTML(p,par,sps,sib,ch){
   const col=html=>`<div class="ft-col">${html}<i></i></div>`;
   const raised=par.length?col(apart?`<div class="ft-row">${par.map(bare).join('')}</div>`:couple(par.map(bare).join(link))):'';
   const birthBox=born.length?col(`<div class="ft-birth"><div class="ft-row">${born.map(bare).join('')}</div><small>Birth parents</small></div>`):'';
-  const two=born.length?`<div class="ft-two">${raised}${birthBox}</div><span class="ft-stem"></span>`:'';
+  const two=born.length?`<div class="ft-two">${birthBox}${raised}</div><span class="ft-stem"></span>`:'';
   const kidsRow=ch.length?`<div class="ft-kids"><span class="ft-stem"></span><div class="ft-row">${ch.map(item).join('')}</div></div>`:'';
   return `<div class="ftwrap" id="ftwrap"><div class="ft"><div class="ft-top">${two||parents}<div class="ft-row">${older.map(item).join('')}${unit}${younger.map(item).join('')}</div></div>${kidsRow}</div></div>`;
 }
@@ -648,10 +648,13 @@ function openEditor({id=null,prefill={},ctx=null,title}){
   const d=cur?{...cur}:{name:'',g:'m',born:null,died:null,deceased:false,bio:'',photo:null,parents:[],spouses:[],...prefill};
   const blocked=new Set([id].filter(Boolean)); if(id) descendants(id).forEach(x=>blocked.add(x));
   const hideSp=!!(ctx&&ctx.hideSpouses), hidePar=!!(ctx&&ctx.hideParents);
+  /* adopted (admin form): Father and Mother are the birth parents; the adoptive pair has its own rows. Stored data: parents = adoptive, birth = birth parents */
+  const adopted=!asMember&&!!id&&!hidePar&&!!d.birth?.length;
+  const byG=(list,g)=>(list||[]).find(x=>BY[x]?.g===g)||'';
   FORM={id,ctx,photo:d.photo||null,
-    fa:d.parents.find(x=>BY[x]?.g==='m')||'', mo:d.parents.find(x=>BY[x]?.g==='f')||'',
+    fa:byG(adopted?d.birth:d.parents,'m'), mo:byG(adopted?d.birth:d.parents,'f'),
     sp:d.spouses.filter(x=>BY[x]),apart:!!d.apart,
-    bfa:(d.birth||[]).find(x=>BY[x]?.g==='m')||'', bmo:(d.birth||[]).find(x=>BY[x]?.g==='f')||''};
+    afa:adopted?byG(d.parents,'m'):'', amo:adopted?byG(d.parents,'f'):''};
   ed.innerHTML=`<form novalidate>
     <div class="dhead"><h2 id="edTitle">${esc(title||(id?'Edit '+cur.name:'Add a person'))}</h2><button class="dclose" type="button" data-close aria-label="Close without saving">×</button></div>
     <div class="dbody">
@@ -719,10 +722,10 @@ function openEditor({id=null,prefill={},ctx=null,title}){
     $('#fMo').closest('.fld').insertAdjacentHTML('afterend','<label class="fld" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="fApart" style="width:auto;flex:none"><span>Father and mother are divorced</span></label>');
     const row=(k,label)=>`<div class="fld"><span class="lbl">${label} (only if adopted)</span><div class="pkf"><button class="pkbtn" type="button" id="${k}"></button><button class="x" type="button" id="${k}X" aria-label="Remove">×</button></div></div>`;
     if(id){
-      $('#fApart').closest('.fld').insertAdjacentHTML('afterend',row('bfa','Birth father')+row('bmo','Birth mother'));
-      [['bfa','m','father'],['bmo','f','mother']].forEach(([k,g,w])=>{
+      $('#fApart').closest('.fld').insertAdjacentHTML('afterend',row('afa','Adoptive father')+row('amo','Adoptive mother'));
+      [['afa','m','father','amo'],['amo','f','mother','afa']].forEach(([k,g,w,other])=>{
         const show=()=>{$('#'+k).innerHTML=FORM[k]?pLabel(FORM[k]):'<span class="ph">Not listed. Tap to choose.</span>';$('#'+k+'X').hidden=!FORM[k]};
-        $('#'+k).onclick=()=>openPicker({title:'Choose the birth '+w,people:P.filter(p=>p.g===g&&!blocked.has(p.id)&&p.id!==FORM.fa&&p.id!==FORM.mo),empty:'',onPick:q=>{FORM[k]=q.id;show()}});
+        $('#'+k).onclick=()=>openPicker({title:'Choose the adoptive '+w,people:P.filter(p=>p.g===g&&!blocked.has(p.id)&&p.id!==FORM.fa&&p.id!==FORM.mo&&(FORM.apart||!FORM[other]||BY[FORM[other]]?.spouses.includes(p.id))),empty:'',onPick:q=>{FORM[k]=q.id;show()}});
         $('#'+k+'X').onclick=()=>{FORM[k]='';show()};show();
       });
     }
@@ -742,7 +745,7 @@ function openEditor({id=null,prefill={},ctx=null,title}){
     $('#fFaX').onclick=()=>{FORM.fa='';draw()};
     $('#fMoX').onclick=()=>{FORM.mo='';draw()};
   }
-  const spPeople=skip=>spouseCands({id,g:curG(),parents:[FORM.fa,FORM.mo].filter(Boolean),have:FORM.sp.filter((_,i)=>i!==skip)});
+  const spPeople=skip=>spouseCands({id,g:curG(),parents:[FORM.fa,FORM.mo,FORM.afa,FORM.amo].filter(Boolean),have:FORM.sp.filter((_,i)=>i!==skip)});
   if($('#spAdd')){
     $('#spAdd').onclick=()=>openPicker({title:'Choose a spouse',nameOnly:true,people:spPeople(-1),onPick:q=>{FORM.sp.push(q.id);draw()}});
     $('#spList').onclick=e=>{
@@ -789,8 +792,10 @@ function submitForm(){
   if(born!=null&&died!=null&&died<born){err('The year of death can’t be before the year of birth.');$('#fDied').focus();return}
   const spouses=[...new Set(FORM.sp)].filter(x=>BY[x]);
   const fa=FORM.fa, mo=FORM.mo;
+  const own=[fa,mo].filter(Boolean), adopt=[FORM.afa,FORM.amo].filter(Boolean);
+  if(adopt.length&&!own.length){err('Choose the birth father or mother first, then the adoptive parents.');return}
   const data={name,g:ed.querySelector('input[name=g]:checked').value,born,died,deceased:gone_,bio:$('#fBio').value.trim(),photo:FORM.photo,
-              parents:[fa,mo].filter(Boolean),spouses,...(isAdmin()&&!FORM.ctx?.hideParents?{apart:FORM.apart,birth:[FORM.bfa,FORM.bmo].filter(Boolean)}:{})};
+              parents:adopt.length?adopt:own,spouses,...(isAdmin()&&!FORM.ctx?.hideParents?{apart:FORM.apart,birth:adopt.length?own:[]}:{})};
   const lp=linkProblem(data,FORM.id);if(lp){err(lp);return}
   if(!isConnected(data,FORM.id,FORM.ctx)){err(NOT_CONNECTED);{const f=$('#fFa');if(f)f.focus()}return}
   if(!isAdmin()){sendProposal(data,err);return}
