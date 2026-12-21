@@ -445,6 +445,13 @@ const famOf=p=>[...p.parents,...(p.birth||[])];   /* both families, for the marr
 const siblings=p=>P.filter(o=>o.id!==p.id&&o.parents.some(x=>p.parents.includes(x)));
 const gone=p=>p.deceased;
 const age=p=>{ if(p.born==null) return null; const end=gone(p)?p.died:THIS_YEAR; return end==null?null:end-p.born };
+/* brothers and sisters drawn on a person's page. An adopted person, or a child of divorced parents, stands apart: their own page shows only those with exactly the same parents (none if adopted), and they join another page's row only if they share every parent shown there */
+const rowSibs=p=>siblings(p).filter(o=>{
+  if(p.birth)return false;
+  const all=p.parents.every(x=>o.parents.includes(x));
+  if(p.apart)return all&&o.parents.length===p.parents.length;
+  return !o.apart||all;
+});
 /* birth year and age are stored (they order the list and siblings) but never shown */
 const years=p=>gone(p)?(p.died!=null?`Died ${p.died}`:'Passed away'):'';
 const first=p=>p.name.split(' ')[0];
@@ -553,11 +560,12 @@ function treeHTML(p,par,sps,sib,ch){
   const older=sib.filter(x=>byBorn(x,p)<0), younger=sib.filter(x=>byBorn(x,p)>=0);
   const item=x=>`<div class="ft-item">${fnode(x,false,(x.birth||[]).includes(p.id)?'Born to them':'')}</div>`;
   const born=(p.birth||[]).map(i=>BY[i]).filter(Boolean);
-  /* adopted: only the parents who raised the person join the brothers and sisters line. Birth parents sit beside them, with no line and the person's name; no Father or Mother tags */
+  /* adopted: the two sets of parents side by side, same height, each with its own line down; no Father or Mother tags */
   const bare=x=>fnode(x);
-  const raised=par.length?`<div class="ft-raised">${apart?`<div class="ft-row">${par.map(bare).join('')}</div>`:couple(par.map(bare).join(link))}</div>`:'';
-  const birthBox=born.length?`<div class="ft-birth"><div class="ft-row">${born.map(bare).join('')}</div><small>Birth parents of ${esc(p.name)}</small></div>`:'';
-  const two=born.length?`<div class="ft-two${par.length?'':' solo'}">${raised}${birthBox}</div>${par.length?'<span class="ft-stem"></span>':''}`:'';
+  const col=html=>`<div class="ft-col">${html}<i></i></div>`;
+  const raised=par.length?col(apart?`<div class="ft-row">${par.map(bare).join('')}</div>`:couple(par.map(bare).join(link))):'';
+  const birthBox=born.length?col(`<div class="ft-birth"><div class="ft-row">${born.map(bare).join('')}</div><small>Birth parents</small></div>`):'';
+  const two=born.length?`<div class="ft-two">${raised}${birthBox}</div><span class="ft-stem"></span>`:'';
   const kidsRow=ch.length?`<div class="ft-kids"><span class="ft-stem"></span><div class="ft-row">${ch.map(item).join('')}</div></div>`:'';
   return `<div class="ftwrap" id="ftwrap"><div class="ft"><div class="ft-top">${two||parents}<div class="ft-row">${older.map(item).join('')}${unit}${younger.map(item).join('')}</div></div>${kidsRow}</div></div>`;
 }
@@ -579,7 +587,7 @@ const shareURL=p=>'https://wa.me/?text='+encodeURIComponent(p.name+' in the Qom-
 function renderPerson(p){
   const par=p.parents.map(i=>BY[i]).filter(Boolean);
   const sps=p.spouses.map(i=>BY[i]).filter(Boolean);
-  const ch=kids(p.id).sort(byBorn), sib=siblings(p).sort(byBorn);
+  const ch=kids(p.id).sort(byBorn), sib=rowSibs(p).sort(byBorn);
   const bioHTML=p.bio?`<p>${esc(p.bio)}</p>`:`<p class="none">No bio has been written for ${esc(p.name)} yet.</p>`;
   return `
   <div class="hero">
@@ -1353,7 +1361,7 @@ function openPicker(o){
 }
 const pkMatches=()=>{
   const q=pkQ.value.trim().toLowerCase();
-  const hit=p=>{if(!q)return true;if(PK.nameOnly)return p.name.toLowerCase().includes(q);const f=fatherOf(p);return p.name.toLowerCase().includes(q)||(!!f&&f.name.toLowerCase().includes(q))};
+  const hit=p=>{if(!q)return true;return p.name.toLowerCase().includes(q)};
   return PK.people.filter(hit).sort((a,b)=>a.name.localeCompare(b.name)||relText(a).localeCompare(relText(b))).slice(0,150);
 };
 /* the buttons under a list where several people can be ticked */

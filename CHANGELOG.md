@@ -5,7 +5,8 @@ All notable changes are listed here, newest first.
 ## Unreleased
 
 - New: adoption. In Edit, the admin can add an optional birth father and birth mother. The person's page shows them in a "Birth parents" box beside the parents; their pages show the child as "Born to them". Close family by birth can't be linked as spouses. Worker unchanged.
-- Adoption: the birth parents box no longer joins the brothers and sisters line. It has a dashed border, no line, and says whose birth parents they are.
+- An adopted person's page shows no brothers or sisters; a child of divorced parents shows only those with the same two parents. Open a parent to see the others.
+- Every search box now matches only the person's own name, not the father's.
 - New: a child of divorced parents can have both listed (admin: Edit, tick "Father and mother are divorced"). The child's page shows both without the gold frame, neither parent's page shows the other, and "How are we related?" never links them through the child. Worker unchanged.
 
 ## v2.13.0: Family quiz (20 December 2026)

@@ -6,7 +6,7 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 
 - The only ways to add someone are Add spouse and Add son or daughter in the Edit menu. They fill in the family links automatically. Spouse links are always two-way.
 - There is no "Add parent", no "Add brother or sister" and no "+ Add a person" button. A father or mother is never added as a new person.
-- Both open one search box. Typing matches any part of a name. In the spouse lists (Add spouse and the Spouses field of the Edit form) only the person's own name is matched, never the father's. In the other lists (Add offspring, Father, Mother) the father's name is matched too. Each person is listed with "Son of …" or "Daughter of …" (a person with no parents listed shows "Wife of …" or "Husband of …"). No birth years or places are shown.
+- Both open one search box. Typing matches any part of a name. In every list only the person's own name is matched, never the father's. Each person is listed with "Son of …" or "Daughter of …" (a person with no parents listed shows "Wife of …" or "Husband of …"). No birth years or places are shown.
 - Tapping a person already in the tree links them at once, without asking for a name or a year of birth. The last button, "+ Add '<typed name>' as a new person", opens the full form with the name filled in. A new person still needs a year of birth.
 - Spouse list hides: the person, all their ancestors and descendants, their brothers and sisters, their current spouses, and people of the same gender. There is no warning for cousins: marriage between cousins is allowed. A new spouse can be from another family. A new spouse's own parents, brothers and sisters can never be added: they appear only through the spouse link.
 - Choosing a spouse who already has a spouse, or for a person who already has one, asks for confirmation before adding an additional spouse.
@@ -18,6 +18,7 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 - Members and guests can link people too. This is sent as a "link" suggestion (no year needed). The admin approves it, and every rule is checked again against the current tree. A link that points to someone who is no longer in the tree can't be approved.
 - Adoption: Father and Mother are the parents who raised the person. `birth` holds the birth father and mother, each optional, set by the admin only. "How are we related?" follows Father and Mother; the marriage rule uses both families.
 
+- Person page: an adopted person is shown with both sets of parents and no brothers or sisters. A child of divorced parents is shown only with those who have exactly the same parents. Either one appears on a brother's or sister's page only if they share every parent shown there.
 - Exception (divorced parents): the admin may tick "Father and mother are divorced" on the child (`apart: true`). Both parents are then listed without being spouses, shown with grey lines and no gold frame. The list of everyone names both, as for any child.
 
 ## Date added
