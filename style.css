@@ -364,19 +364,15 @@ dialog .dbody,dialog .menuitems{flex:1 1 auto;min-height:0;overflow-y:auto;overs
 .qz-miss b{display:block;margin-top:2px;color:var(--deep-2)}
 #qzBody .btn.wa{text-decoration:none}
 
-/* adopted: parents and birth parents side by side, same height, each with a line down */
-.ft-two{display:flex;justify-content:center;align-items:stretch}
-.ft-col{display:flex;flex-direction:column;align-items:stretch;padding:0 3px}
-.ft-col>div{flex:1}
+/* adopted: parents centred over the brothers and sisters line; birth parents beside them, dashed, with no line */
+.ft-two{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch}
+.ft-raised{grid-column:2;display:flex;flex-direction:column}
+.ft-raised>div{flex:1}
 .ft-two .ft-node{width:72px}
 .ft-two .ft-link{width:14px}
-.ft-birth{display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:#fff;border:2px solid var(--line);border-radius:20px;padding:0 4px 2px}
+.ft-birth{grid-column:3;justify-self:start;margin-left:14px;min-width:116px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:#fff;border:2px dashed var(--line);border-radius:20px;padding:0 6px 4px}
 .ft-birth .ft-node{padding-top:6px;padding-bottom:2px}
-.ft-birth small{font-size:.68rem;line-height:1.2;white-space:nowrap;opacity:.7}
-.ft-col>i{display:block;height:12px;position:relative}
-.ft-two>.ft-col:not(:only-child)>i::before{content:"";position:absolute;left:50%;top:0;height:100%;border-left:3px solid var(--line)}
-.ft-two>.ft-col:not(:only-child)>i::after{content:"";position:absolute;bottom:0;border-bottom:3px solid var(--line)}
-.ft-two>.ft-col:first-child:not(:only-child)>i::after{left:50%;right:-3px}
-.ft-two>.ft-col:last-child:not(:only-child)>i::after{left:-3px;right:50%}
-.ft-two>.ft-col:only-child>i{display:none}
+.ft-birth small{width:0;min-width:100%;font-size:.68rem;line-height:1.2;text-align:center;opacity:.7;overflow-wrap:anywhere}
+.ft-two.solo{display:flex;justify-content:center;margin-bottom:8px}
+.ft-two.solo .ft-birth{margin-left:0}
 .ft-two .ft-node .n{-webkit-line-clamp:3}
