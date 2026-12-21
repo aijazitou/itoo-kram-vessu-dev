@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-21T10:24:58.449Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-21T10:25:11.066Z",
 "people":[
 {"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null},
@@ -229,7 +229,7 @@
 {"id":"p236","name":"Gulshana Begum","g":"f","born":1970,"died":null,"deceased":false,"parents":["p231"],"spouses":[],"bio":"","photo":null},
 {"id":"zaira-yousuf-ybk1","name":"Zaira Yousuf","g":"f","born":null,"died":null,"deceased":false,"parents":["p26","p73"],"spouses":[],"bio":"I live in vessu and I'm still studying","photo":null},
 {"id":"shahid-yousuf-48ue","name":"Shahid Yousuf","g":"m","born":null,"died":null,"deceased":false,"parents":["p26","p73"],"spouses":[],"bio":"I live in Vessu and work in the radiology department.","photo":null},
-{"id":"ab-ahad-itoo-fst7","name":"Abdul Ahad Itoo","g":"m","born":1942,"died":2018,"deceased":true,"parents":["p124","p122"],"spouses":[],"bio":"Commonly called Ahad Kak. He was a teacher.\n\nAhad Kak adopted Manzoor Ahmad.","photo":null},
+{"id":"ab-ahad-itoo-fst7","name":"Abdul Ahad Itoo","g":"m","born":1942,"died":2018,"deceased":true,"parents":["p124","p122"],"spouses":["haleema-begum-173l"],"bio":"Commonly called Ahad Kak. He was a teacher.\n\nAhad Kak adopted Manzoor Ahmad.","photo":null},
 {"id":"gousia-sb0e","name":"Gousia","g":"f","born":1992,"died":null,"deceased":false,"parents":["p68","p25"],"spouses":["p7"],"bio":"","photo":null},
 {"id":"rayaan-rasool-yetoo-1110","name":"Ryan Rasool Yetoo","g":"m","born":2025,"died":null,"deceased":false,"parents":["p7","gousia-sb0e"],"spouses":[],"bio":"","photo":null},
 {"id":"gh-mohd-itoo-6sp5","name":"Gul Mohd Itoo","g":"m","born":1942,"died":null,"deceased":true,"parents":["p116"],"spouses":[],"bio":"","photo":null},
@@ -238,7 +238,7 @@
 {"id":"fiaz-un-nissa-btsy","name":"Faiz Un Nissa","g":"f","born":1995,"died":null,"deceased":false,"parents":["p42","shameema-akhter-z9jm"],"spouses":["dr-bhat-ubran-z2ga"],"bio":"Dr Faiz Un Nissa is a dentish from GDC Srinagar. She is married in Mattan to Dr Bhat Ubran, also a dentist.","photo":null},
 {"id":"yasir-yousif-z2qt","name":"Yasir Yousuf Yetoo","g":"m","born":1997,"died":null,"deceased":false,"parents":["p42","shameema-akhter-z9jm"],"spouses":["misba-maqbool-drv4"],"bio":"","photo":null},
 {"id":"manzoor-a-itoo-e2jy","name":"Manzoor Ahmad Itoo","g":"m","born":1979,"died":null,"deceased":false,"parents":["ab-ahad-itoo-fst7"],"spouses":[],"bio":"Manzoor Ahmad was born in Tonjli Dooru. He is adopted son of Abdul Ahad Itoo.","photo":null},
-{"id":"haleema-begum-173l","name":"Haleema Begum","g":"f","born":1954,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":[],"bio":"Haleema Begum was married to her cousin Ab Ahad Itoo S/O Ami Kak.","photo":null},
+{"id":"haleema-begum-173l","name":"Haleema Begum","g":"f","born":1954,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":["ab-ahad-itoo-fst7"],"bio":"Haleema Begum was married to her cousin Ab Ahad Itoo S/O Ami Kak.","photo":null},
 {"id":"saida-begum-4yxj","name":"Saida Begum","g":"f","born":1958,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":[],"bio":"Resides in Qaimoh Kulgam","photo":null},
 {"id":"mubeena-begum-7jz0","name":"Mubeena Begum","g":"f","born":1960,"died":null,"deceased":false,"parents":["p126"],"spouses":[],"bio":"","photo":null},
 {"id":"mubeena-begum-4vla","name":"Mubeena Begum","g":"f","born":1961,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":[],"bio":"","photo":null},
