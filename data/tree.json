@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-21T08:06:58.411Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-21T08:07:45.886Z",
 "people":[
 {"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null},
@@ -186,7 +186,7 @@
 {"id":"p193","name":"Ramzan Itoo","g":"m","born":1855,"died":null,"deceased":true,"parents":["p106"],"spouses":[],"bio":"Son of Lassu.","photo":null},
 {"id":"p194","name":"Mohi-ud-din Itoo","g":"m","born":1884,"died":null,"deceased":true,"parents":["p193"],"spouses":[],"bio":"","photo":null},
 {"id":"p195","name":"Gafar Itoo","g":"m","born":1885,"died":null,"deceased":true,"parents":["p193"],"spouses":[],"bio":"","photo":null},
-{"id":"p196","name":"Qudoos Itoo","g":"m","born":1882,"died":null,"deceased":true,"parents":["p193"],"spouses":[],"bio":"","photo":null},
+{"id":"p196","name":"Abdul Qudoos Itoo","g":"m","born":1882,"died":null,"deceased":true,"parents":["p193"],"spouses":[],"bio":"","photo":null},
 {"id":"p197","name":"Aziz Itoo","g":"m","born":1880,"died":null,"deceased":true,"parents":["p193"],"spouses":[],"bio":"Nambardar.","photo":null},
 {"id":"p198","name":"Ahad Itoo","g":"m","born":1910,"died":null,"deceased":true,"parents":["p194"],"spouses":[],"bio":"Died young. He was a patwari.","photo":null},
 {"id":"p199","name":"Rehman Itoo","g":"m","born":null,"died":null,"deceased":false,"parents":["p208"],"spouses":[],"bio":"Adopted by Mohi-ud-din. Born to Qadir (son of Aziz).","photo":null},
