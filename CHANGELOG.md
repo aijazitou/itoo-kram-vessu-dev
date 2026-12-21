@@ -2,6 +2,10 @@
 
 All notable changes are listed here, newest first.
 
+## Unreleased
+
+- New: a child of divorced parents can have both listed (admin: Edit, tick "Father and mother are divorced"). The child's page shows both without the gold frame, neither parent's page shows the other, and "How are we related?" never links them through the child. Worker unchanged.
+
 ## v2.13.0: Family quiz (20 December 2026)
 
 - New: "Family quiz" in the menu, for everyone. Ten questions about the family, four answers each (A to D) and one right answer. After each answer it shows right or wrong and why, and at the end the score, a "Share on WhatsApp" button, "Play again" and the questions you missed. A streak (days in a row) and your best score are kept in your browser. Questions are made from the tree, so a renamed or added person shows in the next round, and the last 300 questions asked are left out so they do not come back soon. Kinds of question: who is someone’s father, mother, brother, sister, son, daughter, grandfather, Petir, Pof, Maam, Maas, cousin, nephew or niece, grandchild or husband or wife; what someone is to someone (the answers are Kashmiri words); what a Kashmiri word means; how many people have a name as a middle or first name; how many children, sons, daughters, brothers, sisters or wives someone has; how many people are in the tree; who has the most children; which generation someone is in; who is at the top of the tree; which of four is not a son or daughter of someone. Answers that could be mixed up (the same or similar first names, two people with the same full name, Kashmiri words that look alike) are never offered together. No years or ages are ever shown. Nothing is sent to the Worker: it is unchanged. The rules are in `PROJECT_RULES.md`.

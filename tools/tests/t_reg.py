@@ -25,13 +25,15 @@ with sync_playwright() as pw:
     ck('phone: tree box scrolls sideways itself',p.evaluate("(()=>{const f=document.getElementById('ftwrap');return f.scrollWidth>=f.clientWidth&&getComputedStyle(f).overflowX==='auto'})()"))
     ck('phone: bio does not scroll sideways',p.evaluate("(()=>{const e=document.querySelector('.bio');return e.scrollWidth<=e.clientWidth+1})()"))
     secs=p.evaluate("[...document.querySelector('.inner').children].map(e=>e.className+':'+(e.textContent||'').slice(0,12))")
-    ck('person page order: tree (no heading), About, bio, edit bar, share',len(secs)==5 and 'ftwrap' in secs[0] and 'About' in secs[1] and secs[2].startswith('bio') and 'editbar' in secs[3] and 'sharebar' in secs[4] and 'Family tree' not in p.inner_text('#detail'),secs)
+    ck('person page order: tree (no heading), About, bio, then the buttons',len(secs)==4 and 'ftwrap' in secs[0] and 'About' in secs[1] and secs[2].startswith('bio') and secs[3].startswith('actions') and 'Family tree' not in p.inner_text('#detail'),secs)
+    btns=p.evaluate("[...document.querySelectorAll('.inner > .actions > div')].map(e=>e.className.split(' ')[0])")
+    ck('the buttons are in the order Family quiz, Share on WhatsApp, Edit',btns==['quizbar','sharebar','editbar'],btns)
     ck('person page: no facts block, no lists, no legends',p.locator('.fact,.facts,.legend,.relist').count()==0)
     txt=p.inner_text('body')
     ck('person page: no Living / Passed away text in the person page',not re.search(r'Living|Passed away',p.inner_text('#detail')))
     ck('visitor: Edit button visible (guests may suggest)',p.locator('[data-menu]').is_visible())
     ck('visitor: no add person button',not p.locator('#addPerson').is_visible())
-    ck('visitor menu',menu_items(p)[:6]==['Save as an app','Sign in','How are we related?','Recently added people','Find myself','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
+    ck('visitor menu',menu_items(p)[:7]==['Save as an app','Sign in','How are we related?','Family quiz','Recently added people','Find myself','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
     # leaf and back
     tile=p.locator('#ftwrap .ft-node[data-id]').first
     cur=p.evaluate("location.hash");tile.click();p.wait_for_timeout(300);ck('tapping a tree person opens their page',p.evaluate("location.hash")!=cur)
@@ -58,7 +60,7 @@ with sync_playwright() as pw:
     # ---------- data privacy ----------
     # ---------- admin ----------
     ctx,p=fresh(b,PH,w,admin=True)
-    mi=menu_items(p);ck('admin menu order',mi[:10]==['Save as an app','Review suggestions','Manage','Backup','How are we related?','What’s new','Recently added people','Find myself','Sign out of admin','About this site'] and mi[-1]=='Version '+VERSION,mi)
+    mi=menu_items(p);ck('admin menu order',mi[:11]==['Save as an app','Review suggestions','Manage','Backup','How are we related?','Family quiz','What’s new','Recently added people','Find myself','Sign out of admin','About this site'] and mi[-1]=='Version '+VERSION,mi)
     ck('admin: Edit button visible',p.locator('[data-menu]').is_visible());ck('admin: no "+ Add a person"',not p.locator('#addPerson').is_visible())
     em=open_edit_menu(p);ck('Edit menu exact items',em[0]=='Edit details' and em[1] in('Add spouse','Add another spouse') and em[2]=='Add offspring' and len(em)==3,em)
     # add son: empty year refused, commit, delete
@@ -102,7 +104,7 @@ with sync_playwright() as pw:
     ck('admin: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- member ----------
     w2=World();ctx,p=fresh(b,PH,w2,member=True)
-    mi=menu_items(p);ck('member menu',mi[0]=='Save as an app' and mi[1].startswith('My changes') and mi[2:7]==['How are we related?','Recently added people','Find myself','Sign out','About this site'],mi)
+    mi=menu_items(p);ck('member menu',mi[0]=='Save as an app' and mi[1].startswith('My changes') and mi[2:8]==['How are we related?','Family quiz','Recently added people','Find myself','Sign out','About this site'],mi)
     ck('member: Edit button visible',p.locator('[data-menu]').is_visible())
     open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]')
     ck('member form: no Delete, no photo buttons, Save says Send for approval',p.locator('#del,#photoPick,#photoRm').evaluate_all('e=>e.filter(x=>x.offsetParent!==null).length')==0 and 'Send for approval' in p.inner_text('#editor'))
