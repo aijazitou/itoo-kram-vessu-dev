@@ -487,8 +487,8 @@ const listEl=document.getElementById('list'), qEl=document.getElementById('q');
 /* grey line under each name in the list: parents, or else husband or wife */
 function listRel(p){
   const nm=i=>BY[i]?BY[i].name:'',pa=p.parents.filter(i=>BY[i]);
-  if(pa.length>1&&!p.apart) return 'Parents: '+pa.map(nm).join(' and ');
-  if(pa.length) return 'Parent: '+nm(pa[0]);
+  if(pa.length>1) return 'Parents: '+pa.map(nm).join(' and ');
+  if(pa.length===1) return 'Parent: '+nm(pa[0]);
   const sp=p.spouses.filter(i=>BY[i]);
   if(sp.length) return (p.g==='f'?'Husband: ':'Wife: ')+sp.map(nm).join(', ');
   return '';
