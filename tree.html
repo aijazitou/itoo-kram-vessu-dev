@@ -553,9 +553,14 @@ function treeHTML(p,par,sps,sib,ch){
   const older=sib.filter(x=>byBorn(x,p)<0), younger=sib.filter(x=>byBorn(x,p)>=0);
   const item=x=>`<div class="ft-item">${fnode(x,false,(x.birth||[]).includes(p.id)?'Born to them':'')}</div>`;
   const born=(p.birth||[]).map(i=>BY[i]).filter(Boolean);
-  const bornTo=born.length?`<div style="width:max-content;margin:0 auto 14px;padding:6px 10px;border:1px solid #bbb;border-radius:12px;text-align:center"><small>Born to</small><div style="display:flex;gap:12px;justify-content:center">${born.map(x=>fnode(x,false,x.g==='m'?'Birth father':'Birth mother')).join('')}</div></div>`:'';
+  /* adopted: the two sets of parents side by side, same height, each with its own line down; no Father or Mother tags */
+  const bare=x=>fnode(x);
+  const col=html=>`<div class="ft-col">${html}<i></i></div>`;
+  const raised=par.length?col(apart?`<div class="ft-row">${par.map(bare).join('')}</div>`:couple(par.map(bare).join(link))):'';
+  const birthBox=born.length?col(`<div class="ft-birth"><div class="ft-row">${born.map(bare).join('')}</div><small>Birth parents</small></div>`):'';
+  const two=born.length?`<div class="ft-two">${raised}${birthBox}</div><span class="ft-stem"></span>`:'';
   const kidsRow=ch.length?`<div class="ft-kids"><span class="ft-stem"></span><div class="ft-row">${ch.map(item).join('')}</div></div>`:'';
-  return `<div class="ftwrap" id="ftwrap"><div class="ft"><div class="ft-top">${bornTo}${parents}<div class="ft-row">${older.map(item).join('')}${unit}${younger.map(item).join('')}</div></div>${kidsRow}</div></div>`;
+  return `<div class="ftwrap" id="ftwrap"><div class="ft"><div class="ft-top">${two||parents}<div class="ft-row">${older.map(item).join('')}${unit}${younger.map(item).join('')}</div></div>${kidsRow}</div></div>`;
 }
 
 /* put the children under the selected person (and spouse), not under the middle of the brothers and sisters row */
