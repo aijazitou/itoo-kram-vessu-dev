@@ -182,6 +182,7 @@ function norm(p){
     parents:Array.isArray(p.parents)?p.parents.filter(Boolean):[],
     spouses:Array.isArray(p.spouses)?p.spouses.filter(Boolean):(p.spouse?[p.spouse]:[]),
     bio:String(p.bio||''), photo:p.photo||null,
+    ...(p.apart===true?{apart:true}:{}),   /* both parents are listed but are no longer married */
     ...(/^\d{4}-\d{2}-\d{2}$/.test(p.added||'')?{added:p.added}:{})};   /* the day a person was added: only for people added from now on */
 }
 let P=[], isSample=false, BY={};
@@ -486,8 +487,8 @@ const listEl=document.getElementById('list'), qEl=document.getElementById('q');
 /* grey line under each name in the list: parents, or else husband or wife */
 function listRel(p){
   const nm=i=>BY[i]?BY[i].name:'',pa=p.parents.filter(i=>BY[i]);
-  if(pa.length>1) return 'Parents: '+pa.map(nm).join(' and ');
-  if(pa.length===1) return 'Parent: '+nm(pa[0]);
+  if(pa.length>1&&!p.apart) return 'Parents: '+pa.map(nm).join(' and ');
+  if(pa.length) return 'Parent: '+nm(pa[0]);
   const sp=p.spouses.filter(i=>BY[i]);
   if(sp.length) return (p.g==='f'?'Husband: ':'Wife: ')+sp.map(nm).join(', ');
   return '';
@@ -538,7 +539,9 @@ const fnode=(p,me,tag,cls)=>`<button class="ft-node${me?' me':''}${cls?' '+cls:'
 function treeHTML(p,par,sps,sib,ch){
   const link='<span class="ft-link" aria-hidden="true"></span>';
   const couple=html=>`<div class="ft-couple">${html}</div>`;
-  const parents=par.length?couple(par.map(x=>fnode(x,false,x.g==='m'?'Father':'Mother')).join(link))+'<span class="ft-stem"></span>':'';
+  const tile=x=>fnode(x,false,x.g==='m'?'Father':'Mother');
+  const apart=p.apart&&par.length===2&&!par[0].spouses.includes(par[1].id);
+  const parents=apart?`<div style="width:max-content;margin:0 auto"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">${par.map(tile).join('')}</div><div style="width:calc(50% + 8px);height:12px;margin:0 auto;border:2px solid #aaa;border-top:0"></div></div><span class="ft-stem"></span>`:par.length?couple(par.map(x=>fnode(x,false,x.g==='m'?'Father':'Mother')).join(link))+'<span class="ft-stem"></span>':'';
   const ord=['First','Second','Third','Fourth','Fifth'];
   const spNode=(x,i)=>fnode(x,false,(sps.length>1?ord[i]+' ':'')+(x.g==='m'?(sps.length>1?'husband':'Husband'):(sps.length>1?'wife':'Wife')),'sp');
   const meNode=fnode(p,true);
@@ -630,7 +633,7 @@ function openEditor({id=null,prefill={},ctx=null,title}){
   const hideSp=!!(ctx&&ctx.hideSpouses), hidePar=!!(ctx&&ctx.hideParents);
   FORM={id,ctx,photo:d.photo||null,
     fa:d.parents.find(x=>BY[x]?.g==='m')||'', mo:d.parents.find(x=>BY[x]?.g==='f')||'',
-    sp:d.spouses.filter(x=>BY[x])};
+    sp:d.spouses.filter(x=>BY[x]),apart:!!d.apart};
   ed.innerHTML=`<form novalidate>
     <div class="dhead"><h2 id="edTitle">${esc(title||(id?'Edit '+cur.name:'Add a person'))}</h2><button class="dclose" type="button" data-close aria-label="Close without saving">×</button></div>
     <div class="dbody">
@@ -694,16 +697,20 @@ function openEditor({id=null,prefill={},ctx=null,title}){
     if($('#spList'))$('#spList').innerHTML=FORM.sp.map((x,i)=>`<div class="sprow"><button class="pkbtn" type="button" data-spi="${i}">${pLabel(x)}</button><button class="x" type="button" data-rmsp="${i}" aria-label="Remove this spouse">×</button></div>`).join('');
   };
   draw();
+  if(!hidePar&&isAdmin()){
+    $('#fMo').closest('.fld').insertAdjacentHTML('afterend','<label class="fld" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="fApart" style="width:auto;flex:none"><span>Father and mother are divorced</span></label>');
+    $('#fApart').checked=FORM.apart;$('#fApart').onchange=e=>{FORM.apart=e.target.checked};
+  }
   const curG=()=>ed.querySelector('input[name=g]:checked').value;
   if(!hidePar){
     /* the father and mother must already be husband and wife: once one is chosen, only that person's spouses are offered for the other */
     $('#fFa').onclick=()=>openPicker({title:'Choose the father',
-      people:P.filter(p=>p.g==='m'&&!blocked.has(p.id)&&(!FORM.mo||(BY[FORM.mo]&&BY[FORM.mo].spouses.includes(p.id)))),
-      empty:FORM.mo?'Only the mother’s husband can be chosen. Add him as her spouse first. ':'',
+      people:P.filter(p=>p.g==='m'&&!blocked.has(p.id)&&(FORM.apart||!FORM.mo||(BY[FORM.mo]&&BY[FORM.mo].spouses.includes(p.id)))),
+      empty:FORM.mo&&!FORM.apart?'Only the mother’s husband can be chosen. Add him as her spouse first. ':'',
       onPick:q=>{FORM.fa=q.id;draw()}});
     $('#fMo').onclick=()=>openPicker({title:'Choose the mother',
-      people:P.filter(p=>p.g==='f'&&!blocked.has(p.id)&&(!FORM.fa||(BY[FORM.fa]&&BY[FORM.fa].spouses.includes(p.id)))),
-      empty:FORM.fa?'Only the father’s wife can be chosen. Add her as his spouse first. ':'',
+      people:P.filter(p=>p.g==='f'&&!blocked.has(p.id)&&(FORM.apart||!FORM.fa||(BY[FORM.fa]&&BY[FORM.fa].spouses.includes(p.id)))),
+      empty:FORM.fa&&!FORM.apart?'Only the father’s wife can be chosen. Add her as his spouse first. ':'',
       onPick:q=>{FORM.mo=q.id;draw()}});
     $('#fFaX').onclick=()=>{FORM.fa='';draw()};
     $('#fMoX').onclick=()=>{FORM.mo='';draw()};
@@ -756,7 +763,7 @@ function submitForm(){
   const spouses=[...new Set(FORM.sp)].filter(x=>BY[x]);
   const fa=FORM.fa, mo=FORM.mo;
   const data={name,g:ed.querySelector('input[name=g]:checked').value,born,died,deceased:gone_,bio:$('#fBio').value.trim(),photo:FORM.photo,
-              parents:[fa,mo].filter(Boolean),spouses};
+              parents:[fa,mo].filter(Boolean),spouses,...(isAdmin()&&!FORM.ctx?.hideParents?{apart:FORM.apart}:{})};
   const lp=linkProblem(data,FORM.id);if(lp){err(lp);return}
   if(!isConnected(data,FORM.id,FORM.ctx)){err(NOT_CONNECTED);{const f=$('#fFa');if(f)f.focus()}return}
   if(!isAdmin()){sendProposal(data,err);return}
@@ -793,6 +800,8 @@ function savePerson(data,id,ctx){
     p={id:slug+'-'+Math.random().toString(36).slice(2,6),name:data.name,g:data.g,born:data.born,died:data.died,deceased:data.deceased,bio:data.bio,photo:data.photo,parents:data.parents,spouses:[],added:todayISO()};
     P.push(p);BY[p.id]=p;markSeenNew(p.id);   /* the admin who adds someone does not get a dot for them */
   }
+  /* kept only while there are two parents who are not husband and wife; a suggestion without the field leaves it as it was */
+  if((data.apart??p.apart)&&data.parents.length===2&&!BY[data.parents[0]]?.spouses.includes(data.parents[1]))p.apart=true;else delete p.apart;
   // spouses are two-way
   (p.spouses||[]).filter(x=>!data.spouses.includes(x)).forEach(x=>{if(BY[x])BY[x].spouses=BY[x].spouses.filter(s=>s!==p.id)});
   data.spouses.forEach(x=>{const o=BY[x];if(o&&!o.spouses.includes(p.id))o.spouses.push(p.id)});
@@ -1202,7 +1211,7 @@ function linkProblem(data,id){
   const toCheck=(cur&&cur.born===data.born)?data.parents.filter(x=>!cur.parents.includes(x)):data.parents;
   if(toCheck.some(x=>youngerParent(BY[x],me))) return AGE_MSG;
   if(cur&&cur.born!==data.born&&kids(id).some(c=>youngerParent(me,c))) return AGE_MSG;
-  if(data.parents.length===2&&(!cur||data.parents.some(x=>!cur.parents.includes(x)))){
+  if(data.parents.length===2&&!(data.apart??cur?.apart)&&(!cur||data.parents.some(x=>!cur.parents.includes(x)))){
     const [a,b]=data.parents.map(i=>BY[i]);
     if(a&&b&&!a.spouses.includes(b.id)) return PAIR_MSG;
   }
@@ -1556,7 +1565,9 @@ function linkPath(a,b){
   const seen=new Map([[a,[a]]]), q=[a];
   while(q.length){
     const x=q.shift();if(x===b)return seen.get(x);
-    for(const y of [...BY[x].parents,...BY[x].spouses,...kids(x).map(k=>k.id)])if(BY[y]&&!seen.has(y)){seen.set(y,[...seen.get(x),y]);q.push(y)}
+    const path=seen.get(x),from=path[path.length-2];
+    const up=BY[x].apart&&BY[x].parents.includes(from)?[]:BY[x].parents;   /* never step from one divorced parent to the other */
+    for(const y of [...up,...BY[x].spouses,...kids(x).map(k=>k.id)])if(BY[y]&&!seen.has(y)){seen.set(y,[...seen.get(x),y]);q.push(y)}
   }
   return null;
 }

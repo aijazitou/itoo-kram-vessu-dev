@@ -18,7 +18,7 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 - Members and guests can link people too. This is sent as a "link" suggestion (no year needed). The admin approves it, and every rule is checked again against the current tree. A link that points to someone who is no longer in the tree can't be approved.
 - Adoption is not part of the tree yet. It will be added separately, by the owner's decision.
 
-- Exception (divorced parents): the admin may tick "Father and mother are divorced" on the child (`apart: true`). Both parents are then listed without being spouses, shown with grey lines and no gold frame. The list of everyone names only the father.
+- Exception (divorced parents): the admin may tick "Father and mother are divorced" on the child (`apart: true`). Both parents are then listed without being spouses, shown with grey lines and no gold frame. The list of everyone names both, as for any child.
 
 ## Date added
 
