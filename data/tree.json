@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-21T14:35:57.365Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-21T15:59:47.916Z",
 "people":[
 {"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null},
@@ -238,7 +238,7 @@
 {"id":"fiaz-un-nissa-btsy","name":"Faiz Un Nissa","g":"f","born":1995,"died":null,"deceased":false,"parents":["p42","shameema-akhter-z9jm"],"spouses":["dr-bhat-ubran-z2ga"],"bio":"Dr Faiz Un Nissa is a dentish from GDC Srinagar. She is married in Mattan to Dr Bhat Ubran, also a dentist.","photo":null},
 {"id":"yasir-yousif-z2qt","name":"Yasir Yousuf Yetoo","g":"m","born":1997,"died":null,"deceased":false,"parents":["p42","shameema-akhter-z9jm"],"spouses":["misba-maqbool-drv4"],"bio":"","photo":null},
 {"id":"manzoor-a-itoo-e2jy","name":"Manzoor Ahmad Itoo","g":"m","born":1979,"died":null,"deceased":false,"parents":["ab-ahad-itoo-fst7","haleema-begum-173l"],"spouses":[],"bio":"Manzoor Ahmad was born in Tonjli Dooru. He is adopted son of Abdul Ahad Itoo.","photo":null,"birth":["mohd-yousuf-lone-s1lq","sara-begum-5f83"]},
-{"id":"haleema-begum-173l","name":"Haleema Begum","g":"f","born":1954,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":["ab-ahad-itoo-fst7"],"bio":"Haleema Begum was married to her cousin Ab Ahad Itoo S/O Ami Kak.","photo":null},
+{"id":"haleema-begum-173l","name":"Haleema Begum","g":"f","born":1954,"died":2015,"deceased":true,"parents":["p121","p138"],"spouses":["ab-ahad-itoo-fst7"],"bio":"Haleema Begum was married to her cousin Ab Ahad Itoo S/O Ami Kak.","photo":null},
 {"id":"saida-begum-4yxj","name":"Saida Begum","g":"f","born":1958,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":[],"bio":"Resides in Qaimoh Kulgam","photo":null},
 {"id":"mubeena-begum-7jz0","name":"Mubeena Begum","g":"f","born":1960,"died":null,"deceased":false,"parents":["p126"],"spouses":[],"bio":"","photo":null},
 {"id":"mubeena-begum-4vla","name":"Mubeena Begum","g":"f","born":1961,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":[],"bio":"","photo":null},
@@ -503,7 +503,7 @@
 {"id":"meema-akhter-qm8o","name":"Meema Akhter","g":"f","born":1974,"died":null,"deceased":false,"parents":["p90"],"spouses":["tariq-ah-itoo-walu"],"bio":"Married to Tariq Ahmad Itoo","photo":null},
 {"id":"name-not-known-ol5t","name":"Parveena Jan","g":"f","born":1975,"died":null,"deceased":false,"parents":["ab-kabir-ganie-ouxb","p90"],"spouses":[],"bio":"","photo":null},
 {"id":"aashiq-ah-ganie-w1ei","name":"Aashiq Ahmad Ganie","g":"m","born":1976,"died":null,"deceased":false,"parents":["ab-kabir-ganie-ouxb","p90"],"spouses":[],"bio":"Settled in Anantnag","photo":null},
-{"id":"afroza-jan-sv4m","name":"Afroza Jan","g":"f","born":1972,"died":null,"deceased":false,"parents":["p199"],"spouses":["john-muhammad-uuwt"],"bio":"","photo":null},
+{"id":"afroza-jan-sv4m","name":"Afroza Jan","g":"f","born":1972,"died":null,"deceased":false,"parents":["p199"],"spouses":[],"bio":"","photo":null},
 {"id":"aabiro-jan-hwqm","name":"Aabiro Jan","g":"f","born":1994,"died":null,"deceased":false,"parents":["fayaz-ahmad-itoo-2tj7","afroza-jan-sv4m"],"spouses":[],"bio":"","photo":null,"apart":true},
 {"id":"zareefa-bano-rg2g","name":"Zareefa Banu","g":"f","born":1961,"died":null,"deceased":false,"parents":["ab-rehman-khandey-mcwh"],"spouses":[],"bio":"","photo":null},
 {"id":"nazir-ahmad-khandey-42fv","name":"Nazir Ahmad Khandey","g":"m","born":1968,"died":null,"deceased":true,"parents":["ab-rehman-khandey-mcwh"],"spouses":[],"bio":"","photo":null},
@@ -604,8 +604,6 @@
 {"id":"riyaz-ahmad-7qdo","name":"Riyaz Ahmad","g":"m","born":1960,"died":null,"deceased":false,"parents":[],"spouses":["haleema-bano-r6ro"],"bio":"","photo":null,"added":"2026-12-21"},
 {"id":"ubaid-ahmad-8yx1","name":"Ubaid Ahmad","g":"m","born":1984,"died":null,"deceased":false,"parents":["riyaz-ahmad-7qdo","haleema-bano-r6ro"],"spouses":[],"bio":"","photo":null,"added":"2026-12-21"},
 {"id":"daanish-ahmad-ibhh","name":"Daanish Ahmad","g":"m","born":1985,"died":null,"deceased":false,"parents":["riyaz-ahmad-7qdo","haleema-bano-r6ro"],"spouses":[],"bio":"","photo":null,"added":"2026-12-21"},
-{"id":"ifrah-jan-14db","name":"Ifrah Jan","g":"f","born":1990,"died":null,"deceased":false,"parents":["riyaz-ahmad-7qdo","haleema-bano-r6ro"],"spouses":[],"bio":"","photo":null,"added":"2026-12-21"},
-{"id":"john-muhammad-uuwt","name":"John Muhammad","g":"m","born":1960,"died":null,"deceased":false,"parents":[],"spouses":["afroza-jan-sv4m"],"bio":"","photo":null,"added":"2026-12-21"},
-{"id":"john-muhamad2-1blr","name":"John Muhamad2","g":"m","born":2010,"died":null,"deceased":false,"parents":["john-muhammad-uuwt","afroza-jan-sv4m"],"spouses":[],"bio":"","photo":null,"added":"2026-12-21"}
+{"id":"ifrah-jan-14db","name":"Ifrah Jan","g":"f","born":1990,"died":null,"deceased":false,"parents":["riyaz-ahmad-7qdo","haleema-bano-r6ro"],"spouses":[],"bio":"","photo":null,"added":"2026-12-21"}
 ]
 }
