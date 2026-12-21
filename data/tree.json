@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-21T08:22:03.445Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-21T09:35:33.996Z",
 "people":[
 {"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null},
@@ -504,7 +504,7 @@
 {"id":"name-not-known-ol5t","name":"Parveena Jan","g":"f","born":1975,"died":null,"deceased":false,"parents":["ab-kabir-ganie-ouxb","p90"],"spouses":[],"bio":"","photo":null},
 {"id":"aashiq-ah-ganie-w1ei","name":"Aashiq Ahmad Ganie","g":"m","born":1976,"died":null,"deceased":false,"parents":["ab-kabir-ganie-ouxb","p90"],"spouses":[],"bio":"Settled in Anantnag","photo":null},
 {"id":"afroza-jan-sv4m","name":"Afroza Jan","g":"f","born":1972,"died":null,"deceased":false,"parents":["p199"],"spouses":[],"bio":"","photo":null},
-{"id":"aabiro-jan-hwqm","name":"Aabiro Jan","g":"f","born":1994,"died":null,"deceased":false,"parents":["fayaz-ahmad-itoo-2tj7"],"spouses":[],"bio":"","photo":null},
+{"id":"aabiro-jan-hwqm","name":"Aabiro Jan","g":"f","born":1994,"died":null,"deceased":false,"parents":["fayaz-ahmad-itoo-2tj7","afroza-jan-sv4m"],"spouses":[],"bio":"","photo":null,"apart":true},
 {"id":"zareefa-bano-rg2g","name":"Zareefa Banu","g":"f","born":1961,"died":null,"deceased":false,"parents":["ab-rehman-khandey-mcwh"],"spouses":[],"bio":"","photo":null},
 {"id":"nazir-ahmad-khandey-42fv","name":"Nazir Ahmad Khandey","g":"m","born":1968,"died":null,"deceased":true,"parents":["ab-rehman-khandey-mcwh"],"spouses":[],"bio":"","photo":null},
 {"id":"bisma-jan-61xu","name":"Bisma Jan","g":"f","born":1994,"died":null,"deceased":false,"parents":["farooq-ah-itoo-8vtn","fayaza-bano-g1vz"],"spouses":[],"bio":"","photo":null},
