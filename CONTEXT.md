@@ -11,12 +11,10 @@ To start a new chat, upload `CONTEXT.md`, `PROJECT_RULES.md` and `tree.html`. Ad
 
 Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL lines. One change per chat.
 
-## Current state (14 December 2026)
+## Current state (22 December 2026)
 
-- Unreleased: "Recently added people" (was "New in the tree"; `added` date on new people, menu list, dot, "New" tag; Worker unchanged; people already in the tree have no date). Also "Who are you?" (first-time question, start page, Find myself, a member's choice kept in the Worker; Worker changed: dev Worker first, then live). Spouse search now matches only the person's own name. Also: saving from two devices no longer overwrites the other device's changes (3-way merge by person, `t_concurrency.py`); needs `run_all.py` with the existing fake GitHub, and the two-device hand check in `MANUAL_TESTS.md` C. Also: new home screen icon (blue dev, orange live); fix for the oversized photo on phones; search icon replaces the search bar on the phone person page; less space under the name; tree scrolls to the opened person. Guests can now suggest changes (Worker changed: paste it into the dev Worker, test, then the live Worker before the site). Also: a shorter menu (one "Sign in", Manage and Backup groups, "What’s new" for the admin only, no "Go to Mugi Itoo", Sign out just before About this site); the surname spelling rule is removed. Worker unchanged. Also: Kashmiri names in "How are we related?" (Worker unchanged; words in `RULES_PEOPLE.md`). Also: "Family quiz" (menu, 10 questions, streak and last 300 questions kept in the browser; Worker unchanged; `t_quiz.py`; needs the hand checks in `MANUAL_TESTS.md` A5, and the menu lists in the other test scripts updated). Still to do: run `run_all.py` with the real data, check on real phones and the real Worker.
-
-- Released: `v2.8.0`. Built, not yet released: `v2.9.0: Save as an app`.
-- Tests pass on made-up data. Still to do: run them with the real `data/tree.json`, and check on real phones.
+- Release: `v2.14.0` (shorter quiz, adoption, divorce, own-name search). Worker unchanged. Nothing else is unreleased.
+- Still to do: run `run_all.py` with the real `data/tree.json` (`t_quiz.py` was changed and has not passed a full run), and check on real phones.
 - Open the data file for current counts. Many people still have no year of birth.
 
 ## To do
@@ -29,6 +27,21 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 ## Future ideas (to bring more people to the site)
 
 Agreed, to be built one per chat, in this order: "Invite a relative" (WhatsApp message with a link to that person), "My line to Mugi Itoo" (chain of fathers and the generation, as a card to share). The family quiz with a streak is built (unreleased). Quiz ideas not built: questions on recently added people and on the steps up to Mugi Itoo (after "My line" exists), a longer round.
+
+Quiz ideas to be done (22 December 2026):
+
+- Challenge a relative (first choice): a WhatsApp link that gives the same 5 questions. If the tree is edited first, a question may differ or be skipped.
+- Score squares in the shared message (🟩🟩🟥🟩🟩), in the same change as Challenge a relative.
+- Today's quiz: the same 5 questions for everyone each day.
+- My family quiz: questions about the player's own relatives, using "Find myself".
+- Tap a name in the answers to open that person in the tree.
+- Photo questions ("Who is this?"), once enough people have photos.
+- Report a mistake (preferred from this group): a button on each answer; may reuse suggestions (check the Worker first).
+- Choose a topic: Kashmiri words, relatives or numbers.
+- Levels: Easy (close relatives, familiar words) and Hard (grandfathers' brothers, in-law terms).
+- Badges, such as "Kashmiri words expert" or a 7-day streak, kept in the browser.
+- Did you know?: one family fact after the score.
+- Leaderboard: held off (needs Worker changes and stored names; scores easy to fake).
 
 Other ideas, in order of how likely each is to bring people.
 

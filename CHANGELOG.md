@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+## v2.14.0: Shorter quiz, adoption and divorce (22 December 2026)
+
 - Changed: the Family quiz has five questions, lists the parents of everyone asked about, and ends with all answers (with parentage) on screen. WhatsApp shares the score only. Worker unchanged.
 - Changed: the tree no longer shows the "Father", "Mother", "Husband" and "Wife" labels. "First wife", "Second wife" and so on are still shown.
 - Changed: divorce is now marked once on the couple (Edit, "Divorced"), not on each child. Former spouses are hidden from each other's pages.
