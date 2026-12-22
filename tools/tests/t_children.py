@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     p.click('#pkAll');p.fill('#pkQ','');p.wait_for_timeout(200)
     ck('Select all with a search ticks only the people shown, and ticks stay after the search is cleared',btn(p)=='Add 1 child' and p.get_attribute('#pkList [data-pk=kidb]','aria-pressed')=='true')
     p.fill('#pkQ','Dad Itoo');p.wait_for_timeout(200)
-    ck('search also matches the father\u2019s name',len(pick_names(p))==6)
+    ck('search matches only the person\u2019s own name, not the father\u2019s',pick_names(p)==[],pick_names(p))
     p.fill('#pkQ','');p.click('#pkAll');p.click('#pkAll');p.wait_for_timeout(100)
     # ---------- one refused child means none are added ----------
     tick(p,'kida','oldest'.replace('oldest','old1'));p.click('#pkAdd');p.wait_for_timeout(600)
