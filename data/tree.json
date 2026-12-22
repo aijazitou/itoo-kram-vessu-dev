@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-22T11:23:50.612Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-22T11:25:58.231Z",
 "people":[
 {"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker.","photo":null},
@@ -263,7 +263,7 @@
 {"id":"sara-begum-is4g","name":"Sara Begum","g":"f","born":1950,"died":null,"deceased":false,"parents":["p132"],"spouses":["nazir-ahmad-shah-ptyk"],"bio":"","photo":null},
 {"id":"farooq-ah-itoo-8vtn","name":"Farooq Ahmad Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p132"],"spouses":["kulsuma-bano-1opr","fayaza-bano-g1vz"],"bio":"","photo":null},
 {"id":"raja-begum-alvp","name":"Raja Begum","g":"f","born":1957,"died":null,"deceased":false,"parents":["p132"],"spouses":["mohd-maqbool-bhat-pkag"],"bio":"","photo":null},
-{"id":"naseema-begum-s2r6","name":"Naseema Begum","g":"f","born":1958,"died":null,"deceased":false,"parents":["p132"],"spouses":["abdul-rashid-wani-s3tf","gh-mohi-ud-din-mir-6wmv"],"bio":"","photo":null},
+{"id":"naseema-begum-s2r6","name":"Naseema Banu","g":"f","born":1958,"died":null,"deceased":false,"parents":["p132"],"spouses":["abdul-rashid-wani-s3tf","gh-mohi-ud-din-mir-6wmv"],"bio":"","photo":null},
 {"id":"mohd-ali-itoo-r440","name":"Mohd Ali Itoo","g":"m","born":1958,"died":null,"deceased":false,"parents":["p133"],"spouses":[],"bio":"","photo":null},
 {"id":"mohd-rafeeq-itoo-h8e6","name":"Mohd Rafeeq Itoo","g":"m","born":1960,"died":null,"deceased":false,"parents":["p133"],"spouses":[],"bio":"","photo":null},
 {"id":"mateena-bano-mf2w","name":"Mateena Banu","g":"f","born":1968,"died":null,"deceased":true,"parents":["p133"],"spouses":[],"bio":"Mateena Bano died young, a few months before her mariage.","photo":null},
