@@ -569,7 +569,7 @@ function treeHTML(p,par,sps,sib,ch){
   const parts=sps.length>1?[spNode(sps[0],0),meNode,...sps.slice(1).map((x,i)=>spNode(x,i+1))]:[meNode,...sps.map(spNode)];
   const unit=`<div class="ft-item">${sps.length?couple(parts.join(link)):`<div class="ft-row">${meNode}</div>`}</div>`;
   const older=sib.filter(x=>byBorn(x,p)<0), younger=sib.filter(x=>byBorn(x,p)>=0);
-  const item=x=>`<div class="ft-item">${fnode(x,false,(x.birth||[]).includes(p.id)?'Born to them':'')}</div>`;
+  const item=x=>`<div class="ft-item">${fnode(x,false,(x.birth||[]).includes(p.id)?'Birth child':x.birth&&x.parents.includes(p.id)?'Adopted child':'')}</div>`;
   const born=(p.birth||[]).map(i=>BY[i]).filter(Boolean);
   /* adopted: the two sets of parents side by side, same height, each with its own line down; no Father or Mother tags */
   const bare=x=>fnode(x);

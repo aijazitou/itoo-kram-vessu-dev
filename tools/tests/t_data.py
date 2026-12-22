@@ -20,14 +20,17 @@ def check(people,root=HOME_ID):
         if not (isinstance(i,str) and i and isinstance(p.get('name'),str) and p.get('g') in('m','f') and isinstance(p.get('parents',[]),list) and isinstance(p.get('spouses',[]),list)):bad['fields are valid'].append(pid);continue
         bo,di=p.get('born'),p.get('died')
         if (bo is not None and not (isinstance(bo,int) and 1000<=bo<=THIS_YEAR)) or (di is not None and not (isinstance(di,int) and 1000<=di<=THIS_YEAR)) or (bo is not None and di is not None and isinstance(bo,int) and isinstance(di,int) and di<bo):bad['years are sensible'].append(pid)
-        for x in p.get('parents',[])+p.get('spouses',[]):
+        ex=p.get('ex',[])                         # former husbands or wives (divorced)
+        for x in p.get('parents',[])+p.get('spouses',[])+ex:
             if x not in B:bad['links point to people who exist'].append(f'{pid}->{x}')
-        if i in p.get('parents',[]) or i in p.get('spouses',[]):bad['no one is their own parent or spouse'].append(pid)
+        if i in p.get('parents',[]) or i in p.get('spouses',[]) or i in ex:bad['no one is their own parent or spouse'].append(pid)
         for s in p.get('spouses',[]):
             if s in B and i not in B[s].get('spouses',[]):bad['spouse links go both ways'].append(f'{pid}->{s}')
+        for s in ex:
+            if s in B and i not in B[s].get('ex',[]):bad['spouse links go both ways'].append(f'{pid}->{s} (former)')
         ps=[B[x] for x in p.get('parents',[]) if x in B]
         if len(p.get('parents',[]))>2 or sum(x['g']=='m' for x in ps)>1 or sum(x['g']=='f' for x in ps)>1:bad['at most one father and one mother'].append(pid)
-        elif len(ps)==2 and p.get('apart') is not True and ps[1]['id'] not in ps[0].get('spouses',[]):bad['father and mother are husband and wife'].append(pid)
+        elif len(ps)==2 and p.get('apart') is not True and ps[1]['id'] not in ps[0].get('spouses',[])+ps[0].get('ex',[]):bad['father and mother are husband and wife'].append(pid)
         for q in ps:
             if isinstance(q.get('born'),int) and isinstance(bo,int) and q['born']>bo:bad['parent not younger than child'].append(f"{q['id']} is younger than {pid}")
         br=p.get('birth',[])                      # birth parents of an adopted person: each optional
@@ -48,7 +51,7 @@ def check(people,root=HOME_ID):
         while st:
             for c in kids.get(st.pop(),[]):
                 if c not in D:D.add(c);st.append(c)
-        ok=set(D)|{s for d in D for s in B[d].get('spouses',[])}
+        ok=set(D)|{s for d in D for s in B[d].get('spouses',[])+B[d].get('ex',[])}
         bad['everyone belongs to the tree']=[i for i in B if i not in ok]
     for r,ids_ in ACCEPTED.items():
         if r in bad:bad[r]=[x for x in bad[r] if not any(x.startswith(a) for a in ids_)]
@@ -82,6 +85,10 @@ t=tiny();t[4]['parents']=['a','w'];t[4]['apart']=True
 ck('checker: divorced parents need not be husband and wife',not check(t)['father and mother are husband and wife'])
 t=tiny();t[4]['birth']=['w']
 ck('checker: one birth parent alone is fine',not check(t)['birth parents are valid'])
+t=tiny();B={p['id']:p for p in t};B['a'].update(spouses=[],ex=['aw']);B['aw'].update(spouses=[],ex=['a'])
+got={k:v for k,v in check(t).items() if v};ck('checker: a divorced couple with a child has no problems',not got,got)
+B['aw']['ex']=[]
+ck('checker catches: a former spouse link one way only',bool(check(t)['spouse links go both ways']))
 # 2. the real file
 path=os.path.join(SITE,'data','tree.json');raw=open(path,encoding='utf-8').read()
 try:j=json.loads(raw);ok=True

@@ -6,7 +6,7 @@ All notable changes are listed here, newest first.
 
 - Changed: divorce is now marked once on the couple (Edit, "Divorced"), not on each child. Former spouses are hidden from each other's pages.
 - Changed: adoption. In Edit, Father and Mother are now always the birth parents, and the admin adds the adoptive father and mother below them. The "Birth parents" box is now on the left, the adoptive parents on the right. Stored data is unchanged.
-- New: adoption. In Edit, the admin can add an optional birth father and birth mother. The person's page shows them in a "Birth parents" box beside the parents; their pages show the child as "Born to them". Close family by birth can't be linked as spouses. Worker unchanged.
+- New: adoption. In Edit, the admin can add an optional birth father and birth mother. The person's page shows them in a "Birth parents" box beside the parents; their pages show the child with the tag "Birth child", and the adoptive parents' pages with "Adopted child". Close family by birth can't be linked as spouses. Worker unchanged.
 - An adopted person's page shows no brothers or sisters; a child of divorced parents shows only those with the same two parents. Open a parent to see the others.
 - Every search box now matches only the person's own name, not the father's.
 - New: a child of divorced parents can have both listed (admin: Edit, tick "Father and mother are divorced"). The child's page shows both without the gold frame, neither parent's page shows the other, and "How are we related?" never links them through the child. Worker unchanged.
