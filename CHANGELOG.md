@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Changed: the Family quiz has five questions, lists the parents of everyone asked about, and ends with all answers (with parentage) on screen. WhatsApp shares the score only. Worker unchanged.
+- Changed: the tree no longer shows the "Father", "Mother", "Husband" and "Wife" labels. "First wife", "Second wife" and so on are still shown.
 - Changed: divorce is now marked once on the couple (Edit, "Divorced"), not on each child. Former spouses are hidden from each other's pages.
 - Changed: adoption. In Edit, Father and Mother are now always the birth parents, and the admin adds the adoptive father and mother below them. The "Birth parents" box is now on the left, the adoptive parents on the right. Stored data is unchanged.
 - New: adoption. In Edit, the admin can add an optional birth father and birth mother. The person's page shows them in a "Birth parents" box beside the parents; their pages show the child with the tag "Birth child", and the adoptive parents' pages with "Adopted child". Close family by birth can't be linked as spouses. Worker unchanged.

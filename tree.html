@@ -560,11 +560,11 @@ const fnode=(p,me,tag,cls)=>`<button class="ft-node${me?' me':''}${cls?' '+cls:'
 function treeHTML(p,par,sps,sib,ch){
   const link='<span class="ft-link" aria-hidden="true"></span>';
   const couple=html=>`<div class="ft-couple">${html}</div>`;
-  const tile=x=>fnode(x,false,x.g==='m'?'Father':'Mother');
+  const tile=x=>fnode(x);
   const apart=par.length===2&&isApart(p);
-  const parents=apart?`<div style="width:max-content;margin:0 auto"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">${par.map(tile).join('')}</div><div style="width:calc(50% + 8px);height:12px;margin:0 auto;border:2px solid #aaa;border-top:0"></div></div><span class="ft-stem"></span>`:par.length?couple(par.map(x=>fnode(x,false,x.g==='m'?'Father':'Mother')).join(link))+'<span class="ft-stem"></span>':'';
+  const parents=apart?`<div style="width:max-content;margin:0 auto"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">${par.map(tile).join('')}</div><div style="width:calc(50% + 8px);height:12px;margin:0 auto;border:2px solid #aaa;border-top:0"></div></div><span class="ft-stem"></span>`:par.length?couple(par.map(x=>fnode(x)).join(link))+'<span class="ft-stem"></span>':'';
   const ord=['First','Second','Third','Fourth','Fifth'];
-  const spNode=(x,i)=>fnode(x,false,(sps.length>1?ord[i]+' ':'')+(x.g==='m'?(sps.length>1?'husband':'Husband'):(sps.length>1?'wife':'Wife')),'sp');
+  const spNode=(x,i)=>fnode(x,false,sps.length>1?ord[i]+(x.g==='m'?' husband':' wife'):'','sp');
   const meNode=fnode(p,true);
   const parts=sps.length>1?[spNode(sps[0],0),meNode,...sps.slice(1).map((x,i)=>spNode(x,i+1))]:[meNode,...sps.map(spNode)];
   const unit=`<div class="ft-item">${sps.length?couple(parts.join(link)):`<div class="ft-row">${meNode}</div>`}</div>`;
@@ -1684,9 +1684,9 @@ function relFromHash(){
 addEventListener('hashchange',relFromHash);
 
 /* ================= family quiz ================= */
-/* Ten questions made from the tree itself, four answers each, one right. Nothing is sent anywhere: the round is built in the browser.
+/* Five questions made from the tree itself, four answers each, one right. Nothing is sent anywhere: the round is built in the browser.
    The browser remembers the last 300 questions asked (QUIZ_MEMORY) and leaves them out of the next rounds, so questions do not come back soon. */
-const QUIZ_KEY=MEMBER_KEY+'-quiz', QUIZ_LEN=10, QUIZ_MEMORY=300;   /* QUIZ_KEY is built from MEMBER_KEY, so dev and live stay apart */
+const QUIZ_KEY=MEMBER_KEY+'-quiz', QUIZ_LEN=5, QUIZ_MEMORY=300;   /* QUIZ_KEY is built from MEMBER_KEY, so dev and live stay apart */
 const quizDlg=$id('quizDlg'), qzBody=$id('qzBody');
 let qzRand=Math.random;   /* the tests swap this for a seeded generator */
 let QZ=null, qz=null;     /* QZ: facts about the tree for one round. qz: the round being played */
@@ -1748,7 +1748,8 @@ function qzPrep(){
   return {gen:genMap(),uniq,pool:P.filter(uniq),kc:id=>kc.get(id)||0,
     rel(a){let m=memo.get(a);if(!m){m=[];for(const b of P)if(b.id!==a){const r=blood(a,b.id);if(r)m.push({b,r})}memo.set(a,m)}return m}};
 }
-const qzCtx=p=>{const l=listRel(p);return /^Parent/.test(l)?l:''};   /* "Parents: …" helps to tell people apart. Never husband or wife, which could give an answer away */
+const qzPar=p=>{const n=p.parents.filter(i=>BY[i]).map(i=>BY[i].name);return n.length?(n.length>1?'Parents: ':'Parent: ')+n.join(' and '):''};
+const qzWho=id=>`${BY[id].name} (${listRel(BY[id])||'parents not recorded'})`;   /* used in the results, so people with the same name can be told apart */
 
 /* three wrong people: same sex as the right one, about the same generation (span), not the right answer, and not like each other by name */
 function qzDistract(c,bad,n=3,span=1){
@@ -1774,13 +1775,11 @@ function qzNums(c,min=0){
 function qzMake(o){
   const txt=x=>typeof x==='string'||typeof x==='number'?String(x):x.name, id=x=>typeof x==='object'?x.id:null;
   const items=qzShuffle([{t:txt(o.correct),id:id(o.correct),ok:true},...o.wrong.map(w=>({t:txt(w),id:id(w),ok:false}))]);
-  return {key:o.key,type:o.type,text:o.text,ctx:o.ctx||'',who:o.who||[],options:items.map(x=>x.t),ids:items.map(x=>x.id),ans:items.findIndex(x=>x.ok),why:o.why};
+  return {key:o.key,type:o.type,text:o.text,ctx:o.ctx||'',who:o.who||[],list:o.list||[],options:items.map(x=>x.t),ids:items.map(x=>x.id),ans:items.findIndex(x=>x.ok),why:o.why};
 }
 
 /* ---- questions: who is related to whom ---- */
 const QZ_SPECS=[
-  {id:'father',label:'father (Mol)',one:true,hide:true,test:r=>r.k==='father'},
-  {id:'mother',label:'mother (Moj)',one:true,hide:true,test:r=>r.k==='mother'},
   {id:'brother',label:'brother (Boi)',test:r=>r.k==='brother'},
   {id:'sister',label:'sister (Beni)',test:r=>r.k==='sister'},
   {id:'son',label:'son (Nechuv)',test:r=>r.k==='son'},
@@ -1800,8 +1799,8 @@ const qzRelMake=spec=>()=>{
   if(!c)return null;
   const wrong=qzDistract(c.b,d=>{if(d.id===a.id||a.spouses.some(s=>d.parents.includes(s)))return true;const r=blood(a.id,d.id);return !!r&&spec.test(r,c.r)});   /* a stepchild is never offered as a wrong son or daughter */
   if(!wrong)return null;
-  const text=spec.dyn?`Which of these is ${a.name}’s ${c.r.ks} (${c.r.en})?`:spec.one?`Who is the ${spec.label} of ${a.name}?`:`Which of these is a ${spec.label} of ${a.name}?`;
-  return qzMake({key:spec.id+':'+a.id,type:spec.id,text,ctx:spec.hide?'':qzCtx(a),who:[a.id],correct:c.b,wrong,why:relation(a.id,c.b.id).text});
+  const text=spec.dyn?`Which of these is ${a.name}’s ${c.r.ks} (${c.r.en})?`:`Which of these is a ${spec.label} of ${a.name}?`;
+  return qzMake({key:spec.id+':'+a.id,type:spec.id,text,who:[a.id],correct:c.b,wrong,why:relation(a.id,c.b.id).text});
 };
 function qzSpouse(){
   const ok=i=>BY[i]&&QZ.uniq(BY[i]);
@@ -1809,20 +1808,20 @@ function qzSpouse(){
   const c=BY[qzPick(a.spouses.filter(ok))];
   const wrong=qzDistract(c,d=>d.id===a.id||a.spouses.includes(d.id));if(!wrong)return null;
   const w=a.g==='f'?'husband (Khaandaar)':'wife (Khaandaarin)', one=a.spouses.filter(i=>BY[i]).length===1;
-  return qzMake({key:'spouse:'+a.id,type:'spouse',text:one?`Who is the ${w} of ${a.name}?`:`Which of these is a ${w} of ${a.name}?`,ctx:qzCtx(a),who:[a.id],correct:c,wrong,why:relation(a.id,c.id).text});
+  return qzMake({key:'spouse:'+a.id,type:'spouse',text:one?`Who is the ${w} of ${a.name}?`:`Which of these is a ${w} of ${a.name}?`,who:[a.id],correct:c,wrong,why:relation(a.id,c.id).text});
 }
 const qzGrand=side=>()=>{
   const a=qzPick(QZ.pool), par=a.parents.map(i=>BY[i]).find(p=>p&&p.g===(side==='pat'?'m':'f'));
   const gf=par&&par.parents.map(i=>BY[i]).find(p=>p&&p.g==='m');
   if(!gf||!QZ.uniq(gf))return null;
   const wrong=qzDistract(gf,d=>{const r=d.id===a.id?null:blood(a.id,d.id);return d.id===a.id||d.id===gf.id||(!!r&&r.term==='grandfather')});if(!wrong)return null;
-  return qzMake({key:'gf'+side+':'+a.id,type:'gf'+side,text:`Who is ${a.name}’s ${side==='pat'?'father’s':'mother’s'} father (Bidibab)?`,ctx:qzCtx(a),who:[a.id],correct:gf,wrong,
+  return qzMake({key:'gf'+side+':'+a.id,type:'gf'+side,text:`Who is ${a.name}’s ${side==='pat'?'father’s':'mother’s'} father (Bidibab)?`,who:[a.id],correct:gf,wrong,
     why:`${gf.name} is the father of ${par.name}, ${a.name}’s ${side==='pat'?'father':'mother'}.`});
 };
 
 /* ---- questions: Kashmiri words ---- */
 function qzWhat(){
-  const a=qzPick(QZ.pool), c=qzPick(QZ.rel(a.id).filter(x=>QZ.uniq(x.b)&&x.r.ks&&x.r.ks!=='Jad'&&qzGrp(x.r.ks)));if(!c)return null;
+  const a=qzPick(QZ.pool), c=qzPick(QZ.rel(a.id).filter(x=>QZ.uniq(x.b)&&x.r.ks&&!['Jad','Mol','Moj','Nechuv','Koor','Boi','Beni'].includes(x.r.ks)&&qzGrp(x.r.ks)));if(!c)return null;
   const ks=c.r.ks, g0=qzGrp(ks), words=qzShuffle(QZ_WORDS.filter(w=>w[3]!=='marriage'&&w[0]!=='Jad'&&w[0]!==ks&&(w[2]==='-'||w[2]===c.b.g)));
   words.sort((x,y)=>(x[3]===g0?0:1)-(y[3]===g0?0:1));
   const out=[];for(const w of words){if(qzSimilar(w[0],ks)||out.some(o=>qzSimilar(o[0],w[0])))continue;out.push(w);if(out.length===3)break}
@@ -1845,10 +1844,11 @@ function qzWordFor(){
 }
 
 /* ---- questions: counting ---- */
+const qzTok0=s=>s.replace(/[._,]/g,' ').trim().split(/\s+/).map(x=>x.toLowerCase());
 function qzNames(){
   const mid=new Map(), fst=new Map();
   P.forEach(p=>{
-    const t=p.name.replace(/[._,]/g,' ').trim().split(/\s+/).map(x=>x.toLowerCase());
+    const t=qzTok0(p.name);
     new Set(t.slice(1,-1)).forEach(x=>mid.set(x,(mid.get(x)||0)+1));
     if(t[0])fst.set(t[0],(fst.get(t[0])||0)+1);
   });
@@ -1856,12 +1856,12 @@ function qzNames(){
 }
 const qzCount=(m,min,max)=>qzPick([...m].filter(([k,n])=>/^[a-z]{3,}$/.test(k)&&n>=min&&n<=max));
 function qzMid(){
-  const e=qzCount(qzNames().mid,4,80);if(!e)return null;const wrong=qzNums(e[1],1);if(!wrong)return null;
-  return qzMake({key:'mid:'+e[0],type:'mid',text:`How many people in this tree have “${qzCap(e[0])}” as a middle name?`,ctx:'A middle name is any name between the first name and the surname. Only this spelling is counted.',correct:e[1],wrong,why:`${e[1]} people have ${qzCap(e[0])} as a middle name.`});
+  const e=qzCount(qzNames().mid,4,20);if(!e)return null;const wrong=qzNums(e[1],1);if(!wrong)return null;
+  return qzMake({key:'mid:'+e[0],type:'mid',list:P.filter(p=>qzTok0(p.name).slice(1,-1).includes(e[0])).map(p=>p.id),text:`How many people in this tree have “${qzCap(e[0])}” as a middle name?`,ctx:'A middle name is any name between the first name and the surname. Only this spelling is counted.',correct:e[1],wrong,why:`${e[1]} people have ${qzCap(e[0])} as a middle name.`});
 }
 function qzFirst(){
-  const e=qzCount(qzNames().fst,5,80);if(!e)return null;const wrong=qzNums(e[1],1);if(!wrong)return null;
-  return qzMake({key:'first:'+e[0],type:'first',text:`How many people in this tree have “${qzCap(e[0])}” as their first name?`,ctx:'Only this spelling is counted.',correct:e[1],wrong,why:`${e[1]} people have the first name ${qzCap(e[0])}.`});
+  const e=qzCount(qzNames().fst,5,20);if(!e)return null;const wrong=qzNums(e[1],1);if(!wrong)return null;
+  return qzMake({key:'first:'+e[0],type:'first',list:P.filter(p=>qzTok0(p.name)[0]===e[0]).map(p=>p.id),text:`How many people in this tree have “${qzCap(e[0])}” as their first name?`,ctx:'Only this spelling is counted.',correct:e[1],wrong,why:`${e[1]} people have the first name ${qzCap(e[0])}.`});
 }
 const QZ_KIDS={
   children:{n:a=>kids(a.id).length,text:a=>`How many children does ${a.name} have in this tree?`,why:(a,n)=>`${a.name} has ${n} children in this tree.`,ok:()=>true},
@@ -1874,7 +1874,7 @@ const QZ_KIDS={
 function qzKids(){
   const v=qzPick(Object.keys(QZ_KIDS)), d=QZ_KIDS[v], a=qzPick(QZ.pool.filter(d.ok));if(!a)return null;
   const n=d.n(a);if(n<2||n>15)return null;const wrong=qzNums(n,1);if(!wrong)return null;
-  return qzMake({key:'kids:'+v+':'+a.id,type:'kids',text:d.text(a),ctx:[qzCtx(a),d.ctx||''].filter(Boolean).join('\n'),who:[a.id],correct:n,wrong,why:d.why(a,n)});
+  return qzMake({key:'kids:'+v+':'+a.id,type:'kids',list:(v==='brothers'||v==='sisters'?QZ.rel(a.id).filter(x=>x.r.k+'s'===v).map(x=>x.b):v==='wives'?a.spouses.map(i=>BY[i]).filter(Boolean):kids(a.id).filter(k=>v==='children'||k.g===(v==='sons'?'m':'f'))).map(p=>p.id),text:d.text(a),ctx:d.ctx||'',who:[a.id],correct:n,wrong,why:d.why(a,n)});
 }
 function qzTree(){
   const v=qzPick(['total','women','men']), n=v==='total'?P.length:P.filter(p=>p.g===(v==='women'?'f':'m')).length;
@@ -1888,13 +1888,13 @@ function qzMost(){
   const pool=qzShuffle(QZ.pool.filter(d=>d.id!==a.id&&d.g===a.g&&Math.abs(QZ.gen[d.id]-QZ.gen[a.id])<=1&&QZ.kc(d.id)>=1&&QZ.kc(d.id)<n));
   const out=[];for(const d of pool){if(qzSimilar(d.name,a.name)||out.some(o=>qzSimilar(o.name,d.name)))continue;out.push(d);if(out.length===3)break}
   if(out.length<3)return null;
-  return qzMake({key:'most:'+a.id,type:'most',text:'Which of these has the most children in this tree?',who:[a.id],correct:a,wrong:out,
+  return qzMake({key:'most:'+a.id,type:'most',list:kids(a.id).map(p=>p.id),text:'Which of these has the most children in this tree?',who:[a.id],correct:a,wrong:out,
     why:`${a.name} has ${n} children. ${out.map(o=>`${o.name} has ${QZ.kc(o.id)}`).join(', ')}.`});
 }
 function qzGen(){
   const a=qzPick(QZ.pool.filter(p=>p.parents.length)), g=QZ.gen[a.id]+1;if(g<3)return null;
   const wrong=qzNums(g,2);if(!wrong)return null;const root=BY[rootId()];
-  return qzMake({key:'gen:'+a.id,type:'gen',text:`In which generation is ${a.name}?`,ctx:[qzCtx(a),`${root.name} is generation 1, his or her children are generation 2, and so on.`].filter(Boolean).join('\n'),who:[a.id],correct:g,wrong,
+  return qzMake({key:'gen:'+a.id,type:'gen',text:`In which generation is ${a.name}?`,ctx:[`${root.name} is generation 1, his or her children are generation 2, and so on.`].filter(Boolean).join('\n'),who:[a.id],correct:g,wrong,
     why:`${a.name} is in generation ${g}.`});
 }
 function qzRoot(){
@@ -1908,7 +1908,7 @@ function qzOdd(){
   if(three.length<3)return null;
   const g=QZ.gen[three[0].id], odd=qzShuffle(QZ.pool.filter(d=>d.g===v&&QZ.gen[d.id]===g&&!mine.some(k=>k.id===d.id)&&!d.parents.includes(a.id)&&!a.spouses.some(s=>d.parents.includes(s))&&!three.some(o=>qzSimilar(o.name,d.name))))[0];
   if(!odd)return null;
-  return qzMake({key:'odd:'+v+':'+a.id,type:'odd',text:`Which of these is not a ${w} of ${a.name}?`,ctx:[qzCtx(a),`Three of them are ${w}s of ${a.name}. One is not.`].filter(Boolean).join('\n'),who:[a.id],correct:odd,wrong:three,
+  return qzMake({key:'odd:'+v+':'+a.id,type:'odd',list:mine.filter(k=>k.g===v).map(p=>p.id),text:`Which of these is not a ${w} of ${a.name}?`,ctx:[`Three of them are ${w}s of ${a.name}. One is not.`].filter(Boolean).join('\n'),who:[a.id],correct:odd,wrong:three,
     why:`${odd.name} is not a ${w} of ${a.name}. The ${w}s in this tree include ${three.map(k=>k.name).join(', ')}.`});
 }
 
@@ -1917,29 +1917,33 @@ const QZ_TYPES=[
   ...QZ_SPECS.map(s=>({id:s.id,fam:'rel',w:1,make:qzRelMake(s)})),
   {id:'spouse',fam:'rel',w:1.5,make:qzSpouse},{id:'gfpat',fam:'rel',w:.7,make:qzGrand('pat')},{id:'gfmat',fam:'rel',w:.7,make:qzGrand('mat')},
   {id:'what',fam:'word',w:3,make:qzWhat},{id:'wm',fam:'word',w:1.5,make:qzWordMeans},{id:'wf',fam:'word',w:1.5,make:qzWordFor},
-  {id:'mid',fam:'count',w:2,make:qzMid},{id:'first',fam:'count',w:2,make:qzFirst},{id:'kids',fam:'count',w:3,make:qzKids},{id:'tree',fam:'count',w:.6,make:qzTree},
+  {id:'mid',fam:'count',w:2,make:qzMid},{id:'first',fam:'count',w:2,make:qzFirst},{id:'kids',fam:'count',w:3,make:qzKids},
   {id:'most',fam:'struct',w:1.5,make:qzMost},{id:'gen',fam:'struct',w:1.5,make:qzGen},{id:'root',fam:'struct',w:.3,make:qzRoot},{id:'odd',fam:'struct',w:1.5,make:qzOdd}
 ];
 const qzWeighted=a=>{let t=a.reduce((s,x)=>s+x.w,0)*qzRand(),i=0;for(;i<a.length-1;i++){t-=a[i].w;if(t<0)break}return a[i]};
 function qzLoad(){
   let s={};try{s=JSON.parse(localStorage.getItem(QUIZ_KEY)||'{}')||{}}catch(e){}
-  return {seen:Array.isArray(s.seen)?s.seen.filter(k=>typeof k==='string').slice(-QUIZ_MEMORY):[],streak:+s.streak||0,last:/^\d{4}-\d{2}-\d{2}$/.test(s.last||'')?s.last:'',best:+s.best||0,rounds:+s.rounds||0};
+  return {seen:Array.isArray(s.seen)?s.seen.filter(k=>typeof k==='string').slice(-QUIZ_MEMORY):[],streak:+s.streak||0,last:/^\d{4}-\d{2}-\d{2}$/.test(s.last||'')?s.last:'',best5:+s.best5||0,rounds:+s.rounds||0};
 }
 const qzSave=s=>{try{localStorage.setItem(QUIZ_KEY,JSON.stringify(s))}catch(e){}};
 const qzStreakNow=s=>s.last&&dayNum(todayISO())-dayNum(s.last)<=1?s.streak:0;   /* a day missed ends the streak */
-/* Ten questions. First choice: none of the last 300 asked, at most two of one kind, a varied mix, nobody twice in one round.
+/* Five questions. First choice: none of the last 300 asked, one of each type at first, a varied mix, nobody twice in one round.
    If the tree is too small for that, the rules are relaxed step by step so a round is still made. */
 function qzBuild(){
   QZ=qzPrep();
-  const seen=new Set(qzLoad().seen), qs=[], keys=new Set(), used=new Set(), nT={}, nF={}, CAP={rel:6,word:2,count:2,struct:2};
+  const seen=new Set(qzLoad().seen), qs=[], keys=new Set(), used=new Set(), nT={}, nF={}, CAP={rel:3,word:1,count:1,struct:1};
   for(let pass=0;pass<3&&qs.length<QUIZ_LEN;pass++){
     let fails=0;
     while(qs.length<QUIZ_LEN&&fails<250){
-      const ts=QZ_TYPES.filter(t=>(nT[t.id]||0)<(pass<2?2:4)&&(pass>=2||(nF[t.fam]||0)<CAP[t.fam]));
+      const ts=QZ_TYPES.filter(t=>(nT[t.id]||0)<(pass<2?1:3)&&(pass>=2||(nF[t.fam]||0)<CAP[t.fam]));
       if(!ts.length)break;
       const t=qzWeighted(ts);let q=null;
       try{q=t.make()}catch(e){QZ_ERRORS.push(t.id+': '+e)}
       if(!q||keys.has(q.key)||(pass===0&&seen.has(q.key))||q.who.some(i=>used.has(i))){fails++;continue}
+      if(!q.who.every(i=>qzPar(BY[i]))){fails++;continue}   /* everyone asked about must have parents to show */
+      const two=q.who.length>1;
+      q.ctx=[...q.who.map(i=>(two?BY[i].name+' – ':'')+qzPar(BY[i])),q.ctx].filter(Boolean).join('\n');
+      if(q.type==='most')q.sub=q.ids.map(i=>qzPar(BY[i]));
       q.fam=t.fam;qs.push(q);keys.add(q.key);q.who.forEach(i=>used.add(i));nT[t.id]=(nT[t.id]||0)+1;nF[t.fam]=(nF[t.fam]||0)+1;
     }
   }
@@ -1951,26 +1955,26 @@ function qzStartScreen(){
   qz=null;const s=qzLoad(), st=qzStreakNow(s);
   qzBody.innerHTML=`<p class="qz-lead">${QUIZ_LEN} questions about the family. Each has four answers and only one is right.</p>`
     +(st?`<p class="qz-chip">Streak: ${st} ${st===1?'day':'days'} in a row</p>`:'')
-    +(s.rounds?`<p class="qz-chip">Best score: ${s.best} out of ${QUIZ_LEN}</p>`:'')
+    +(s.rounds?`<p class="qz-chip">Best score: ${s.best5} out of ${QUIZ_LEN}</p>`:'')
     +`<button class="btn primary wide" type="button" id="qzGo">Start the quiz</button>`;
 }
 function qzBegin(){
   const qs=qzBuild();
   if(qs.length<3){qzBody.innerHTML='<p class="linknote">There are not enough people with family links in the tree yet for a quiz. Try again when more people have been added.</p>';return}
-  qz={qs,i:0,score:0,miss:[],answered:false};qzShow();
+  qz={qs,i:0,score:0,pick:[],answered:false};qzShow();
 }
 function qzShow(){
   const q=qz.qs[qz.i];qz.answered=false;
   const s=qzLoad();s.seen=[...s.seen.filter(k=>k!==q.key),q.key].slice(-QUIZ_MEMORY);qzSave(s);   /* remembered as soon as it is shown */
   qzBody.innerHTML=`<p class="qz-step">Question ${qz.i+1} of ${qz.qs.length}</p><h3 class="qz-q" id="qzQ" tabindex="-1">${esc(q.text)}</h3>`
     +(q.ctx?`<p class="qz-ctx">${esc(q.ctx)}</p>`:'')
-    +`<div class="qz-opts" role="group" aria-labelledby="qzQ">${q.options.map((o,i)=>`<button class="qz-opt" type="button" data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><div id="qzFb" aria-live="polite"></div>`;
+    +`<div class="qz-opts" role="group" aria-labelledby="qzQ">${q.options.map((o,i)=>`<button class="qz-opt" type="button" data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}${q.sub&&q.sub[i]?`<small>${esc(q.sub[i])}</small>`:''}</span></button>`).join('')}</div><div id="qzFb" aria-live="polite"></div>`;
   qzBody.scrollTop=0;
 }
 function qzAnswer(i){
   if(!qz||qz.answered)return;qz.answered=true;
   const q=qz.qs[qz.i], ok=i===q.ans, last=qz.i===qz.qs.length-1;
-  if(ok)qz.score++;else qz.miss.push(q);
+  qz.pick[qz.i]=i;if(ok)qz.score++;
   qzBody.querySelectorAll('.qz-opt').forEach((b,j)=>{b.disabled=true;if(j===q.ans){b.classList.add('ok');b.firstChild.textContent='✓'}else if(j===i){b.classList.add('bad');b.firstChild.textContent='✗'}});
   $id('qzFb').innerHTML=`<p class="rel-ans"><b>${ok?'Right.':'Not quite. The answer is '+'ABCD'[q.ans]+'.'}</b> ${esc(q.why)}</p><button class="btn primary wide" type="button" id="qzNext">${last?'See my score':'Next question'}</button>`;
   $id('qzNext').focus();
@@ -1978,15 +1982,23 @@ function qzAnswer(i){
 function qzEnd(){
   const n=qz.qs.length, sc=qz.score, s=qzLoad(), t=todayISO();
   if(s.last!==t){s.streak=s.last&&dayNum(t)-dayNum(s.last)===1?s.streak+1:1;s.last=t}
-  s.rounds++;s.best=Math.max(s.best,sc);qzSave(s);
+  s.rounds++;s.best5=Math.max(s.best5,sc);qzSave(s);
   const st=qzStreakNow(s), link=location.origin+location.pathname;
   const msg=sc>=n*.9?'You know the family very well.':sc>=n*.6?'Well done.':sc>=n*.3?'A good start. Play again to learn more.':'Every round teaches something. Play again.';
-  const miss=qz.miss.length?`<h3 class="qz-h">Answers you missed</h3><ul class="qz-miss">${qz.miss.map(q=>`<li>${esc(q.text)}<b>${esc(q.options[q.ans])}</b></li>`).join('')}</ul>`:'';
+  const res=qz.qs.map((q,i)=>{
+    const who=k=>q.ids[k]?qzWho(q.ids[k]):q.options[k], ok=qz.pick[i]===q.ans;
+    return {ok,q:q.text,ctx:q.ctx,ans:who(q.ans),mine:ok?'':who(qz.pick[i]),why:q.why,list:q.list.map(qzWho)};
+  });
+  const share=`I scored ${sc} out of ${n} in the Qom-i-ITOO Vessu family quiz. Can you beat me?\n${link}`;
+  const results=`<h3 class="qz-h">Answers</h3><ol class="qz-res">${res.map(r=>`<li class="${r.ok?'ok':'bad'}"><p>${esc(r.q)}</p>`
+    +(r.ctx?`<p class="qz-ctx">${esc(r.ctx)}</p>`:'')+`<b>${r.ok?'✓':'✗'} ${esc(r.ans)}</b>`
+    +(r.ok?'':`<p>You chose: ${esc(r.mine)}</p>`)+`<p>${esc(r.why)}</p>`
+    +(r.list.length?`<ul>${r.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')+'</li>').join('')}</ol>`;
   qzBody.innerHTML=`<p class="qz-score">${sc}<small>out of ${n}</small></p><p class="qz-lead">${msg}</p>`
     +(st?`<p class="qz-chip">Streak: ${st} ${st===1?'day':'days'} in a row</p>`:'')
-    +`<p class="qz-chip">Best score: ${s.best} out of ${QUIZ_LEN}</p>`
-    +`<a class="btn wa" target="_blank" rel="noopener" href="${esc('https://wa.me/?text='+encodeURIComponent(`I scored ${sc} out of ${n} in the Qom-i-ITOO Vessu family quiz. Can you beat me?\n${link}`))}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.1M8.7 13.4l6.6 4.1"/></svg>Share on WhatsApp</a>`
-    +`<button class="btn primary wide" type="button" id="qzAgain">Play again</button>`+miss;
+    +`<p class="qz-chip">Best score: ${s.best5} out of ${QUIZ_LEN}</p>`
+    +`<a class="btn wa" target="_blank" rel="noopener" href="${esc('https://wa.me/?text='+encodeURIComponent(share))}">Share score on WhatsApp</a>`
+    +`<button class="btn primary wide" type="button" id="qzAgain">Play again</button>`+results;
   qz=null;qzBody.scrollTop=0;
 }
 qzBody.onclick=e=>{

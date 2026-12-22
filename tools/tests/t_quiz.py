@@ -94,11 +94,12 @@ def check(q):
         if len({PE[i]['g'] for i in ids})!=1:e.append('answers of both sexes')
         if o[ans]!=PE[ids[ans]]['name']:e.append('answer text is not the person')
     c=ids[ans];others=[x for i,x in enumerate(ids) if i!=ans]
-    if t in('father','mother'):
-        g='m' if t=='father' else 'f'
-        if c!=prt(a,g):e.append(t+': wrong person')
-        if q['ctx']:e.append(t+': the parents are shown and give the answer away')
-    elif t in('brother','sister','son','daughter','petir','pof','maam','maas'):
+    for i in who:
+        if not parents(i) or any(PE[x]['name'] not in q['ctx'] for x in parents(i)):e.append('parents not shown for '+PE[i]['name'])
+    if t=='most' and len(q.get('sub') or [])!=4:e.append('most: parents missing under the answers')
+    if t in('mid','first','kids','most','odd') and not q['list']:e.append(t+': no names to show at the end')
+    if t in('mid','first') and len(q['list'])!=int(o[ans]):e.append(t+': the list does not match the number')
+    if t in('brother','sister','son','daughter','petir','pof','maam','maas'):
         k={'brother':'Boi','sister':'Beni','son':'Nechuv','daughter':'Koor','petir':'Petir','pof':'Pof','maam':'Maam','maas':'Maas'}[t]
         S=kc_ids(a,k)
         if c not in S:e.append(t+': the right answer is not one')
@@ -140,9 +141,6 @@ def check(q):
         if t=='mid':n=sum(1 for p in PE.values() if w in [x.lower() for x in re.sub(r'[._,]',' ',p['name']).split()][1:-1])
         else:n=sum(1 for p in PE.values() if re.sub(r'[._,]',' ',p['name']).split()[:1] and re.sub(r'[._,]',' ',p['name']).split()[0].lower()==w)
         if o[ans]!=str(n):e.append('%s %s: said %s, data %s'%(t,w,o[ans],n))
-    elif t=='tree':
-        n=len(PE) if 'people' in q['text'] else len([p for p in PE.values() if p['g']==('f' if 'women' in q['text'] else 'm')])
-        if o[ans]!=str(n):e.append('tree: said %s, data %s'%(o[ans],n))
     elif t=='gen':
         a2=[i for i in PE if PE[i]['name']==re.match(r'In which generation is (.+)\?',q['text']).group(1)]
         if len(a2)!=1 or o[ans]!=str(GEN[a2[0]]+1):e.append('gen: wrong number')
@@ -164,6 +162,7 @@ def check(q):
         A=[i for i in PE if PE[i]['name']==m.group(2)];B=[i for i in PE if PE[i]['name']==m.group(1)]
         if len(A)!=1 or len(B)!=1:e.append('what: names not found')
         else:
+            if ks in('Mol','Moj','Nechuv','Koor','Boi','Beni'):e.append('what: the parents shown give it away')
             S=kc_ids(A[0],ks)
             if S is not None and B[0] not in S:e.append('what: %s is not %s'%(m.group(1),ks))
             for x in o:
@@ -181,9 +180,9 @@ with sync_playwright() as pw:
     w=World();ctx,p=newpage(b,w,PH);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
     N=150
     p.evaluate("s=>{qzRand=%s(s)}"%MUL,2026)
-    rounds=p.evaluate("""n=>{const out=[];for(let i=0;i<n;i++)out.push(qzBuild().map(q=>({type:q.type,fam:q.fam,key:q.key,text:q.text,ctx:q.ctx,who:q.who,options:q.options,ids:q.ids,ans:q.ans,why:q.why})));return out}""",N)
+    rounds=p.evaluate("""n=>{const out=[];for(let i=0;i<n;i++)out.push(qzBuild().map(q=>({type:q.type,fam:q.fam,key:q.key,text:q.text,ctx:q.ctx,who:q.who,options:q.options,ids:q.ids,ans:q.ans,why:q.why,list:q.list,sub:q.sub||null})));return out}""",N)
     ck('%d rounds built with no error inside the page'%N,not p.evaluate("QZ_ERRORS"),p.evaluate("QZ_ERRORS.slice(0,3)"))
-    ck('every round has 10 questions',all(len(r)==10 for r in rounds),[len(r) for r in rounds if len(r)!=10][:5])
+    ck('every round has 5 questions',all(len(r)==5 for r in rounds),[len(r) for r in rounds if len(r)!=5][:5])
     allq=[q for r in rounds for q in r]
     bad=collections.OrderedDict()
     for q in allq:
@@ -193,10 +192,9 @@ with sync_playwright() as pw:
     ck('every question type was made at least once',types<={q['type'] for q in allq},types-{q['type'] for q in allq})
     ck('letters of the right answers are spread (each 18% to 32%)',all(.18<=sum(1 for q in allq if q['ans']==i)/len(allq)<=.32 for i in range(4)),[sum(1 for q in allq if q['ans']==i) for i in range(4)])
     ck('no person is the subject twice in a round',all(len([i for q in r for i in q['who']])==len({i for q in r for i in q['who']}) for r in rounds))
-    ck('no question twice in a round',all(len({q['key'] for q in r})==10 for r in rounds))
-    ck('at most two of one kind in a round',all(max(collections.Counter(q['type'] for q in r).values())<=2 for r in rounds),[collections.Counter(q['type'] for q in r).most_common(1) for r in rounds if max(collections.Counter(q['type'] for q in r).values())>2][:3])
-    ck('every round has at least 4 questions about who is related to whom',all(sum(1 for q in r if q['fam']=='rel')>=4 for r in rounds))
-    ck('every round has at most 2 counting, 2 word and 2 tree-shape questions',all(sum(1 for q in r if q['fam']==f)<=2 for r in rounds for f in('count','word','struct')))
+    ck('no question twice in a round',all(len({q['key'] for q in r})==5 for r in rounds))
+    ck('one of each kind in a round',all(len({q['type'] for q in r})==5 for r in rounds))
+    ck('at least 2 questions on who is related to whom, at most 1 counting, word and tree-shape',all(sum(q['fam']=='rel' for q in r)>=2 and all(sum(q['fam']==f for q in r)<=1 for f in('count','word','struct')) for r in rounds))
     # a question that asks about a person never shows a name twice in its answers, and the question never names a wrong answer
     ck('the subject is not one of the answers',all(q['who'][0] not in q['ids'] for q in allq if q['who'] and q['ids'][0] and q['type']!='most'))
     # speed
@@ -213,14 +211,14 @@ with sync_playwright() as pw:
     # ================= memory: no repeats for a long time =================
     ctx,p=newpage(b,w,PH);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
     p.evaluate("s=>{qzRand=%s(s)}"%MUL,99)
-    keys=p.evaluate("""()=>{const all=[];for(let r=0;r<25;r++){qz={qs:qzBuild(),i:0,score:0,miss:[],answered:false};qz.qs.forEach((q,i)=>{qz.i=i;qzShow();all.push(q.key)})}return all}""")
-    ck('25 rounds (250 questions) in a row: no question comes twice',len(keys)==250 and len(set(keys))==250,(len(keys),len(set(keys))))
+    keys=p.evaluate("""()=>{const all=[];for(let r=0;r<50;r++){qz={qs:qzBuild(),i:0,score:0,pick:[],answered:false};qz.qs.forEach((q,i)=>{qz.i=i;qzShow();all.push(q.key)})}return all}""")
+    ck('50 rounds (250 questions) in a row: no question comes twice',len(keys)==250 and len(set(keys))==250,(len(keys),len(set(keys))))
     seen=p.evaluate("JSON.parse(localStorage.getItem(%s)).seen"%json.dumps(QK))
     ck('the browser remembers the last 250 questions asked',seen==keys,len(seen))
     p.evaluate("k=>localStorage.setItem(%s,JSON.stringify({seen:Array.from({length:300},(_,i)=>'old'+i)}))"%json.dumps(QK),0)
-    p.evaluate("qz={qs:qzBuild(),i:0,score:0,miss:[],answered:false};qz.qs.forEach((q,i)=>{qz.i=i;qzShow()})")
+    p.evaluate("qz={qs:qzBuild(),i:0,score:0,pick:[],answered:false};qz.qs.forEach((q,i)=>{qz.i=i;qzShow()})")
     seen=p.evaluate("JSON.parse(localStorage.getItem(%s)).seen"%json.dumps(QK))
-    ck('the memory never holds more than 300 and forgets the oldest first',len(seen)==300 and seen[0]=='old10' and 'old9' not in seen,(len(seen),seen[:1]))
+    ck('the memory never holds more than 300 and forgets the oldest first',len(seen)==300 and seen[0]=='old5' and 'old4' not in seen,(len(seen),seen[:1]))
     ctx.close()
 
     # ================= part 2: the screens =================
@@ -228,9 +226,9 @@ with sync_playwright() as pw:
     def open_quiz(p):
         p.click('#menuBtn');p.wait_for_selector('#menu[open]');p.click('#mQuiz');p.wait_for_selector('#quizDlg[open]');p.wait_for_selector('#qzGo')
     def play(p,pick):
-        """answer 10 questions; pick(i,ans) gives the letter number to tap. Returns how many were right."""
+        """answer 5 questions; pick(i,ans) gives the letter number to tap. Returns how many were right."""
         right=0
-        for i in range(10):
+        for i in range(5):
             p.wait_for_selector('.qz-opt');ans=p.evaluate("qz.qs[qz.i].ans");k=pick(i,ans);right+=k==ans
             p.click('.qz-opt[data-i="%d"]'%k);p.wait_for_selector('#qzNext');p.click('#qzNext')
         return right
@@ -245,7 +243,7 @@ with sync_playwright() as pw:
         ck(n+' start screen: Start the quiz is shown, no streak yet',p.inner_text('#qzGo')=='Start the quiz' and not p.query_selector('.qz-chip'))
         p.screenshot(path=OUT+'/quiz_start_%s.png'%n)
         p.click('#qzGo');p.wait_for_selector('.qz-opt')
-        ck(n+' question 1 of 10 with four answers A to D',p.inner_text('.qz-step')=='Question 1 of 10' and p.evaluate("[...document.querySelectorAll('.qz-opt b')].map(e=>e.textContent).join('')")=='ABCD')
+        ck(n+' question 1 of 5 with four answers A to D',p.inner_text('.qz-step')=='Question 1 of 5' and p.evaluate("[...document.querySelectorAll('.qz-opt b')].map(e=>e.textContent).join('')")=='ABCD')
         ck(n+' the question is not scrolled out of view and the window fits the screen',p.evaluate("(()=>{const d=document.getElementById('quizDlg').getBoundingClientRect();return d.left>=0&&d.right<=innerWidth+1&&d.top>=0&&d.bottom<=innerHeight+1})()"))
         ck(n+' nothing scrolls sideways',p.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('qzBody'))"))
         ck(n+' answer buttons are easy to tap (44 px or more)',p.evaluate("[...document.querySelectorAll('.qz-opt')].every(b=>b.getBoundingClientRect().height>=44)"))
@@ -260,7 +258,7 @@ with sync_playwright() as pw:
         ck(n+' a second tap on the same question changes nothing',p.evaluate("qz.score")==1 and p.evaluate("document.querySelectorAll('.qz-opt.bad').length")==0)
         p.screenshot(path=OUT+'/quiz_right_%s.png'%n)
         p.click('#qzNext');p.wait_for_selector('.qz-opt')
-        ck(n+' question 2 of 10',p.inner_text('.qz-step')=='Question 2 of 10')
+        ck(n+' question 2 of 5',p.inner_text('.qz-step')=='Question 2 of 5')
         # a wrong answer
         ans=p.evaluate("qz.qs[qz.i].ans");wr=(ans+2)%4;p.click('.qz-opt[data-i="%d"]'%wr);p.wait_for_selector('#qzNext')
         ck(n+' wrong answer: red cross on the one tapped, green on the right one, the letter given',p.evaluate("document.querySelector('.qz-opt.bad').dataset.i")==str(wr) and p.evaluate("document.querySelector('.qz-opt.ok').dataset.i")==str(ans)
@@ -275,28 +273,28 @@ with sync_playwright() as pw:
         # tap outside does not close it
         p.mouse.click(5,5);p.wait_for_timeout(200)
         ck(n+' a tap outside does not close the quiz',p.evaluate("document.getElementById('quizDlg').open"))
-        # the rest: 6 more questions, 3 right and 3 wrong, ending on the last question
+        # the last question, answered right
         p.click('#qzNext');done=0
-        for i in range(5,11):
-            p.wait_for_selector('.qz-opt');ans=p.evaluate("qz.qs[qz.i].ans");k=ans if i%2==0 else (ans+1)%4;done+=k==ans
+        for i in range(5,6):
+            p.wait_for_selector('.qz-opt');ans=p.evaluate("qz.qs[qz.i].ans");k=ans;done+=k==ans
             p.click('.qz-opt[data-i="%d"]'%k);p.wait_for_selector('#qzNext')
-            if i==10:ck(n+' last question says See my score',p.inner_text('#qzNext')=='See my score')
+            if i==5:ck(n+' last question says See my score',p.inner_text('#qzNext')=='See my score')
             p.click('#qzNext')
         p.wait_for_selector('.qz-score');total=3+done
-        ck(n+' the score is right (%d out of 10)'%total,p.inner_text('.qz-score').replace('\n',' ').startswith(str(total)) and 'out of 10' in p.inner_text('.qz-score'),p.inner_text('.qz-score'))
-        ck(n+' the answers missed are listed with the right answer',p.evaluate("document.querySelectorAll('.qz-miss li').length")==10-total and p.evaluate("[...document.querySelectorAll('.qz-miss li b')].every(b=>b.textContent.length>0)"))
+        ck(n+' the score is right (%d out of 5)'%total,p.inner_text('.qz-score').replace('\n',' ').startswith(str(total)) and 'out of 5' in p.inner_text('.qz-score'),p.inner_text('.qz-score'))
+        ck(n+' the all 5 answers are listed, the missed ones marked',p.evaluate("document.querySelectorAll('.qz-res>li.bad').length")==5-total and p.evaluate("document.querySelectorAll('.qz-res>li>b').length==5"))
         wa=p.get_attribute('#qzBody a.btn.wa','href')
         from urllib.parse import unquote
-        ck(n+' WhatsApp share holds the score and the link to the tree',wa.startswith('https://wa.me/?text=') and ('I scored %d out of 10'%total) in unquote(wa) and 'tree.html' in unquote(wa),unquote(wa))
-        ck(n+' streak 1 day, best score kept',p.inner_text('.qz-chip')=='Streak: 1 day in a row' and ('Best score: %d out of 10'%total) in p.inner_text('#qzBody'),p.inner_text('#qzBody')[:120])
+        ck(n+' WhatsApp share holds only the score and the link',wa.startswith('https://wa.me/?text=') and ('I scored %d out of 5'%total) in unquote(wa) and 'tree.html' in unquote(wa) and 'Answer' not in unquote(wa) and len(unquote(wa))<250,unquote(wa))
+        ck(n+' streak 1 day, best score kept',p.inner_text('.qz-chip')=='Streak: 1 day in a row' and ('Best score: %d out of 5'%total) in p.inner_text('#qzBody'),p.inner_text('#qzBody')[:120])
         st=p.evaluate("JSON.parse(localStorage.getItem(%s))"%json.dumps(QK))
-        ck(n+' saved in the browser: streak 1, best, one round, 10 remembered questions',st['streak']==1 and st['best']==total and st['rounds']==1 and len(st['seen'])==10,st)
+        ck(n+' saved in the browser: streak 1, best, one round, 5 remembered questions',st['streak']==1 and st['best5']==total and st['rounds']==1 and len(st['seen'])==5,st)
         ck(n+' nothing scrolls sideways on the score screen',p.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('qzBody'))"))
         p.screenshot(path=OUT+'/quiz_end_%s.png'%n)
         first=set(st['seen'])
-        # play again: ten new questions
+        # play again: five new questions
         p.click('#qzAgain');p.wait_for_selector('.qz-opt')
-        ck(n+' Play again starts question 1 of 10',p.inner_text('.qz-step')=='Question 1 of 10')
+        ck(n+' Play again starts question 1 of 5',p.inner_text('.qz-step')=='Question 1 of 5')
         play_keys=[q for q in p.evaluate("qz.qs.map(q=>q.key)")]
         ck(n+' the second round has none of the first round’s questions',not first&set(play_keys))
         # close in the middle, open again: the start screen, nothing kept of the round
@@ -304,7 +302,7 @@ with sync_playwright() as pw:
         ck(n+' the cross closes the quiz',not p.evaluate("document.getElementById('quizDlg').open"))
         open_quiz(p)
         ck(n+' opened again it starts from the start screen with the streak and best score',p.inner_text('#qzGo')=='Start the quiz' and 'Streak: 1 day in a row' in p.inner_text('#qzBody') and 'Best score' in p.inner_text('#qzBody'))
-        ck(n+' the questions shown before closing are remembered',len(p.evaluate("JSON.parse(localStorage.getItem(%s)).seen"%json.dumps(QK)))==11)
+        ck(n+' the questions shown before closing are remembered',len(p.evaluate("JSON.parse(localStorage.getItem(%s)).seen"%json.dumps(QK)))==6)
         p.evaluate("document.getElementById('quizDlg').close()")
         ck(n+' no errors',not errs(p) and not p.evaluate("QZ_ERRORS"),errs(p))
         ctx.close()
@@ -314,19 +312,19 @@ with sync_playwright() as pw:
         open_quiz(p);p.click('#qzGo');play(p,lambda i,a:a);p.wait_for_selector('.qz-score')
     for last_ago,streak_before,want,label in ((1,4,5,'played yesterday: 4 becomes 5'),(3,4,1,'missed two days: starts again at 1'),(0,4,4,'already played today: stays 4'),(None,0,1,'first time: 1')):
         w=World();ctx,p=newpage(b,w,PH);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
-        if last_ago is not None:p.evaluate("o=>localStorage.setItem(%s,JSON.stringify(o))"%json.dumps(QK),{'streak':streak_before,'last':ago(p,last_ago),'best':7,'rounds':3,'seen':[]})
+        if last_ago is not None:p.evaluate("o=>localStorage.setItem(%s,JSON.stringify(o))"%json.dumps(QK),{'streak':streak_before,'last':ago(p,last_ago),'best5':3,'rounds':3,'seen':[]})
         open_quiz(p)
         shown='Streak:' in p.inner_text('#qzBody')
         ck('streak shown on the start screen only while it is alive ('+label+')',shown==(last_ago in(0,1)),p.inner_text('#qzBody')[:80])
         p.click('#qzGo');play(p,lambda i,a:a);p.wait_for_selector('.qz-score')
         st=p.evaluate("JSON.parse(localStorage.getItem(%s))"%json.dumps(QK))
         ck('streak: '+label,st['streak']==want and st['last']==ago(p,0),st)
-        ck('best score stays the higher one (10 beats 7)',st['best']==10 and st['rounds']==(4 if last_ago is not None else 1),st)
+        ck('best score stays the higher one (5 beats 3)',st['best5']==5 and st['rounds']==(4 if last_ago is not None else 1),st)
         ctx.close()
     # a bad or old saved value never breaks the quiz
     w=World();ctx,p=newpage(b,w,PH);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
     p.evaluate("localStorage.setItem(%s,'{not json')"%json.dumps(QK));open_quiz(p);p.click('#qzGo');p.wait_for_selector('.qz-opt')
-    ck('a damaged saved quiz record is ignored',p.inner_text('.qz-step')=='Question 1 of 10' and not errs(p),errs(p));ctx.close()
+    ck('a damaged saved quiz record is ignored',p.inner_text('.qz-step')=='Question 1 of 5' and not errs(p),errs(p));ctx.close()
 
     # ================= who sees it =================
     for kw,label in (({},'visitor'),({'member':True},'member'),({'admin':True},'admin')):
