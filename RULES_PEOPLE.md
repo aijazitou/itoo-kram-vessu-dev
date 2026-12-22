@@ -19,7 +19,7 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 - Adoption: Father and Mother are the parents who raised the person. `birth` holds the birth father and mother, each optional, set by the admin only. "How are we related?" follows Father and Mother; the marriage rule uses both families.
 
 - Person page: an adopted person is shown with both sets of parents and no brothers or sisters. A child of divorced parents is shown only with those who have exactly the same parents. Either one appears on a brother's or sister's page only if they share every parent shown there.
-- Exception (divorced parents): the admin may tick "Father and mother are divorced" on the child (`apart: true`). Both parents are then listed without being spouses, shown with grey lines and no gold frame. The list of everyone names both, as for any child.
+- Divorce: recorded on the couple (`ex`, two-way) with the admin's "Divorced" button next to the spouse in Edit. Neither page shows the other. Their children show both parents with grey lines and no gold frame. A former spouse can still be chosen as the other parent. A married-in person with no children can't be divorced: delete them. The old `apart` mark is converted on load.
 
 ## Date added
 
