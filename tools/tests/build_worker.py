@@ -1,0 +1,32 @@
+"""Copies the quiz code from tree.html into worker/worker.js. Run after any change to the quiz or relation code."""
+import re,sys,pathlib
+root=pathlib.Path(__file__).resolve().parent.parent
+html=(root/'tree.html').read_text(encoding='utf-8').replace('\r\n','\n')
+js=html[html.rindex('<script>')+8:] if 'function qzBuild' in html[html.rindex('<script>'):] else html[:html.index('function qzBuild')].rsplit('<script>',1)[1]+html[html.index('function qzBuild'):].split('</script>')[0]
+blocks,cur={},None
+for line in js.split('\n'):
+    m=re.match(r'(?:async )?(?:function|const|let) +([A-Za-z_$][\w$]*)',line)
+    if m: cur=m[1];blocks[cur]=[line];
+    elif line[:1] in ('',' ','\t','}',']','/'): cur and blocks[cur].append(line)
+    else: cur=None
+    if m and not line.startswith(('function','async')) and 'document.' not in line:
+        for extra in re.findall(r'[,;] *([A-Za-z_$][\w$]*)=',line): blocks.setdefault('@'+extra,cur)
+given={'P','BY','qzLoad'}
+need,todo=set(),['qzBuild','qzPar','norm']
+while todo:
+    n=todo.pop()
+    if isinstance(blocks.get('@'+n),str) and n not in blocks: n=blocks['@'+n]
+    if n in need or n in given or n not in blocks: continue
+    need.add(n)
+    todo+=re.findall(r'[A-Za-z_$][\w$]*','\n'.join(blocks[n]))
+code='\n'.join('\n'.join(blocks[n]).rstrip() for n in blocks if n in need)
+gen=("/* QUIZ ENGINE START: made by tools/build_worker.py from tree.html. Do not edit by hand. */\n"
+ "function quizMaker(people){\nlet P=[],BY={};const qzLoad=()=>({seen:[]});\n"+code+
+ "\nP=people.map(norm);BY=Object.fromEntries(P.map(p=>[p.id,p]));\n"
+ "return have=>({qs:qzBuild(have,have.length+1),errors:QZ_ERRORS});\n}\n/* the family links worked out for one request are kept for the next ones, while the tree is the same */\nlet QM=null,QMfor=null;\nfunction quizEngine(people,have){if(QMfor!==people){QM=quizMaker(people);QMfor=people}return QM(have)}\n/* QUIZ ENGINE END */")
+gen=re.sub(r"(?m)^function upLines\(", lambda m:"const UL=new Map();const upLines=a=>UL.get(a)||UL.set(a,upLines0(a)).get(a);\nfunction upLines0(", gen)
+f=root/'worker'/'worker.js'
+w=f.read_text(encoding='utf-8').replace('\r\n','\n')
+w=re.sub(r'/\* QUIZ ENGINE START.*?QUIZ ENGINE END \*/',lambda m:gen,w,flags=re.S)
+f.write_text(w,encoding='utf-8')
+print(len(need),'pieces copied')

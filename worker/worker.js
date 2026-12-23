@@ -138,6 +138,473 @@ function check(p) {
   return { value: { type: p.type, id, data, ctx: {} } };
 }
 
+/* ---------- Daily quiz (D1 database bound as DB) ---------- */
+/* QUIZ ENGINE START: made by tools/build_worker.py from tree.html. Do not edit by hand. */
+function quizMaker(people){
+let P=[],BY={};const qzLoad=()=>({seen:[]});
+const yr=v=>{const n=parseInt(v,10);return Number.isFinite(n)?n:null};
+function norm(p){
+  return {id:String(p.id), name:String(p.name||'Unnamed'), g:p.g==='f'?'f':'m',
+    born:yr(p.born), died:yr(p.died), deceased:p.deceased!=null?!!p.deceased:p.died!=null,
+    parents:Array.isArray(p.parents)?p.parents.filter(Boolean):[],
+    spouses:Array.isArray(p.spouses)?p.spouses.filter(Boolean):(p.spouse?[p.spouse]:[]),
+    bio:String(p.bio||''), photo:p.photo||null,
+    ...(Array.isArray(p.birth)&&p.birth.length?{birth:p.birth.filter(Boolean).slice(0,2)}:{}),   /* birth parents of an adopted child */
+    ...(Array.isArray(p.ex)&&p.ex.length?{ex:p.ex.filter(Boolean)}:{}),   /* former husbands or wives (divorced) */
+    ...(p.apart===true?{apart:true}:{}),   /* both parents are listed but are no longer married */
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(p.added||'')?{added:p.added}:{})};   /* the day a person was added: only for people added from now on */
+}
+const isEx=(a,b)=>!!a&&!!b&&!!(a.ex||[]).includes(b.id);
+const isApart=p=>p.parents.length===2&&isEx(BY[p.parents[0]],BY[p.parents[1]]);
+const TOKEN_KEY='itoo-dev-admin-token', OLD_KEY='itoo-family-tree-v2', KEY_KEY='itoo-dev-admin-key', MEMBER_KEY='itoo-dev-member';
+/* Address of the suggestions Worker on Cloudflare (see worker/SETUP.md). Leave empty to switch suggestions off. */
+let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
+let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
+const isAdmin=()=>!!token;
+let dirty=false, chain=Promise.resolve();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kids=id=>P.filter(c=>c.parents.includes(id));
+const gone=p=>p.deceased;
+const first=p=>p.name.split(' ')[0];
+function genMap(){
+  const g={};
+  const get=(p,seen)=>{
+    if(g[p.id]!=null) return g[p.id];
+    if(seen.has(p.id)) return 0; seen.add(p.id);
+    const ps=p.parents.map(i=>BY[i]).filter(Boolean);
+    let v;
+    if(ps.length) v=Math.max(...ps.map(x=>get(x,seen)))+1;
+    else{const sp=[...p.spouses,...(p.ex||[])].map(i=>BY[i]).find(s=>s&&s.parents.length); v=sp?get(sp,seen):0}
+    return g[p.id]=v;
+  };
+  P.forEach(p=>get(p,new Set()));
+  return g;
+}
+const byBorn=(a,b)=>(a.born??9999)-(b.born??9999)||a.name.localeCompare(b.name);
+const rootId=()=>{if(!P.length)return null;const g=genMap();return [...P].sort((a,b)=>g[a.id]-g[b.id]||byBorn(a,b))[0].id};
+const adminYears=p=>isAdmin()?[p.born!=null?'Born '+p.born:'',p.died!=null?'Died '+p.died:''].filter(Boolean).join(' · '):'';
+const sub=p=>[gone(p)?'Passed away':'',adminYears(p)].filter(Boolean).join(' · ');
+const ancestors=ids=>{const out=new Set(),q=[...ids];while(q.length){const c=BY[q.pop()];if(!c)continue;c.parents.forEach(x=>{if(!out.has(x)){out.add(x);q.push(x)}})}return out};
+const sexed=(p,m,f)=>p.g==='f'?f:m;
+const greats=n=>'great-'.repeat(Math.max(0,n));
+const ordinal=n=>['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'][n]||n+'th';
+/* every ancestor (and the person) with the steps to reach them */
+const UL=new Map();const upLines=a=>UL.get(a)||UL.set(a,upLines0(a)).get(a);
+function upLines0(id){
+  const m=new Map([[id,[id]]]), q=[id];
+  while(q.length){const x=q.shift();for(const y of BY[x].parents)if(BY[y]&&!m.has(y)){m.set(y,[...m.get(x),y]);q.push(y)}}
+  return m;
+}
+/* Kashmiri names: the Kashmiri word first, the English in brackets. A relation with no Kashmiri word shows the English only. */
+const kd=(ks,en)=>ks?`${ks} (${en})`:en;
+/* what b is to a by blood, or null. term: English word; ks: Kashmiri word ('' if none); en: English for the brackets; k: key used for in-law words */
+function blood(a,b){
+  const A=upLines(a), B=upLines(b);let best=null;
+  for(const [c,up] of A){const down=B.get(c);if(down&&(!best||up.length+down.length<best.up.length+best.down.length))best={up,down}}
+  if(!best)return null;
+  const x=best.up.length-1, y=best.down.length-1, p=BY[b], M=p.g!=='f';
+  const line=(n,word)=>n===1?word:greats(n-2)+'grand'+word;
+  let term,ks='',en='',k='';
+  if(!x&&!y)return null;
+  else if(!x){
+    term=line(y,sexed(p,'son','daughter'));
+    if(y===1){ks=sexed(p,'Nechuv','Koor');k=sexed(p,'son','daughter')}
+    else if(y===2)ks='Zur';
+  }
+  else if(!y){
+    term=line(x,sexed(p,'father','mother'));
+    if(x===1){ks=sexed(p,'Mol','Moj');k=sexed(p,'father','mother')}
+    else if(x===2)ks=sexed(p,'Bidibab','Naien');
+    else if(x===3)ks=sexed(p,'Badih Bidibab','Badih Naien');
+    else ks='Jad';
+  }
+  else if(x===1&&y===1){
+    const pa=BY[a].parents, pb=p.parents;
+    term=(pa.length===2&&pb.length===2&&pa.filter(i=>pb.includes(i)).length===1?'half-':'')+sexed(p,'brother','sister');
+    ks=sexed(p,'Boi','Beni');k=sexed(p,'brother','sister');
+  }
+  else if(x===1){
+    term=(y>2?greats(y-3)+'grand':'')+sexed(p,'nephew','niece');
+    if(y===2){const sis=BY[best.down[1]].g==='f';ks=sis?sexed(p,'Benthir','Benz'):sexed(p,'Baapethir','Baavzi');en=(sis?'sister’s ':'brother’s ')+sexed(p,'son','daughter')}
+  }
+  else if(y===1){
+    term=greats(x-2)+sexed(p,'uncle','aunt');
+    if(x===2){const mo=BY[best.up[1]].g==='f';ks=M?(mo?'Maam':'Petir'):(mo?'Maas':'Pof');k=ks.toLowerCase();en=(mo?'mother’s ':'father’s ')+sexed(p,'brother','sister')}
+    else if(x===3&&BY[best.up[2]].g!=='f'){ks='Bidibab sund '+sexed(p,'Boi','Beni');en='grandfather’s '+sexed(p,'brother','sister')}
+  }
+  else{
+    const r=Math.abs(x-y);term=ordinal(Math.min(x,y)-1)+' cousin'+(r?' ('+(['','one','two','three','four','five'][r]||r)+' generation'+(r>1?'s':'')+' apart)':'');
+    if(x===2&&y===2){
+      const mo=BY[best.up[1]].g==='f', sis=BY[best.down[1]].g==='f';
+      ks=(mo?(sis?'Maas':'Maam'):(sis?'Pof':'Pi'))+(M?'tur Boi':'tir Beni');
+      en='first cousin, '+(mo?'mother’s ':'father’s ')+(sis?'sister’s ':'brother’s ')+sexed(p,'son','daughter');
+    }
+  }
+  return {term,ks,en:en||term,k,path:[...best.up,...best.down.slice(0,-1).reverse()]};
+}
+/* shortest chain through any family link, for people connected only by marriage */
+function linkPath(a,b){
+  const seen=new Map([[a,[a]]]), q=[a];
+  while(q.length){
+    const x=q.shift();if(x===b)return seen.get(x);
+    const path=seen.get(x),from=path[path.length-2];
+    const up=isApart(BY[x])&&BY[x].parents.includes(from)?[]:BY[x].parents;   /* never step from one divorced parent to the other */
+    for(const y of [...up,...BY[x].spouses,...kids(x).map(k=>k.id)])if(BY[y]&&!seen.has(y)){seen.set(y,[...seen.get(x),y]);q.push(y)}
+  }
+  return null;
+}
+/* words for the relatives of a husband or wife: s is the husband or wife, k what the person is to them */
+const inLawKs=(s,k)=>({father:'Hehribab',mother:'Hash',brother:s.g==='f'?'Hehar':'Drui',sister:s.g==='f'?'Saal':'Zaam'})[k]||'';
+/* words for the husband or wife of a blood relative: k what the relative is to me, g the gender of the husband or wife */
+const spouseKs=(k,g)=>{const m={son:['Nosh','f'],daughter:['Zaamtur','m'],brother:['Bayikakin','f'],sister:['Baimi','m'],petir:['Pechin','f'],pof:['Pofuv','m'],maam:['Maamin','f'],maas:['Maasuv','m']}[k];return m&&m[1]===(g==='f'?'f':'m')?m[0]:''};
+function relation(a,b){
+  const A=BY[a].name, B=BY[b].name, say=t=>`${B} is ${A}’s ${t}.`;
+  if(BY[a].spouses.includes(b))return {text:say(kd(sexed(BY[b],'Khaandaar','Khaandaarin'),sexed(BY[b],'husband','wife'))),path:[a,b]};
+  const r=blood(a,b);if(r)return {text:say(kd(r.ks,r.en)),path:r.path};
+  for(const s of BY[a].spouses){const t=BY[s]&&blood(s,b);if(t){
+    const sp=sexed(BY[s],'husband','wife'), ks=inLawKs(BY[s],t.k);
+    return {text:ks?say(kd(ks,sp+'’s '+t.term)):`${B} is the ${t.term} of ${A}’s ${sp}, ${BY[s].name}.`,path:[a,...t.path]}}}
+  for(const c of kids(a))for(const cs of c.spouses)if(BY[cs]&&BY[cs].parents.includes(b))   /* the parents of my son's wife or my daughter's husband */
+    return {text:say(kd('Soni','parent of '+sexed(c,'son’s','daughter’s')+' '+sexed(BY[cs],'husband','wife'))),path:[a,c.id,cs,b]};
+  for(const s of BY[b].spouses){const t=BY[s]&&blood(a,s);if(t){
+    const ks=spouseKs(t.k,BY[b].g), sp=sexed(BY[b],'husband','wife');
+    return {text:ks?say(kd(ks,t.en+'’s '+sp)):`${B} is the ${sp} of ${A}’s ${t.term}, ${BY[s].name}.`,path:[...t.path,b]}}}
+  for(const w of BY[a].spouses)for(const s of BY[b].spouses){const t=BY[w]&&BY[s]&&blood(w,s);   /* wife's sister's husband, husband's brother's wife */
+    if(t&&t.k==='sister'&&BY[w].g==='f'&&BY[b].g!=='f')return {text:say(kd('Sajuv','wife’s sister’s husband')),path:[a,...t.path,b]};
+    if(t&&t.k==='brother'&&BY[w].g!=='f'&&BY[b].g==='f')return {text:say(kd('Dirikaakin','husband’s brother’s wife')),path:[a,...t.path,b]};}
+  const path=linkPath(a,b);
+  return path?{text:`${A} and ${B} are connected through marriage.`,path}:{text:`No connection is recorded between ${A} and ${B}.`,path:[]};
+}
+const QUIZ_KEY=MEMBER_KEY+'-quiz', QUIZ_LEN=5, QUIZ_MEMORY=300;   /* QUIZ_KEY is built from MEMBER_KEY, so dev and live stay apart */
+let qzRand=Math.random;   /* the tests swap this for a seeded generator */
+let QZ=null, qz=null;     /* QZ: facts about the tree for one round. qz: the round being played */
+const QZ_ERRORS=[];
+const qzInt=n=>Math.floor(qzRand()*n);
+const qzPick=a=>a.length?a[qzInt(a.length)]:null;
+const qzShuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=qzInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const qzCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---- names that could be mixed up are never offered together ---- */
+const QZ_ALIAS={mohammad:'mohd',mohammed:'mohd',muhammad:'mohd',muhammed:'mohd',md:'mohd',gh:'ghulam',ab:'abdul',abd:'abdul',ah:'ahmad'};
+const qzTok=s=>String(s).toLowerCase().replace(/[._,]/g,' ').split(/\s+/).filter(Boolean).map(t=>QZ_ALIAS[t]||t);
+const qzKey=s=>qzTok(s).join(' ');
+function qzDist(a,b){
+  if(!a.length)return b.length;if(!b.length)return a.length;
+  let prev=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}
+  return prev[b.length];
+}
+function qzSimilar(a,b){
+  const ta=qzTok(a),tb=qzTok(b);
+  if(!ta.length||!tb.length)return true;
+  const fa=ta[0],fb=tb[0];
+  if(fa===fb||qzDist(fa,fb)<=(Math.max(fa.length,fb.length)>5?2:1))return true;                 /* same or nearly the same first name */
+  if(Math.min(fa.length,fb.length)>=3&&(fa.startsWith(fb)||fb.startsWith(fa)))return true;
+  return qzDist(ta.join(' '),tb.join(' '))<=2;                                                    /* nearly the same full name */
+}
+/* two meanings where one is inside the other (brother, wife’s brother) could both be right */
+const qzClash=(a,b)=>a.includes(b)||b.includes(a);
+
+/* ---- the Kashmiri words (RULES_PEOPLE.md): word, English, who it can be for (m, f or -), group ---- */
+const QZ_WORDS=[
+  ['Mol','father','m','line'],['Moj','mother','f','line'],['Nechuv','son','m','line'],['Koor','daughter','f','line'],
+  ['Bidibab','grandfather','m','line'],['Naien','grandmother','f','line'],['Badih Bidibab','great-grandfather','m','line'],['Badih Naien','great-grandmother','f','line'],
+  ['Zur','grandson or granddaughter','-','line'],['Jad','any ancestor further back than a great-grandparent','-','line'],
+  ['Boi','brother','m','side'],['Beni','sister','f','side'],
+  ['Petir','father’s brother','m','side'],['Pechin','father’s brother’s wife','f','side'],['Pof','father’s sister','f','side'],['Pofuv','father’s sister’s husband','m','side'],
+  ['Maam','mother’s brother','m','side'],['Maamin','mother’s brother’s wife','f','side'],['Maas','mother’s sister','f','side'],['Maasuv','mother’s sister’s husband','m','side'],
+  ['Baapethir','brother’s son','m','side'],['Baavzi','brother’s daughter','f','side'],['Benthir','sister’s son','m','side'],['Benz','sister’s daughter','f','side'],
+  ['Bidibab sund Boi','grandfather’s brother','m','side'],['Bidibab sund Beni','grandfather’s sister','f','side'],
+  ['Pitur Boi','first cousin, father’s brother’s son','m','cousin'],['Pitir Beni','first cousin, father’s brother’s daughter','f','cousin'],
+  ['Poftur Boi','first cousin, father’s sister’s son','m','cousin'],['Poftir Beni','first cousin, father’s sister’s daughter','f','cousin'],
+  ['Maamtur Boi','first cousin, mother’s brother’s son','m','cousin'],['Maamtir Beni','first cousin, mother’s brother’s daughter','f','cousin'],
+  ['Maastur Boi','first cousin, mother’s sister’s son','m','cousin'],['Maastir Beni','first cousin, mother’s sister’s daughter','f','cousin'],
+  ['Khaandaar','husband','m','marriage'],['Khaandaarin','wife','f','marriage'],['Hehribab','father-in-law','m','marriage'],['Hash','mother-in-law','f','marriage'],
+  ['Zaamtur','daughter’s husband','m','marriage'],['Nosh','son’s wife','f','marriage'],['Drui','husband’s brother','m','marriage'],['Zaam','husband’s sister','f','marriage'],
+  ['Hehar','wife’s brother','m','marriage'],['Saal','wife’s sister','f','marriage'],['Bayikakin','brother’s wife','f','marriage'],['Baimi','sister’s husband','m','marriage'],
+  ['Sajuv','wife’s sister’s husband','m','marriage'],['Dirikaakin','husband’s brother’s wife','f','marriage'],['Soni','parent of a son’s wife or a daughter’s husband','-','marriage']
+];
+const qzGrp=ks=>(QZ_WORDS.find(w=>w[0]===ks)||[])[3];
+
+/* ---- facts about the tree, worked out once per round ---- */
+function qzPrep(){
+  const cnt=new Map(), kc=new Map(), memo=new Map();
+  P.forEach(p=>{const k=qzKey(p.name);cnt.set(k,(cnt.get(k)||0)+1)});
+  P.forEach(p=>p.parents.forEach(i=>kc.set(i,(kc.get(i)||0)+1)));
+  /* a name that appears twice in the tree (or "Name not known", or a name still to be confirmed) is never used, so nobody can be mixed up with someone else */
+  const uniq=p=>cnt.get(qzKey(p.name))===1&&!/not.?known|unnamed|confirm|\(/i.test(p.name);
+  return {gen:genMap(),uniq,pool:P.filter(uniq),kc:id=>kc.get(id)||0,
+    rel(a){let m=memo.get(a);if(!m){m=[];for(const b of P)if(b.id!==a){const r=blood(a,b.id);if(r)m.push({b,r})}memo.set(a,m)}return m}};
+}
+const qzPar=p=>{const n=p.parents.filter(i=>BY[i]).map(i=>BY[i].name);return n.length?(n.length>1?'Parents: ':'Parent: ')+n.join(' and '):''};
+function qzDistract(c,bad,n=3,span=1){
+  const g=QZ.gen[c.id];
+  const pool=qzShuffle(QZ.pool.filter(d=>d.id!==c.id&&d.g===c.g&&Math.abs(QZ.gen[d.id]-g)<=span));
+  pool.sort((x,y)=>Math.abs(QZ.gen[x.id]-g)-Math.abs(QZ.gen[y.id]-g));
+  const out=[];
+  for(const d of pool){
+    if(qzSimilar(d.name,c.name)||out.some(o=>qzSimilar(o.name,d.name))||bad(d))continue;
+    out.push(d);if(out.length===n)break;
+  }
+  return out.length===n?out:null;
+}
+/* wrong numbers close to the right one but never next to each other by a hair */
+function qzNums(c,min=0){
+  const s=Math.max(1,Math.round(c*.12)), cand=[];
+  for(let k=1;k<=4;k++)cand.push(c-k*s,c+k*s);
+  const ok=qzShuffle([...new Set(cand)].filter(x=>x>=min&&x!==c));
+  ok.sort((x,y)=>Math.abs(x-c)-Math.abs(y-c));
+  return ok.length>=3?ok.slice(0,3):null;
+}
+/* the finished question: the right answer is put in a random place */
+function qzMake(o){
+  const txt=x=>typeof x==='string'||typeof x==='number'?String(x):x.name, id=x=>typeof x==='object'?x.id:null;
+  const items=qzShuffle([{t:txt(o.correct),id:id(o.correct),ok:true},...o.wrong.map(w=>({t:txt(w),id:id(w),ok:false}))]);
+  return {key:o.key,type:o.type,text:o.text,ctx:o.ctx||'',who:o.who||[],list:o.list||[],options:items.map(x=>x.t),ids:items.map(x=>x.id),ans:items.findIndex(x=>x.ok),why:o.why};
+}
+
+/* ---- questions: who is related to whom ---- */
+const QZ_SPECS=[
+  {id:'brother',label:'brother (Boi)',test:r=>r.k==='brother'},
+  {id:'sister',label:'sister (Beni)',test:r=>r.k==='sister'},
+  {id:'son',label:'son (Nechuv)',test:r=>r.k==='son'},
+  {id:'daughter',label:'daughter (Koor)',test:r=>r.k==='daughter'},
+  {id:'grandfather',label:'grandfather (Bidibab)',test:r=>r.term==='grandfather'},
+  {id:'grandmother',label:'grandmother (Naien)',test:r=>r.term==='grandmother'},
+  {id:'petir',label:'father’s brother (Petir)',test:r=>r.ks==='Petir'},
+  {id:'pof',label:'father’s sister (Pof)',test:r=>r.ks==='Pof'},
+  {id:'maam',label:'mother’s brother (Maam)',test:r=>r.ks==='Maam'},
+  {id:'maas',label:'mother’s sister (Maas)',test:r=>r.ks==='Maas'},
+  {id:'cousin',dyn:true,test:(r,c)=>/^(Pi|Pof|Maam|Maas)(tur Boi|tir Beni)$/.test(r.ks)&&(!c||r.ks===c.ks)},
+  {id:'nephew',dyn:true,test:(r,c)=>/^(Baapethir|Baavzi|Benthir|Benz)$/.test(r.ks)&&(!c||r.ks===c.ks)},
+  {id:'grandchild',dyn:true,test:(r,c)=>r.ks==='Zur'&&(!c||r.term===c.term)}
+];
+const qzRelMake=spec=>()=>{
+  const a=qzPick(QZ.pool), c=qzPick(QZ.rel(a.id).filter(x=>QZ.uniq(x.b)&&spec.test(x.r)));
+  if(!c)return null;
+  const wrong=qzDistract(c.b,d=>{if(d.id===a.id||a.spouses.some(s=>d.parents.includes(s)))return true;const r=blood(a.id,d.id);return !!r&&spec.test(r,c.r)});   /* a stepchild is never offered as a wrong son or daughter */
+  if(!wrong)return null;
+  const text=spec.dyn?`Which of these is ${a.name}’s ${c.r.ks} (${c.r.en})?`:`Which of these is a ${spec.label} of ${a.name}?`;
+  return qzMake({key:spec.id+':'+a.id,type:spec.id,text,who:[a.id],correct:c.b,wrong,why:relation(a.id,c.b.id).text});
+};
+function qzSpouse(){
+  const ok=i=>BY[i]&&QZ.uniq(BY[i]);
+  const a=qzPick(QZ.pool.filter(p=>p.spouses.some(ok)));if(!a)return null;
+  const c=BY[qzPick(a.spouses.filter(ok))];
+  const wrong=qzDistract(c,d=>d.id===a.id||a.spouses.includes(d.id));if(!wrong)return null;
+  const w=a.g==='f'?'husband (Khaandaar)':'wife (Khaandaarin)', one=a.spouses.filter(i=>BY[i]).length===1;
+  return qzMake({key:'spouse:'+a.id,type:'spouse',text:one?`Who is the ${w} of ${a.name}?`:`Which of these is a ${w} of ${a.name}?`,who:[a.id],correct:c,wrong,why:relation(a.id,c.id).text});
+}
+const qzGrand=side=>()=>{
+  const a=qzPick(QZ.pool), par=a.parents.map(i=>BY[i]).find(p=>p&&p.g===(side==='pat'?'m':'f'));
+  const gf=par&&par.parents.map(i=>BY[i]).find(p=>p&&p.g==='m');
+  if(!gf||!QZ.uniq(gf))return null;
+  const wrong=qzDistract(gf,d=>{const r=d.id===a.id?null:blood(a.id,d.id);return d.id===a.id||d.id===gf.id||(!!r&&r.term==='grandfather')});if(!wrong)return null;
+  return qzMake({key:'gf'+side+':'+a.id,type:'gf'+side,text:`Who is ${a.name}’s ${side==='pat'?'father’s':'mother’s'} father (Bidibab)?`,who:[a.id],correct:gf,wrong,
+    why:`${gf.name} is the father of ${par.name}, ${a.name}’s ${side==='pat'?'father':'mother'}.`});
+};
+
+/* ---- questions: Kashmiri words ---- */
+function qzWhat(){
+  const a=qzPick(QZ.pool), c=qzPick(QZ.rel(a.id).filter(x=>QZ.uniq(x.b)&&x.r.ks&&!['Jad','Mol','Moj','Nechuv','Koor','Boi','Beni'].includes(x.r.ks)&&qzGrp(x.r.ks)));if(!c)return null;
+  const ks=c.r.ks, g0=qzGrp(ks), words=qzShuffle(QZ_WORDS.filter(w=>w[3]!=='marriage'&&w[0]!=='Jad'&&w[0]!==ks&&(w[2]==='-'||w[2]===c.b.g)));
+  words.sort((x,y)=>(x[3]===g0?0:1)-(y[3]===g0?0:1));
+  const out=[];for(const w of words){if(qzSimilar(w[0],ks)||out.some(o=>qzSimilar(o[0],w[0])))continue;out.push(w);if(out.length===3)break}
+  if(out.length<3)return null;
+  return qzMake({key:'what:'+a.id+':'+c.b.id,type:'what',text:`What is ${c.b.name} to ${a.name}?`,who:[a.id,c.b.id],correct:kd(ks,c.r.en),wrong:out.map(w=>kd(w[0],w[1])),why:relation(a.id,c.b.id).text});
+}
+function qzWordMeans(){
+  const w=qzPick(QZ_WORDS), pool=qzShuffle(QZ_WORDS.filter(x=>x[0]!==w[0]&&!qzClash(x[1],w[1])));
+  pool.sort((x,y)=>(x[3]===w[3]?0:1)-(y[3]===w[3]?0:1));
+  const out=[];for(const x of pool){if(out.some(o=>qzClash(o[1],x[1])))continue;out.push(x);if(out.length===3)break}
+  if(out.length<3)return null;
+  return qzMake({key:'wm:'+w[0],type:'wm',text:`What does the Kashmiri word “${w[0]}” mean?`,correct:qzCap(w[1]),wrong:out.map(x=>qzCap(x[1])),why:`${w[0]} means ${w[1]}.`});
+}
+function qzWordFor(){
+  const w=qzPick(QZ_WORDS), pool=qzShuffle(QZ_WORDS.filter(x=>x[0]!==w[0]&&!qzClash(x[1],w[1])&&!qzSimilar(x[0],w[0])));
+  pool.sort((x,y)=>(x[3]===w[3]?0:1)-(y[3]===w[3]?0:1));
+  const out=[];for(const x of pool){if(out.some(o=>qzSimilar(o[0],x[0])))continue;out.push(x);if(out.length===3)break}
+  if(out.length<3)return null;
+  return qzMake({key:'wf:'+w[0],type:'wf',text:`What is the Kashmiri word for ${w[1]}?`,correct:w[0],wrong:out.map(x=>x[0]),why:`${w[0]} means ${w[1]}.`});
+}
+
+/* ---- questions: counting ---- */
+const qzTok0=s=>s.replace(/[._,]/g,' ').trim().split(/\s+/).map(x=>x.toLowerCase());
+function qzNames(){
+  const mid=new Map(), fst=new Map();
+  P.forEach(p=>{
+    const t=qzTok0(p.name);
+    new Set(t.slice(1,-1)).forEach(x=>mid.set(x,(mid.get(x)||0)+1));
+    if(t[0])fst.set(t[0],(fst.get(t[0])||0)+1);
+  });
+  return {mid,fst};
+}
+const qzCount=(m,min,max)=>qzPick([...m].filter(([k,n])=>/^[a-z]{3,}$/.test(k)&&n>=min&&n<=max));
+function qzMid(){
+  const e=qzCount(qzNames().mid,4,20);if(!e)return null;const wrong=qzNums(e[1],1);if(!wrong)return null;
+  return qzMake({key:'mid:'+e[0],type:'mid',list:P.filter(p=>qzTok0(p.name).slice(1,-1).includes(e[0])).map(p=>p.id),text:`How many people in this tree have “${qzCap(e[0])}” as a middle name?`,ctx:'A middle name is any name between the first name and the surname. Only this spelling is counted.',correct:e[1],wrong,why:`${e[1]} people have ${qzCap(e[0])} as a middle name.`});
+}
+function qzFirst(){
+  const e=qzCount(qzNames().fst,5,20);if(!e)return null;const wrong=qzNums(e[1],1);if(!wrong)return null;
+  return qzMake({key:'first:'+e[0],type:'first',list:P.filter(p=>qzTok0(p.name)[0]===e[0]).map(p=>p.id),text:`How many people in this tree have “${qzCap(e[0])}” as their first name?`,ctx:'Only this spelling is counted.',correct:e[1],wrong,why:`${e[1]} people have the first name ${qzCap(e[0])}.`});
+}
+const QZ_KIDS={
+  children:{n:a=>kids(a.id).length,text:a=>`How many children does ${a.name} have in this tree?`,why:(a,n)=>`${a.name} has ${n} children in this tree.`,ok:()=>true},
+  sons:{n:a=>kids(a.id).filter(k=>k.g==='m').length,text:a=>`How many sons does ${a.name} have in this tree?`,why:(a,n)=>`${a.name} has ${n} sons in this tree.`,ok:()=>true},
+  daughters:{n:a=>kids(a.id).filter(k=>k.g==='f').length,text:a=>`How many daughters does ${a.name} have in this tree?`,why:(a,n)=>`${a.name} has ${n} daughters in this tree.`,ok:()=>true},
+  brothers:{n:a=>QZ.rel(a.id).filter(x=>x.r.k==='brother').length,text:a=>`How many brothers does ${a.name} have in this tree?`,ctx:'Half-brothers are counted too.',why:(a,n)=>`${a.name} has ${n} brothers in this tree.`,ok:()=>true},
+  sisters:{n:a=>QZ.rel(a.id).filter(x=>x.r.k==='sister').length,text:a=>`How many sisters does ${a.name} have in this tree?`,ctx:'Half-sisters are counted too.',why:(a,n)=>`${a.name} has ${n} sisters in this tree.`,ok:()=>true},
+  wives:{n:a=>a.spouses.filter(i=>BY[i]).length,text:a=>`How many wives does ${a.name} have in this tree?`,why:(a,n)=>`${a.name} has ${n} wives in this tree.`,ok:a=>a.g==='m'}
+};
+function qzKids(){
+  const v=qzPick(Object.keys(QZ_KIDS)), d=QZ_KIDS[v], a=qzPick(QZ.pool.filter(d.ok));if(!a)return null;
+  const n=d.n(a);if(n<2||n>15)return null;const wrong=qzNums(n,1);if(!wrong)return null;
+  return qzMake({key:'kids:'+v+':'+a.id,type:'kids',list:(v==='brothers'||v==='sisters'?QZ.rel(a.id).filter(x=>x.r.k+'s'===v).map(x=>x.b):v==='wives'?a.spouses.map(i=>BY[i]).filter(Boolean):kids(a.id).filter(k=>v==='children'||k.g===(v==='sons'?'m':'f'))).map(p=>p.id),text:d.text(a),ctx:d.ctx||'',who:[a.id],correct:n,wrong,why:d.why(a,n)});
+}
+function qzMost(){
+  const a=qzPick(QZ.pool.filter(p=>QZ.kc(p.id)>=3)); if(!a)return null; const n=QZ.kc(a.id);
+  const pool=qzShuffle(QZ.pool.filter(d=>d.id!==a.id&&d.g===a.g&&Math.abs(QZ.gen[d.id]-QZ.gen[a.id])<=1&&QZ.kc(d.id)>=1&&QZ.kc(d.id)<n));
+  const out=[];for(const d of pool){if(qzSimilar(d.name,a.name)||out.some(o=>qzSimilar(o.name,d.name)))continue;out.push(d);if(out.length===3)break}
+  if(out.length<3)return null;
+  return qzMake({key:'most:'+a.id,type:'most',list:kids(a.id).map(p=>p.id),text:'Which of these has the most children in this tree?',who:[a.id],correct:a,wrong:out,
+    why:`${a.name} has ${n} children. ${out.map(o=>`${o.name} has ${QZ.kc(o.id)}`).join(', ')}.`});
+}
+function qzGen(){
+  const a=qzPick(QZ.pool.filter(p=>p.parents.length)), g=QZ.gen[a.id]+1;if(g<3)return null;
+  const wrong=qzNums(g,2);if(!wrong)return null;const root=BY[rootId()];
+  return qzMake({key:'gen:'+a.id,type:'gen',text:`In which generation is ${a.name}?`,ctx:[`${root.name} is generation 1, his or her children are generation 2, and so on.`].filter(Boolean).join('\n'),who:[a.id],correct:g,wrong,
+    why:`${a.name} is in generation ${g}.`});
+}
+function qzRoot(){
+  const r=BY[rootId()];if(!r||!QZ.uniq(r))return null;const wrong=qzDistract(r,()=>false,3,3);   /* the top has few men near him, so the wrong ones may be a few generations down */if(!wrong)return null;
+  return qzMake({key:'root',type:'root',text:'Who is at the top of this tree, the one everyone descends from or married into?',correct:r,wrong,why:`${r.name} is the first person of the tree.`});
+}
+function qzOdd(){
+  const a=qzPick(QZ.pool.filter(p=>QZ.kc(p.id)>=3)); if(!a)return null;
+  const v=qzPick(['m','f']), w=v==='m'?'son':'daughter', mine=kids(a.id), ks=qzShuffle(mine.filter(k=>k.g===v&&QZ.uniq(k)));
+  const three=[];for(const k of ks){if(three.some(o=>qzSimilar(o.name,k.name)))continue;three.push(k);if(three.length===3)break}
+  if(three.length<3)return null;
+  const g=QZ.gen[three[0].id], odd=qzShuffle(QZ.pool.filter(d=>d.g===v&&QZ.gen[d.id]===g&&!mine.some(k=>k.id===d.id)&&!d.parents.includes(a.id)&&!a.spouses.some(s=>d.parents.includes(s))&&!three.some(o=>qzSimilar(o.name,d.name))))[0];
+  if(!odd)return null;
+  return qzMake({key:'odd:'+v+':'+a.id,type:'odd',list:mine.filter(k=>k.g===v).map(p=>p.id),text:`Which of these is not a ${w} of ${a.name}?`,ctx:[`Three of them are ${w}s of ${a.name}. One is not.`].filter(Boolean).join('\n'),who:[a.id],correct:odd,wrong:three,
+    why:`${odd.name} is not a ${w} of ${a.name}. The ${w}s in this tree include ${three.map(k=>k.name).join(', ')}.`});
+}
+
+/* ---- the round ---- */
+const QZ_TYPES=[
+  ...QZ_SPECS.map(s=>({id:s.id,fam:'rel',w:1,make:qzRelMake(s)})),
+  {id:'spouse',fam:'rel',w:1.5,make:qzSpouse},{id:'gfpat',fam:'rel',w:.7,make:qzGrand('pat')},{id:'gfmat',fam:'rel',w:.7,make:qzGrand('mat')},
+  {id:'what',fam:'word',w:3,make:qzWhat},{id:'wm',fam:'word',w:1.5,make:qzWordMeans},{id:'wf',fam:'word',w:1.5,make:qzWordFor},
+  {id:'mid',fam:'count',w:2,make:qzMid},{id:'first',fam:'count',w:2,make:qzFirst},{id:'kids',fam:'count',w:3,make:qzKids},
+  {id:'most',fam:'struct',w:1.5,make:qzMost},{id:'gen',fam:'struct',w:1.5,make:qzGen},{id:'root',fam:'struct',w:.3,make:qzRoot},{id:'odd',fam:'struct',w:1.5,make:qzOdd}
+];
+const qzWeighted=a=>{let t=a.reduce((s,x)=>s+x.w,0)*qzRand(),i=0;for(;i<a.length-1;i++){t-=a[i].w;if(t<0)break}return a[i]};
+function qzBuild(have=[],upto=QUIZ_LEN){   /* the Daily quiz Worker makes one question per request, passing in the ones made so far */
+  QZ=qzPrep();
+  const seen=new Set(qzLoad().seen), qs=have.slice(), keys=new Set(qs.map(q=>q.key)), used=new Set(qs.flatMap(q=>q.who)), nT={}, nF={}, CAP={rel:3,word:1,count:1,struct:1};
+  qs.forEach(q=>{nT[q.type]=(nT[q.type]||0)+1;nF[q.fam]=(nF[q.fam]||0)+1});
+  for(let pass=0;pass<3&&qs.length<upto;pass++){
+    let fails=0;
+    while(qs.length<upto&&fails<250){
+      const ts=QZ_TYPES.filter(t=>(nT[t.id]||0)<(pass<2?1:3)&&(pass>=2||(nF[t.fam]||0)<CAP[t.fam]));
+      if(!ts.length)break;
+      const t=qzWeighted(ts);let q=null;
+      try{q=t.make()}catch(e){QZ_ERRORS.push(t.id+': '+e)}
+      if(!q||keys.has(q.key)||(pass===0&&seen.has(q.key))||q.who.some(i=>used.has(i))){fails++;continue}
+      if(!q.who.every(i=>qzPar(BY[i]))){fails++;continue}   /* everyone asked about must have parents to show */
+      const two=q.who.length>1;
+      q.ctx=[...q.who.map(i=>(two?BY[i].name+' – ':'')+qzPar(BY[i])),q.ctx].filter(Boolean).join('\n');
+      if(q.type==='most')q.sub=q.ids.map(i=>qzPar(BY[i]));
+      q.fam=t.fam;qs.push(q);keys.add(q.key);q.who.forEach(i=>used.add(i));nT[t.id]=(nT[t.id]||0)+1;nF[t.fam]=(nF[t.fam]||0)+1;
+    }
+  }
+  return qs;
+}
+
+/* ---- the window ---- */
+P=people.map(norm);BY=Object.fromEntries(P.map(p=>[p.id,p]));
+return have=>({qs:qzBuild(have,have.length+1),errors:QZ_ERRORS});
+}
+/* the family links worked out for one request are kept for the next ones, while the tree is the same */
+let QM=null,QMfor=null;
+function quizEngine(people,have){if(QMfor!==people){QM=quizMaker(people);QMfor=people}return QM(have)}
+/* QUIZ ENGINE END */
+const LIMIT = 30000, GRACE = 5000;
+const dayOf = t => new Date(t - 2.5 * 3600000).toISOString().slice(0, 10);   /* a new quiz at 8:00 AM India time */
+let ready = false, tree = null, treeAt = 0;
+async function people(env) {
+  if (!tree || Date.now() - treeAt > 60000) {
+    const r = await fetch(env.TREE_URL + '?v=' + Date.now());
+    if (!r.ok) throw new Error('tree');
+    tree = (await r.json()).people; treeAt = Date.now();
+  }
+  return tree;
+}
+const q = (env, sql, ...a) => env.DB.prepare(sql).bind(...a);
+async function setup(env) {
+  if (ready) return;
+  await env.DB.batch([
+    q(env, 'CREATE TABLE IF NOT EXISTS claims (pid TEXT PRIMARY KEY, key TEXT, name TEXT, mid TEXT)'),
+    q(env, 'CREATE TABLE IF NOT EXISTS tries (day TEXT, pid TEXT, name TEXT, start INTEGER, qs TEXT, picks TEXT, score INTEGER, ms INTEGER, PRIMARY KEY (day, pid))')
+  ]);
+  ready = true;
+}
+/* most right first, then the shortest time, then whoever started first. A quiz never sent counts as 0 in the full time. */
+const ranked = async (env, day) => (await q(env, 'SELECT pid, name, COALESCE(score,0) score, COALESCE(ms,?2) ms FROM tries WHERE day=?1 AND start IS NOT NULL ORDER BY 3 DESC, 4, start', day, LIMIT).all()).results;
+const result = t => ({ score: t.score || 0, ms: t.ms == null ? LIMIT : t.ms,
+  answers: JSON.parse(t.qs).map((x, i) => ({ q: x.text, ctx: x.ctx, right: x.options[x.ans], mine: x.options[JSON.parse(t.picks || '[]')[i]] || '', ok: JSON.parse(t.picks || '[]')[i] === x.ans, why: x.why })) });
+async function quiz(env, req, path, body) {
+  if (!env.DB || !env.TREE_URL) return reply(env, req, { error: 'The daily quiz is not set up yet.' }, 500);
+  await setup(env);
+  const say = (d, s) => reply(env, req, d, s);
+  const now = Date.now(), day = dayOf(now);
+  const me = body.key ? await q(env, 'SELECT pid, name FROM claims WHERE key=?', String(body.key)).first() : null;
+  const mine = me && await q(env, 'SELECT * FROM tries WHERE day=? AND pid=?', day, me.pid).first();
+  if (path === '/quiz/state') {
+    const y = (await ranked(env, dayOf(now - 86400000)))[0];
+    return say({ ok: true, day, me, result: mine && mine.start ? result(mine) : null, board: await ranked(env, day), yesterday: y && y.score ? y : null });
+  }
+  if (path === '/quiz/claim') {
+    const p = (await people(env)).find(x => x.id === body.pid);
+    if (!p || p.deceased || p.died) return say({ error: 'Only living people in the tree can play.' }, 400);
+    let mid = '';
+    const code = normCode(body.code);
+    if (code) { const r = await env.KV.getWithMetadata('c:' + code); if (r.value) mid = await midOf(code, r.metadata); }
+    const key = crypto.randomUUID();
+    await q(env, 'INSERT OR IGNORE INTO claims VALUES (?,?,?,?)', p.id, key, p.name, mid).run();
+    if (mid) await q(env, 'UPDATE claims SET key=? WHERE pid=? AND mid=?', key, p.id, mid).run();   /* a member can move to a new phone */
+    const c = await q(env, 'SELECT key FROM claims WHERE pid=?', p.id).first();
+    return c.key === key ? say({ ok: true, key }) : say({ error: 'This name is already used on another phone. Ask the admin to release it.' }, 409);
+  }
+  if (!me) return say({ error: 'Please choose your name again.', again: true }, 401);
+  if (path === '/quiz/start') {
+    /* one question is made per request, to stay inside the free plan's processing limit. The clock starts only when all five are ready. */
+    if (mine && mine.start) return say({ error: 'You have already played today.' }, 409);
+    let made = mine ? JSON.parse(mine.qs) : [];
+    if (made.length < 5) {
+      const next = quizEngine(await people(env), made).qs;
+      if (next.length === made.length) return say({ error: 'The quiz could not be made. Please try later.' }, 500);
+      await q(env, 'INSERT INTO tries (day,pid,name,qs) VALUES (?,?,?,?) ON CONFLICT(day,pid) DO UPDATE SET qs=excluded.qs WHERE start IS NULL', day, me.pid, me.name, JSON.stringify(next)).run();
+      return say({ ok: true, more: true, made: next.length });
+    }
+    const r = await q(env, 'UPDATE tries SET start=? WHERE day=? AND pid=? AND start IS NULL', Date.now(), day, me.pid).run();
+    if (!r.meta.changes) return say({ error: 'You have already played today.' }, 409);
+    return say({ ok: true, day, limit: LIMIT, questions: made.map(x => ({ q: x.text, ctx: x.ctx, options: x.options, sub: x.sub })) });
+  }
+  if (path === '/quiz/submit') {
+    const d = String(body.day), t = await q(env, 'SELECT * FROM tries WHERE day=? AND pid=?', d, me.pid).first();
+    if (!t || !t.start) return say({ error: 'Start the quiz first.' }, 400);
+    if (t.score == null) {
+      const took = now - t.start, late = took > LIMIT + GRACE;
+      const picks = JSON.stringify(late || !Array.isArray(body.picks) ? [] : body.picks.slice(0, 5));
+      const score = JSON.parse(t.qs).filter((x, i) => JSON.parse(picks)[i] === x.ans).length;
+      await q(env, 'UPDATE tries SET picks=?, score=?, ms=? WHERE day=? AND pid=? AND score IS NULL', picks, score, Math.min(took, LIMIT), d, me.pid).run();
+    }
+    return say({ ok: true });
+  }
+  return say({ error: 'Not found.' }, 404);
+}
+
 /* ---------- the Worker ---------- */
 export default {
   async fetch(req, env) {
@@ -154,6 +621,10 @@ export default {
     }
 
     if (path === '/' && req.method === 'GET') return reply(env, req, { ok: true });
+
+    if (path.startsWith('/quiz/') && req.method === 'POST') {
+      try { return await quiz(env, req, path, body); } catch (e) { return reply(env, req, { error: 'The daily quiz had a problem. Please try again.' }, 500); }
+    }
 
     /* ----- members ----- */
     if (path === '/history' && req.method === 'POST') {          /* a member sees only their own */
@@ -232,6 +703,11 @@ export default {
     if (path.startsWith('/admin')) {
       if (!isAdmin(env, req)) return reply(env, req, { error: 'Not allowed.' }, 401);
 
+      if (path === '/admin/quiz' && env.DB) {
+        await setup(env);
+        if (req.method === 'POST') await q(env, 'DELETE FROM claims WHERE pid=?', String(body.pid)).run();
+        return reply(env, req, { ok: true, claims: (await q(env, 'SELECT pid, name FROM claims ORDER BY name').all()).results });
+      }
       if (path === '/admin/pending' && req.method === 'GET') {
         const list = await env.KV.list({ prefix: 'p:' });
         const items = [];

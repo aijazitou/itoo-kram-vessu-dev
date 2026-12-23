@@ -156,7 +156,7 @@
       <button class="btn ghost" type="button" id="mSample" hidden>Restore the original family</button>
     </div></details>
     <button class="btn ghost" type="button" id="mRel">How are we related?</button>
-    <button class="btn ghost" type="button" id="mQuiz">Family quiz</button>
+    <div class="quizpair"><button class="btn quiz" type="button" id="mDaily">Daily quiz</button><button class="btn ghost" type="button" id="mQuiz">Family quiz</button></div>
     <button class="btn ghost" type="button" id="mNews" hidden>What’s new</button>
     <button class="btn ghost" type="button" id="mNewP">Recently added people</button>
     <button class="btn ghost" type="button" id="mMe">Find myself</button>
@@ -611,7 +611,7 @@ function renderPerson(p){
     ${head('About '+esc(p.name))}
     <div class="bio">${bioHTML}</div>
     <div class="actions">
-      <div class="quizbar"><button class="btn quiz" type="button" data-quiz><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6M12 17h.01"/></svg>Family quiz</button></div>
+      <div class="quizbar">${WORKER_URL?`<button class="btn quiz" type="button" data-daily>Daily quiz</button>`:''}<button class="btn quiz" type="button" data-quiz><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6M12 17h.01"/></svg>Family quiz</button></div>
       <div class="sharebar"><a class="btn wa" data-share href="${esc(shareURL(p))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.1M8.7 13.4l6.6 4.1"/></svg>Share on WhatsApp</a></div>
       <div class="editbar edit-ui"><button class="btn primary" type="button" data-menu="${p.id}">Edit</button></div>
     </div>
@@ -1930,12 +1930,13 @@ const qzSave=s=>{try{localStorage.setItem(QUIZ_KEY,JSON.stringify(s))}catch(e){}
 const qzStreakNow=s=>s.last&&dayNum(todayISO())-dayNum(s.last)<=1?s.streak:0;   /* a day missed ends the streak */
 /* Five questions. First choice: none of the last 300 asked, one of each type at first, a varied mix, nobody twice in one round.
    If the tree is too small for that, the rules are relaxed step by step so a round is still made. */
-function qzBuild(){
+function qzBuild(have=[],upto=QUIZ_LEN){   /* the Daily quiz Worker makes one question per request, passing in the ones made so far */
   QZ=qzPrep();
-  const seen=new Set(qzLoad().seen), qs=[], keys=new Set(), used=new Set(), nT={}, nF={}, CAP={rel:3,word:1,count:1,struct:1};
-  for(let pass=0;pass<3&&qs.length<QUIZ_LEN;pass++){
+  const seen=new Set(qzLoad().seen), qs=have.slice(), keys=new Set(qs.map(q=>q.key)), used=new Set(qs.flatMap(q=>q.who)), nT={}, nF={}, CAP={rel:3,word:1,count:1,struct:1};
+  qs.forEach(q=>{nT[q.type]=(nT[q.type]||0)+1;nF[q.fam]=(nF[q.fam]||0)+1});
+  for(let pass=0;pass<3&&qs.length<upto;pass++){
     let fails=0;
-    while(qs.length<QUIZ_LEN&&fails<250){
+    while(qs.length<upto&&fails<250){
       const ts=QZ_TYPES.filter(t=>(nT[t.id]||0)<(pass<2?1:3)&&(pass>=2||(nF[t.fam]||0)<CAP[t.fam]));
       if(!ts.length)break;
       const t=qzWeighted(ts);let q=null;
@@ -2015,8 +2016,77 @@ quizDlg.addEventListener('keydown',e=>{   /* A to D or 1 to 4 pick an answer on 
 });
 quizDlg.querySelector('[data-close]').onclick=()=>quizDlg.close();
 quizDlg.addEventListener('close',()=>{qz=null});
-function openQuiz(){menu.close();qzStartScreen();quizDlg.showModal()}   /* from the menu and from the Family quiz button on the person page */
+function openQuiz(){menu.close();dq=null;$id('qzTitle').textContent='Family quiz';qzStartScreen();quizDlg.showModal()}   /* from the menu and from the Family quiz button on the person page */
 $id('mQuiz').onclick=openQuiz;
+
+/* ---- Daily quiz: the Worker picks, times and marks it ---- */
+const DQ_KEY=MEMBER_KEY+'-daily';
+let dq=null;   /* {key, round} while the daily quiz window is in use */
+const dqKey=()=>{try{return localStorage.getItem(DQ_KEY)||''}catch(e){return ''}};
+const dqSecs=ms=>(ms/1000).toFixed(1)+' s';
+const dqSay=(t,more='')=>{qzBody.innerHTML=`<p class="qz-lead">${esc(t)}</p>${more}`};
+const dqBtn=(a,t,c='primary')=>`<button class="btn ${c} wide" type="button" data-dq="${a}">${esc(t)}</button>`;
+const dqRow=(r,i)=>`<li${r.pid===dq.me?' class="me"':''}><button type="button" data-dq="person" data-id="${esc(r.pid)}"><b>${i+1}</b><span>${esc(r.name)}</span><em>${r.score}/5 · ${dqSecs(r.ms)}</em></button></li>`;
+async function dqHome(){
+  dqSay('Loading…');
+  const s=await api('/quiz/state',{body:{key:dqKey()}});
+  dq.state=s;dq.me=s.me&&s.me.pid;
+  const at=s.board.findIndex(r=>r.pid===dq.me), r=s.result;
+  let top;
+  if(r) top=`<p class="qz-score">${r.score}<small>out of 5 · ${dqSecs(r.ms)}</small></p><p class="qz-lead">Your rank today: ${at+1} of ${s.board.length}</p>`;
+  else if(dq.me) top=`<p class="qz-lead">${esc(s.me.name)}, you haven’t played today. 5 questions, 30 seconds, one try.</p>`+dqBtn('start','Start');
+  else{const p=myId()&&BY[myId()];top=p?`<p class="qz-lead">Play as ${esc(p.name)}? This phone will be tied to this name.</p>`+dqBtn('claim','Yes, I am '+p.name):'<p class="qz-lead">First choose your own name in the tree. Then open Daily quiz again.</p>'+dqBtn('find','Find myself')}
+  qzBody.innerHTML=top
+    +(s.yesterday?`<p class="qz-chip">Yesterday’s winner: ${esc(s.yesterday.name)} · ${s.yesterday.score}/5 · ${dqSecs(s.yesterday.ms)}</p>`:'')
+    +`<h3 class="qz-h">Top 10 today</h3>`+(s.board.length?`<ol class="dq-board">${s.board.slice(0,10).map(dqRow).join('')}</ol>`:'<p>Nobody has played yet.</p>')
+    +(s.board.length>10?dqBtn('all',`See all ${s.board.length} players`,'ghost'):'')
+    +(r?`<h3 class="qz-h">Your answers</h3><ol class="qz-res">${r.answers.map(a=>`<li class="${a.ok?'ok':'bad'}"><p>${esc(a.q)}</p><p class="qz-ctx">${esc(a.ctx)}</p><b>${a.ok?'✓':'✗'} ${esc(a.right)}</b>${a.ok?'':`<p>You chose: ${esc(a.mine||'nothing')}</p>`}<p>${esc(a.why)}</p></li>`).join('')}</ol>`:'')
+    +(isAdmin()&&adminKey?dqBtn('names','Release a name','ghost'):'');
+  qzBody.scrollTop=0;
+}
+function dqShow(){
+  const g=dq.round, x=g.questions[g.i];
+  qzBody.innerHTML=`<p class="qz-step">Question ${g.i+1} of 5 · <span id="dqLeft"></span></p><h3 class="qz-q">${esc(x.q)}</h3><p class="qz-ctx">${esc(x.ctx)}</p><div class="qz-opts">${x.options.map((o,i)=>`<button class="qz-opt" type="button" data-dq="pick" data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}${x.sub&&x.sub[i]?`<small>${esc(x.sub[i])}</small>`:''}</span></button>`).join('')}</div>`;
+  dqTick();
+}
+function dqTick(){const el=$id('dqLeft');if(el&&dq&&dq.round)el.textContent=Math.max(0,Math.ceil((dq.round.end-Date.now())/1000))+' s left'}
+async function dqSend(){
+  const g=dq&&dq.round;if(!g)return;dq.round=null;clearInterval(g.timer);
+  const send=()=>api('/quiz/submit',{body:{key:dqKey(),day:g.day,picks:g.picks}});
+  dqSay('Checking your answers…');
+  try{await send().catch(send);await dqHome()}catch(e){dqSay(e.message,dqBtn('home','Try again'))}
+}
+async function dqAct(a,b){
+  if(a==='find'){quizDlg.close();$id('mMe').click();return}
+  if(a==='person'){quizDlg.close();if(BY[b.dataset.id])go(b.dataset.id);return}
+  if(a==='pick'){const g=dq.round;if(!g)return;g.picks[g.i]=+b.dataset.i;if(++g.i<5)dqShow();else await dqSend();return}
+  if(a==='all'){qzBody.innerHTML=dqBtn('home','Back','ghost')+`<ol class="dq-board">${dq.state.board.map(dqRow).join('')}</ol>`;return}
+  if(a==='home')return dqHome();
+  if(a==='claim'){const r=await api('/quiz/claim',{body:{pid:myId(),code:member?member.code:''}});localStorage.setItem(DQ_KEY,r.key);return dqHome()}
+  if(a==='start'){
+    b.disabled=true;
+    dqSay('Getting your questions ready…');
+    let r={more:true};for(let n=0;r.more&&n<8;n++)r=await api('/quiz/start',{body:{key:dqKey()}});
+    if(!r.questions)throw new Error('The quiz could not be made. Please try later.');
+    if(!dq||!quizDlg.open)return;
+    dq.round={...r,i:0,picks:[],end:Date.now()+r.limit};
+    dq.round.timer=setInterval(()=>{dqTick();if(dq&&dq.round&&Date.now()>=dq.round.end)dqSend()},250);
+    return dqShow();
+  }
+  if(a==='names'||a==='release'){
+    if(a==='release'&&!confirm('Release this name? The next phone to claim it gets it.'))return;
+    const r=await api('/admin/quiz',a==='release'?{admin:true,body:{pid:b.dataset.id}}:{admin:true,method:'GET'});
+    qzBody.innerHTML=dqBtn('home','Back','ghost')+(r.claims.map(c=>`<button class="btn ghost wide" type="button" data-dq="release" data-id="${esc(c.pid)}">Release ${esc(c.name)}</button>`).join('')||'<p>No names are claimed.</p>');
+  }
+}
+function openDaily(){
+  menu.close();qz=null;dq={};$id('qzTitle').textContent='Daily quiz';quizDlg.showModal();
+  dqHome().catch(e=>dqSay(e.message,dqBtn('home','Try again')));
+}
+qzBody.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(b&&dq)dqAct(b.dataset.dq,b).catch(x=>dqSay(x.message,dqBtn('home','Back')))});
+quizDlg.addEventListener('close',()=>{if(dq&&dq.round)dqSend()});   /* closing half way sends what was chosen */
+document.addEventListener('click',e=>{if(e.target.closest('[data-daily]'))openDaily()});
+$id('mDaily').onclick=openDaily;$id('mDaily').hidden=!WORKER_URL;
 
 boot().then(relFromHash);
 </script>

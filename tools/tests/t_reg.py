@@ -3,7 +3,7 @@ from pt import *
 """Regression checks of the existing site: pages, layout, menus, editing, members, approvals."""
 def menu_items(p):
     p.click('#menuBtn');p.wait_for_timeout(200)
-    t=p.evaluate("[...document.querySelectorAll('#menu .menuitems > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>(e.matches('details')?e.querySelector('summary'):e).textContent.trim())")
+    t=p.evaluate("[...document.querySelectorAll('#menu .menuitems > :not(.quizpair), #menu .quizpair > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>(e.matches('details')?e.querySelector('summary'):e).textContent.trim())")
     p.click('#menu [data-close]');p.wait_for_timeout(150);return t
 def fresh(b,size,w,**kw):
     ctx,p=newpage(b,w,size,**kw);p.goto(BASE+'tree.html');p.wait_for_selector('.hero');return ctx,p
@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     ck('person page: no Living / Passed away text in the person page',not re.search(r'Living|Passed away',p.inner_text('#detail')))
     ck('visitor: Edit button visible (guests may suggest)',p.locator('[data-menu]').is_visible())
     ck('visitor: no add person button',not p.locator('#addPerson').is_visible())
-    ck('visitor menu',menu_items(p)[:7]==['Save as an app','Sign in','How are we related?','Family quiz','Recently added people','Find myself','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
+    ck('visitor menu',menu_items(p)[:8]==['Save as an app','Sign in','How are we related?','Daily quiz','Family quiz','Recently added people','Find myself','About this site'] and menu_items(p)[-1]=='Version '+VERSION,menu_items(p))
     # leaf and back
     tile=p.locator('#ftwrap .ft-node[data-id]').first
     cur=p.evaluate("location.hash");tile.click();p.wait_for_timeout(300);ck('tapping a tree person opens their page',p.evaluate("location.hash")!=cur)
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     # ---------- data privacy ----------
     # ---------- admin ----------
     ctx,p=fresh(b,PH,w,admin=True)
-    mi=menu_items(p);ck('admin menu order',mi[:11]==['Save as an app','Review suggestions','Manage','Backup','How are we related?','Family quiz','What’s new','Recently added people','Find myself','Sign out of admin','About this site'] and mi[-1]=='Version '+VERSION,mi)
+    mi=menu_items(p);ck('admin menu order',mi[:12]==['Save as an app','Review suggestions','Manage','Backup','How are we related?','Daily quiz','Family quiz','What’s new','Recently added people','Find myself','Sign out of admin','About this site'] and mi[-1]=='Version '+VERSION,mi)
     ck('admin: Edit button visible',p.locator('[data-menu]').is_visible());ck('admin: no "+ Add a person"',not p.locator('#addPerson').is_visible())
     em=open_edit_menu(p);ck('Edit menu exact items',em[0]=='Edit details' and em[1] in('Add spouse','Add another spouse') and em[2]=='Add offspring' and len(em)==3,em)
     # add son: empty year refused, commit, delete
@@ -104,7 +104,7 @@ with sync_playwright() as pw:
     ck('admin: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- member ----------
     w2=World();ctx,p=fresh(b,PH,w2,member=True)
-    mi=menu_items(p);ck('member menu',mi[0]=='Save as an app' and mi[1].startswith('My changes') and mi[2:8]==['How are we related?','Family quiz','Recently added people','Find myself','Sign out','About this site'],mi)
+    mi=menu_items(p);ck('member menu',mi[0]=='Save as an app' and mi[1].startswith('My changes') and mi[2:9]==['How are we related?','Daily quiz','Family quiz','Recently added people','Find myself','Sign out','About this site'],mi)
     ck('member: Edit button visible',p.locator('[data-menu]').is_visible())
     open_edit_menu(p);em_click(p,'Edit details');p.wait_for_selector('#editor[open]')
     ck('member form: no Delete, no photo buttons, Save says Send for approval',p.locator('#del,#photoPick,#photoRm').evaluate_all('e=>e.filter(x=>x.offsetParent!==null).length')==0 and 'Send for approval' in p.inner_text('#editor'))
