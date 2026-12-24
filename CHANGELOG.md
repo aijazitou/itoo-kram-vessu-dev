@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Changed: in the Daily quiz leaderboard, first place has a gold row and a cup, second silver and third bronze with medals (not for 0 out of 5). Your own row has an orange bar and a "You" tag.
 - Changed: the Daily quiz asks only about the player's part of the family (the great-grandparent, all descendants and their husbands and wives), and says so before starting. The Family quiz still covers the whole tree. Redeploy the Worker.
 - Fixed: `tools/make_live.py` stopped because `worker/worker.js` held the dev browser key names. It now changes them to the live names there too.
 - New: "Daily quiz", in the menu and on each person's page (when the Worker is set up). Five questions in 1 minute, one try a day, the same player name tied to one phone. A new quiz starts at 8:00 AM India time. Only living people in the tree can play; a signed-in member can move their name to a new phone, and the admin can release a name. It shows your score, time, rank and answers, the top 10 (and all players) and yesterday's winner. Ranking is by score, then by the shortest time, then by who started first.

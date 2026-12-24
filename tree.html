@@ -2059,7 +2059,9 @@ const dqKey=()=>{try{return localStorage.getItem(DQ_KEY)||''}catch(e){return ''}
 const dqSecs=ms=>(ms/1000).toFixed(1)+' s';
 const dqSay=(t,more='')=>{qzBody.innerHTML=`<p class="qz-lead">${esc(t)}</p>${more}`};
 const dqBtn=(a,t,c='primary')=>`<button class="btn ${c} wide" type="button" data-dq="${a}">${esc(t)}</button>`;
-const dqRow=(r,i)=>`<li${r.pid===dq.me?' class="me"':''}><button type="button" data-dq="person" data-id="${esc(r.pid)}"><b>${i+1}</b><span>${esc(r.name)}</span><em>${r.score}/5</em><em>${dqSecs(r.ms)}</em></button></li>`;
+const DQ_CUPS=[['🏆','First'],['🥈','Second'],['🥉','Third']];
+const dqRow=(r,i)=>{const c=r.score>0&&DQ_CUPS[i], mine=r.pid===dq.me;   /* no cup or medal for a score of 0 */
+  return `<li class="${[c?'r'+(i+1):'',mine?'me':''].join(' ').trim()}"><button type="button" data-dq="person" data-id="${esc(r.pid)}">${c?`<b role="img" aria-label="${c[1]}">${c[0]}</b>`:`<b>${i+1}</b>`}<span>${esc(r.name)}${mine?' <small>You</small>':''}</span><em>${r.score}/5</em><em>${dqSecs(r.ms)}</em></button></li>`};
 async function dqHome(){
   dqSay('Loading…');
   const s=await api('/quiz/state',{body:{key:dqKey()}});

@@ -377,7 +377,13 @@ dialog .dbody,dialog .menuitems{flex:1 1 auto;min-height:0;overflow-y:auto;overs
 .dq-board span{flex:1;min-width:0;overflow-wrap:anywhere}
 .dq-board em{flex:none;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dq-board em:last-child{min-width:3.8em;text-align:right;color:var(--soft)}
-.dq-board li.me{background:var(--paper);font-weight:600}
+.dq-board li.r1{background:#fbe7a1}
+.dq-board li.r2{background:#e4e7eb}
+.dq-board li.r3{background:#f1d3bc}
+.dq-board li.r1,.dq-board li.r2,.dq-board li.r3{color:#2b1a12}
+.dq-board li[class^=r] :is(b,em:last-child){color:#5c463a}
+.dq-board li.me{box-shadow:inset 5px 0 0 var(--deep);font-weight:700}
+.dq-board small{margin-left:4px;padding:1px 7px;border-radius:99px;background:var(--deep);color:#fff;font-size:.72rem}
 
 /* adopted: parents and birth parents side by side, same height, each with a line down */
 .ft-two{display:flex;justify-content:center;align-items:stretch}
