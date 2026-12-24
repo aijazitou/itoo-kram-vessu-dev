@@ -156,7 +156,7 @@
       <button class="btn ghost" type="button" id="mSample" hidden>Restore the original family</button>
     </div></details>
     <button class="btn ghost" type="button" id="mRel">How are we related?</button>
-    <div class="quizpair"><button class="btn quiz" type="button" id="mDaily">Daily quiz</button><button class="btn ghost" type="button" id="mQuiz">Family quiz</button></div>
+    <div class="quizpair"><button class="btn daily" type="button" id="mDaily">Daily quiz</button><button class="btn ghost" type="button" id="mQuiz">Family quiz</button></div>
     <button class="btn ghost" type="button" id="mNews" hidden>What’s new</button>
     <button class="btn ghost" type="button" id="mNewP">Recently added people</button>
     <button class="btn ghost" type="button" id="mMe">Find myself</button>
@@ -611,7 +611,7 @@ function renderPerson(p){
     ${head('About '+esc(p.name))}
     <div class="bio">${bioHTML}</div>
     <div class="actions">
-      <div class="quizbar">${WORKER_URL?`<button class="btn quiz" type="button" data-daily>Daily quiz</button>`:''}<button class="btn quiz" type="button" data-quiz><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6M12 17h.01"/></svg>Family quiz</button></div>
+      <div class="quizbar">${WORKER_URL?`<button class="btn daily" type="button" data-daily>Daily quiz</button>`:''}<button class="btn quiz" type="button" data-quiz><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6M12 17h.01"/></svg>Family quiz</button></div>
       <div class="sharebar"><a class="btn wa" data-share href="${esc(shareURL(p))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.1M8.7 13.4l6.6 4.1"/></svg>Share on WhatsApp</a></div>
       <div class="editbar edit-ui"><button class="btn primary" type="button" data-menu="${p.id}">Edit</button></div>
     </div>
@@ -2026,7 +2026,7 @@ const dqKey=()=>{try{return localStorage.getItem(DQ_KEY)||''}catch(e){return ''}
 const dqSecs=ms=>(ms/1000).toFixed(1)+' s';
 const dqSay=(t,more='')=>{qzBody.innerHTML=`<p class="qz-lead">${esc(t)}</p>${more}`};
 const dqBtn=(a,t,c='primary')=>`<button class="btn ${c} wide" type="button" data-dq="${a}">${esc(t)}</button>`;
-const dqRow=(r,i)=>`<li${r.pid===dq.me?' class="me"':''}><button type="button" data-dq="person" data-id="${esc(r.pid)}"><b>${i+1}</b><span>${esc(r.name)}</span><em>${r.score}/5 · ${dqSecs(r.ms)}</em></button></li>`;
+const dqRow=(r,i)=>`<li${r.pid===dq.me?' class="me"':''}><button type="button" data-dq="person" data-id="${esc(r.pid)}"><b>${i+1}</b><span>${esc(r.name)}</span><em>${r.score}/5</em><em>${dqSecs(r.ms)}</em></button></li>`;
 async function dqHome(){
   dqSay('Loading…');
   const s=await api('/quiz/state',{body:{key:dqKey()}});
@@ -2034,7 +2034,7 @@ async function dqHome(){
   const at=s.board.findIndex(r=>r.pid===dq.me), r=s.result;
   let top;
   if(r) top=`<p class="qz-score">${r.score}<small>out of 5 · ${dqSecs(r.ms)}</small></p><p class="qz-lead">Your rank today: ${at+1} of ${s.board.length}</p>`;
-  else if(dq.me) top=`<p class="qz-lead">${esc(s.me.name)}, you haven’t played today. 5 questions, 30 seconds, one try.</p>`+dqBtn('start','Start');
+  else if(dq.me) top=`<p class="qz-lead">${esc(s.me.name)}, you haven’t played today. 5 questions, 1 minute, one try.</p>`+dqBtn('start','Start');
   else{const p=myId()&&BY[myId()];top=p?`<p class="qz-lead">Play as ${esc(p.name)}? This phone will be tied to this name.</p>`+dqBtn('claim','Yes, I am '+p.name):'<p class="qz-lead">First choose your own name in the tree. Then open Daily quiz again.</p>'+dqBtn('find','Find myself')}
   qzBody.innerHTML=top
     +(s.yesterday?`<p class="qz-chip">Yesterday’s winner: ${esc(s.yesterday.name)} · ${s.yesterday.score}/5 · ${dqSecs(s.yesterday.ms)}</p>`:'')
@@ -2052,7 +2052,9 @@ function dqShow(){
 function dqTick(){const el=$id('dqLeft');if(el&&dq&&dq.round)el.textContent=Math.max(0,Math.ceil((dq.round.end-Date.now())/1000))+' s left'}
 async function dqSend(){
   const g=dq&&dq.round;if(!g)return;dq.round=null;clearInterval(g.timer);
-  const send=()=>api('/quiz/submit',{body:{key:dqKey(),day:g.day,picks:g.picks}});
+  /* the time on this phone, from the questions showing to the last answer, so a slow connection does not count */
+  const ms=g.picks.length===5?Date.now()-(g.end-g.limit):undefined;
+  const send=()=>api('/quiz/submit',{body:{key:dqKey(),day:g.day,picks:g.picks,ms}});
   dqSay('Checking your answers…');
   try{await send().catch(send);await dqHome()}catch(e){dqSay(e.message,dqBtn('home','Try again'))}
 }

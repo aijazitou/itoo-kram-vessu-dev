@@ -4,6 +4,12 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- New: "Daily quiz", in the menu and on each person's page (when the Worker is set up). Five questions in 1 minute, one try a day, the same player name tied to one phone. A new quiz starts at 8:00 AM India time. Only living people in the tree can play; a signed-in member can move their name to a new phone, and the admin can release a name. It shows your score, time, rank and answers, the top 10 (and all players) and yesterday's winner. Ranking is by score, then by the shortest time, then by who started first.
+- Worker: needs a D1 database bound as `DB` and the variable `TREE_URL`. The question maker in `worker.js` is built from `tree.html` by `tools/build_worker.py`. Deploy the Worker before pushing the site.
+- Changed: on a person's page, Daily quiz (left) and Family quiz (right) are side by side. Daily quiz is chinar colour.
+- Fixed: the Daily quiz leaderboard showed two numbers on each row, and ran the name, score and time together.
+- Changed: the Daily quiz time is now measured on the player's phone, from the questions showing to the fifth answer. The Worker accepts it only between 2 seconds and its own measurement.
+
 ## v2.14.0: Shorter quiz, adoption and divorce (22 December 2026)
 
 - Changed: the Family quiz has five questions, lists the parents of everyone asked about, and ends with all answers (with parentage) on screen. WhatsApp shares the score only. Worker unchanged.

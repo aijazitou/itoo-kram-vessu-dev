@@ -1,6 +1,7 @@
 :root{
   --deep:#C44716;      /* chinar leaf, bright autumn orange-red */
   --deep-2:#A53410;
+  --chinar:#C44716;    /* stays chinar on the dev site too */
   --mist:#F8EFE8;      /* page */
   --paper:#FFFFFF;
   --ink:#2E1A12;
@@ -242,7 +243,11 @@ dialog form{display:flex;flex-direction:column;max-height:92dvh}
 /* ---------- edit button and menu (v2.4.0) ---------- */
 .actions{display:flex;flex-direction:column;gap:10px;margin:6px 0 40px}
 .actions>div{margin:0}
-.quizbar .btn{width:100%}
+.quizbar,.quizpair{display:flex;gap:10px}
+.quizpair .btn{flex:1;justify-content:center}
+.quizbar .btn{flex:1;min-width:0;padding:0 8px}
+.btn.daily{background:var(--chinar);color:#fff}
+.btn.daily:hover{background:#A53410}
 .btn.quiz{background:var(--sun);color:var(--ink)}
 .btn.quiz:hover{background:#E3922A}
 .editbar{margin:6px 0 10px}
@@ -366,6 +371,13 @@ dialog .dbody,dialog .menuitems{flex:1 1 auto;min-height:0;overflow-y:auto;overs
 .qz-res ul{margin:6px 0 0;padding-left:18px}
 .qz-h{margin:18px 0 8px;font:700 1.05rem var(--display)}
 #qzBody .btn.wa{text-decoration:none}
+.dq-board{margin:0 0 12px;padding:0;list-style:none}
+.dq-board button{display:flex;align-items:baseline;gap:12px;width:100%;min-height:44px;padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.dq-board b{flex:none;min-width:1.6em;color:var(--soft)}
+.dq-board span{flex:1;min-width:0;overflow-wrap:anywhere}
+.dq-board em{flex:none;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dq-board em:last-child{min-width:3.8em;text-align:right;color:var(--soft)}
+.dq-board li.me{background:var(--paper);font-weight:600}
 
 /* adopted: parents and birth parents side by side, same height, each with a line down */
 .ft-two{display:flex;justify-content:center;align-items:stretch}

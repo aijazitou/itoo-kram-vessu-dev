@@ -529,7 +529,9 @@ return have=>({qs:qzBuild(have,have.length+1),errors:QZ_ERRORS});
 let QM=null,QMfor=null;
 function quizEngine(people,have){if(QMfor!==people){QM=quizMaker(people);QMfor=people}return QM(have)}
 /* QUIZ ENGINE END */
-const LIMIT = 30000, GRACE = 5000;
+const LIMIT = 60000, GRACE = 5000;
+/* the page's own time, if it is believable (at least 2 s, never more than the Worker measured). Older pages send none. */
+const quizTime = (sent, took) => Math.min(Number.isInteger(sent) && sent >= 2000 ? sent : took, took, LIMIT);
 const dayOf = t => new Date(t - 2.5 * 3600000).toISOString().slice(0, 10);   /* a new quiz at 8:00 AM India time */
 let ready = false, tree = null, treeAt = 0;
 async function people(env) {
@@ -598,7 +600,7 @@ async function quiz(env, req, path, body) {
       const took = now - t.start, late = took > LIMIT + GRACE;
       const picks = JSON.stringify(late || !Array.isArray(body.picks) ? [] : body.picks.slice(0, 5));
       const score = JSON.parse(t.qs).filter((x, i) => JSON.parse(picks)[i] === x.ans).length;
-      await q(env, 'UPDATE tries SET picks=?, score=?, ms=? WHERE day=? AND pid=? AND score IS NULL', picks, score, Math.min(took, LIMIT), d, me.pid).run();
+      await q(env, 'UPDATE tries SET picks=?, score=?, ms=? WHERE day=? AND pid=? AND score IS NULL', picks, score, quizTime(body.ms, took), d, me.pid).run();
     }
     return say({ ok: true });
   }
