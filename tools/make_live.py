@@ -134,6 +134,13 @@ def build(src):
         changes.append((dev, live))
     files["tree.html"] = tree
 
+    # worker.js holds a copy of code from tree.html (for the Daily quiz), with the browser key names.
+    rel = os.path.join("worker", "worker.js")
+    for dev, live in SWAPS:
+        if dev in files[rel]:
+            files[rel] = files[rel].replace(dev, live)
+            changes.append((dev + " in " + rel, live))
+
     for rel in ("tree.html", "index.html"):
         if files[rel].count(SITE_DEV) != 1:
             sys.exit("Stopped: expected one preview picture address in %s. Nothing was written." % rel)

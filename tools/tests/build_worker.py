@@ -12,7 +12,7 @@ for line in js.split('\n'):
     if m and not line.startswith(('function','async')) and 'document.' not in line:
         for extra in re.findall(r'[,;] *([A-Za-z_$][\w$]*)=',line): blocks.setdefault('@'+extra,cur)
 given={'P','BY','qzLoad'}
-need,todo=set(),['qzBuild','qzPar','norm']
+need,todo=set(),['qzBuild','qzAbout','qzPar','norm']
 while todo:
     n=todo.pop()
     if isinstance(blocks.get('@'+n),str) and n not in blocks: n=blocks['@'+n]
@@ -23,7 +23,7 @@ code='\n'.join('\n'.join(blocks[n]).rstrip() for n in blocks if n in need)
 gen=("/* QUIZ ENGINE START: made by tools/build_worker.py from tree.html. Do not edit by hand. */\n"
  "function quizMaker(people){\nlet P=[],BY={};const qzLoad=()=>({seen:[]});\n"+code+
  "\nP=people.map(norm);BY=Object.fromEntries(P.map(p=>[p.id,p]));\n"
- "return have=>({qs:qzBuild(have,have.length+1),errors:QZ_ERRORS});\n}\n/* the family links worked out for one request are kept for the next ones, while the tree is the same */\nlet QM=null,QMfor=null;\nfunction quizEngine(people,have){if(QMfor!==people){QM=quizMaker(people);QMfor=people}return QM(have)}\n/* QUIZ ENGINE END */")
+ "return {make:(have,pid)=>({qs:qzBuild(have,have.length+1,pid),errors:QZ_ERRORS}),about:qzAbout};\n}\n/* the family links worked out for one request are kept for the next ones, while the tree is the same */\nlet QM=null,QMfor=null;\nfunction quizEngine(people){if(QMfor!==people){QM=quizMaker(people);QMfor=people}return QM}\n/* QUIZ ENGINE END */")
 gen=re.sub(r"(?m)^function upLines\(", lambda m:"const UL=new Map();const upLines=a=>UL.get(a)||UL.set(a,upLines0(a)).get(a);\nfunction upLines0(", gen)
 f=root/'worker'/'worker.js'
 w=f.read_text(encoding='utf-8').replace('\r\n','\n')

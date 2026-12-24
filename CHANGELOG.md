@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Changed: the Daily quiz asks only about the player's part of the family (the great-grandparent, all descendants and their husbands and wives), and says so before starting. The Family quiz still covers the whole tree. Redeploy the Worker.
+- Fixed: `tools/make_live.py` stopped because `worker/worker.js` held the dev browser key names. It now changes them to the live names there too.
 - New: "Daily quiz", in the menu and on each person's page (when the Worker is set up). Five questions in 1 minute, one try a day, the same player name tied to one phone. A new quiz starts at 8:00 AM India time. Only living people in the tree can play; a signed-in member can move their name to a new phone, and the admin can release a name. It shows your score, time, rank and answers, the top 10 (and all players) and yesterday's winner. Ranking is by score, then by the shortest time, then by who started first.
 - Worker: needs a D1 database bound as `DB` and the variable `TREE_URL`. The question maker in `worker.js` is built from `tree.html` by `tools/build_worker.py`. Deploy the Worker before pushing the site.
 - Changed: on a person's page, Daily quiz (left) and Family quiz (right) are side by side. Daily quiz is chinar colour.

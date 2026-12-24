@@ -166,6 +166,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const kids=id=>P.filter(c=>c.parents.includes(id));
 const gone=p=>p.deceased;
 const first=p=>p.name.split(' ')[0];
+function descendants(id){const out=new Set(),q=[id];while(q.length){const c=q.pop();kids(c).forEach(k=>{if(!out.has(k.id)){out.add(k.id);q.push(k.id)}})}return out}
 function genMap(){
   const g={};
   const get=(p,seen)=>{
@@ -184,6 +185,7 @@ const byBorn=(a,b)=>(a.born??9999)-(b.born??9999)||a.name.localeCompare(b.name);
 const rootId=()=>{if(!P.length)return null;const g=genMap();return [...P].sort((a,b)=>g[a.id]-g[b.id]||byBorn(a,b))[0].id};
 const adminYears=p=>isAdmin()?[p.born!=null?'Born '+p.born:'',p.died!=null?'Died '+p.died:''].filter(Boolean).join(' · '):'';
 const sub=p=>[gone(p)?'Passed away':'',adminYears(p)].filter(Boolean).join(' · ');
+const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
 const ancestors=ids=>{const out=new Set(),q=[...ids];while(q.length){const c=BY[q.pop()];if(!c)continue;c.parents.forEach(x=>{if(!out.has(x)){out.add(x);q.push(x)}})}return out};
 const sexed=(p,m,f)=>p.g==='f'?f:m;
 const greats=n=>'great-'.repeat(Math.max(0,n));
@@ -326,14 +328,47 @@ const QZ_WORDS=[
 ];
 const qzGrp=ks=>(QZ_WORDS.find(w=>w[0]===ks)||[])[3];
 
+/* ---- the Daily quiz asks only about the player's part of the tree; the Family quiz uses all of it ---- */
+const QZ_MIN=30;   /* a smaller branch is widened by going further up */
+/* one step up the family line: the father, or the mother when only her own parents are recorded (a married daughter's children) */
+function qzUp(id){
+  const ps=BY[id].parents.map(i=>BY[i]).filter(Boolean);
+  const best=ps.filter(p=>p.parents.some(i=>BY[i]));
+  const l=best.length?best:ps;
+  return (l.find(p=>p.g==='m')||l[0]||{}).id;
+}
+/* the great-grandparent (or the highest recorded), with all descendants and their husbands and wives. null means the whole tree. */
+function qzSection(pid){
+  if(!BY[pid])return null;
+  let start=pid, via='';
+  if(!qzUp(start)){const s=BY[pid].spouses.find(i=>BY[i]&&qzUp(i));if(s){start=s;via=BY[s].g==='m'?'husband':'wife'}}
+  let top=start, n=0;
+  for(;;){
+    while(n<3&&qzUp(top)){top=qzUp(top);n++}
+    const core=new Set([top]), todo=[top];
+    while(todo.length)kids(todo.pop()).forEach(k=>{if(!core.has(k.id)){core.add(k.id);todo.push(k.id)}});
+    const all=new Set(core);core.forEach(i=>BY[i].spouses.forEach(s=>{if(BY[s])all.add(s)}));
+    if(all.size>=QZ_MIN)return all.size>=P.length?null:{top,n,via,core,all};
+    const next=qzUp(top);if(!next)return null;
+    top=next;n++;
+  }
+}
+/* the line shown to the player before starting */
+function qzAbout(pid){
+  const s=qzSection(pid);if(!s)return 'Your questions are about the whole family tree.';
+  const f=BY[s.top].g==='f', w=s.n===0?'':s.n===1?(f?'mother':'father'):s.n===2?(f?'grandmother':'grandfather'):s.n===3?(f?'great-grandmother':'great-grandfather'):'ancestor';
+  const who=s.n===0?'':`, ${s.via?`your ${s.via}’s`:'your'} ${w}`;
+  return `Your questions are about the family of ${BY[s.top].name}${who}: ${f?'her':'his'} descendants and their husbands and wives.`;
+}
+
 /* ---- facts about the tree, worked out once per round ---- */
-function qzPrep(){
+function qzPrep(sec){
   const cnt=new Map(), kc=new Map(), memo=new Map();
   P.forEach(p=>{const k=qzKey(p.name);cnt.set(k,(cnt.get(k)||0)+1)});
   P.forEach(p=>p.parents.forEach(i=>kc.set(i,(kc.get(i)||0)+1)));
   /* a name that appears twice in the tree (or "Name not known", or a name still to be confirmed) is never used, so nobody can be mixed up with someone else */
-  const uniq=p=>cnt.get(qzKey(p.name))===1&&!/not.?known|unnamed|confirm|\(/i.test(p.name);
-  return {gen:genMap(),uniq,pool:P.filter(uniq),kc:id=>kc.get(id)||0,
+  const uniq=p=>(!sec||sec.all.has(p.id))&&cnt.get(qzKey(p.name))===1&&!/not.?known|unnamed|confirm|\(/i.test(p.name);
+  return {sec,all:sec?P.filter(p=>sec.all.has(p.id)):P,of:sec?`in ${BY[sec.top].name}’s family`:'in this tree',gen:genMap(),uniq,pool:P.filter(uniq),kc:id=>kc.get(id)||0,
     rel(a){let m=memo.get(a);if(!m){m=[];for(const b of P)if(b.id!==a){const r=blood(a,b.id);if(r)m.push({b,r})}memo.set(a,m)}return m}};
 }
 const qzPar=p=>{const n=p.parents.filter(i=>BY[i]).map(i=>BY[i].name);return n.length?(n.length>1?'Parents: ':'Parent: ')+n.join(' and '):''};
@@ -432,7 +467,7 @@ function qzWordFor(){
 const qzTok0=s=>s.replace(/[._,]/g,' ').trim().split(/\s+/).map(x=>x.toLowerCase());
 function qzNames(){
   const mid=new Map(), fst=new Map();
-  P.forEach(p=>{
+  QZ.all.forEach(p=>{
     const t=qzTok0(p.name);
     new Set(t.slice(1,-1)).forEach(x=>mid.set(x,(mid.get(x)||0)+1));
     if(t[0])fst.set(t[0],(fst.get(t[0])||0)+1);
@@ -441,12 +476,12 @@ function qzNames(){
 }
 const qzCount=(m,min,max)=>qzPick([...m].filter(([k,n])=>/^[a-z]{3,}$/.test(k)&&n>=min&&n<=max));
 function qzMid(){
-  const e=qzCount(qzNames().mid,4,20);if(!e)return null;const wrong=qzNums(e[1],1);if(!wrong)return null;
-  return qzMake({key:'mid:'+e[0],type:'mid',list:P.filter(p=>qzTok0(p.name).slice(1,-1).includes(e[0])).map(p=>p.id),text:`How many people in this tree have “${qzCap(e[0])}” as a middle name?`,ctx:'A middle name is any name between the first name and the surname. Only this spelling is counted.',correct:e[1],wrong,why:`${e[1]} people have ${qzCap(e[0])} as a middle name.`});
+  const e=qzCount(qzNames().mid,QZ.sec?2:4,20);if(!e)return null;const wrong=qzNums(e[1],1);if(!wrong)return null;
+  return qzMake({key:'mid:'+e[0],type:'mid',list:QZ.all.filter(p=>qzTok0(p.name).slice(1,-1).includes(e[0])).map(p=>p.id),text:`How many people ${QZ.of} have “${qzCap(e[0])}” as a middle name?`,ctx:'A middle name is any name between the first name and the surname. Only this spelling is counted.',correct:e[1],wrong,why:`${e[1]} people have ${qzCap(e[0])} as a middle name.`});
 }
 function qzFirst(){
-  const e=qzCount(qzNames().fst,5,20);if(!e)return null;const wrong=qzNums(e[1],1);if(!wrong)return null;
-  return qzMake({key:'first:'+e[0],type:'first',list:P.filter(p=>qzTok0(p.name)[0]===e[0]).map(p=>p.id),text:`How many people in this tree have “${qzCap(e[0])}” as their first name?`,ctx:'Only this spelling is counted.',correct:e[1],wrong,why:`${e[1]} people have the first name ${qzCap(e[0])}.`});
+  const e=qzCount(qzNames().fst,QZ.sec?2:5,20);if(!e)return null;const wrong=qzNums(e[1],1);if(!wrong)return null;
+  return qzMake({key:'first:'+e[0],type:'first',list:QZ.all.filter(p=>qzTok0(p.name)[0]===e[0]).map(p=>p.id),text:`How many people ${QZ.of} have “${qzCap(e[0])}” as their first name?`,ctx:'Only this spelling is counted.',correct:e[1],wrong,why:`${e[1]} people have the first name ${qzCap(e[0])}.`});
 }
 const QZ_KIDS={
   children:{n:a=>kids(a.id).length,text:a=>`How many children does ${a.name} have in this tree?`,why:(a,n)=>`${a.name} has ${n} children in this tree.`,ok:()=>true},
@@ -476,7 +511,7 @@ function qzGen(){
     why:`${a.name} is in generation ${g}.`});
 }
 function qzRoot(){
-  const r=BY[rootId()];if(!r||!QZ.uniq(r))return null;const wrong=qzDistract(r,()=>false,3,3);   /* the top has few men near him, so the wrong ones may be a few generations down */if(!wrong)return null;
+  const r=BY[rootId()];if(QZ.sec||!r||!QZ.uniq(r))return null;const wrong=qzDistract(r,()=>false,3,3);   /* the top has few men near him, so the wrong ones may be a few generations down */if(!wrong)return null;
   return qzMake({key:'root',type:'root',text:'Who is at the top of this tree, the one everyone descends from or married into?',correct:r,wrong,why:`${r.name} is the first person of the tree.`});
 }
 function qzOdd(){
@@ -499,8 +534,8 @@ const QZ_TYPES=[
   {id:'most',fam:'struct',w:1.5,make:qzMost},{id:'gen',fam:'struct',w:1.5,make:qzGen},{id:'root',fam:'struct',w:.3,make:qzRoot},{id:'odd',fam:'struct',w:1.5,make:qzOdd}
 ];
 const qzWeighted=a=>{let t=a.reduce((s,x)=>s+x.w,0)*qzRand(),i=0;for(;i<a.length-1;i++){t-=a[i].w;if(t<0)break}return a[i]};
-function qzBuild(have=[],upto=QUIZ_LEN){   /* the Daily quiz Worker makes one question per request, passing in the ones made so far */
-  QZ=qzPrep();
+function qzBuild(have=[],upto=QUIZ_LEN,pid=''){   /* the Daily quiz Worker makes one question per request, passing in the ones made so far */
+  QZ=qzPrep(pid?qzSection(pid):null);
   const seen=new Set(qzLoad().seen), qs=have.slice(), keys=new Set(qs.map(q=>q.key)), used=new Set(qs.flatMap(q=>q.who)), nT={}, nF={}, CAP={rel:3,word:1,count:1,struct:1};
   qs.forEach(q=>{nT[q.type]=(nT[q.type]||0)+1;nF[q.fam]=(nF[q.fam]||0)+1});
   for(let pass=0;pass<3&&qs.length<upto;pass++){
@@ -523,11 +558,11 @@ function qzBuild(have=[],upto=QUIZ_LEN){   /* the Daily quiz Worker makes one qu
 
 /* ---- the window ---- */
 P=people.map(norm);BY=Object.fromEntries(P.map(p=>[p.id,p]));
-return have=>({qs:qzBuild(have,have.length+1),errors:QZ_ERRORS});
+return {make:(have,pid)=>({qs:qzBuild(have,have.length+1,pid),errors:QZ_ERRORS}),about:qzAbout};
 }
 /* the family links worked out for one request are kept for the next ones, while the tree is the same */
 let QM=null,QMfor=null;
-function quizEngine(people,have){if(QMfor!==people){QM=quizMaker(people);QMfor=people}return QM(have)}
+function quizEngine(people){if(QMfor!==people){QM=quizMaker(people);QMfor=people}return QM}
 /* QUIZ ENGINE END */
 const LIMIT = 60000, GRACE = 5000;
 /* the page's own time, if it is believable (at least 2 s, never more than the Worker measured). Older pages send none. */
@@ -564,7 +599,7 @@ async function quiz(env, req, path, body) {
   const mine = me && await q(env, 'SELECT * FROM tries WHERE day=? AND pid=?', day, me.pid).first();
   if (path === '/quiz/state') {
     const y = (await ranked(env, dayOf(now - 86400000)))[0];
-    return say({ ok: true, day, me, result: mine && mine.start ? result(mine) : null, board: await ranked(env, day), yesterday: y && y.score ? y : null });
+    return say({ ok: true, day, me, about: me ? await people(env).then(p => quizEngine(p).about(me.pid)).catch(() => '') : '', result: mine && mine.start ? result(mine) : null, board: await ranked(env, day), yesterday: y && y.score ? y : null });
   }
   if (path === '/quiz/claim') {
     const p = (await people(env)).find(x => x.id === body.pid);
@@ -584,7 +619,7 @@ async function quiz(env, req, path, body) {
     if (mine && mine.start) return say({ error: 'You have already played today.' }, 409);
     let made = mine ? JSON.parse(mine.qs) : [];
     if (made.length < 5) {
-      const next = quizEngine(await people(env), made).qs;
+      const next = quizEngine(await people(env)).make(made, me.pid).qs;
       if (next.length === made.length) return say({ error: 'The quiz could not be made. Please try later.' }, 500);
       await q(env, 'INSERT INTO tries (day,pid,name,qs) VALUES (?,?,?,?) ON CONFLICT(day,pid) DO UPDATE SET qs=excluded.qs WHERE start IS NULL', day, me.pid, me.name, JSON.stringify(next)).run();
       return say({ ok: true, more: true, made: next.length });
