@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+## v2.15.0: Daily quiz (24 December 2026)
+
 - Changed: in the Daily quiz leaderboard, first place has a gold row and a cup, second silver and third bronze with medals (not for 0 out of 5). Your own row has an orange bar and a "You" tag.
 - Changed: the Daily quiz asks only about the player's part of the family (the great-grandparent, all descendants and their husbands and wives), and says so before starting. The Family quiz still covers the whole tree. Redeploy the Worker.
 - Fixed: `tools/make_live.py` stopped because `worker/worker.js` held the dev browser key names. It now changes them to the live names there too.
