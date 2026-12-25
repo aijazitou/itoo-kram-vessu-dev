@@ -27,14 +27,12 @@ No keys, tokens or codes are used or needed by this script.
 import argparse
 import os
 import re
-import shutil
 import sys
 
 # The text files that make up a release. data/tree.json is never part of it.
 FILES = ["tree.html", "style.css", "index.html", os.path.join("worker", "worker.js"), "install.js", "manifest.webmanifest"]
 
-# Pictures. Copied as they are (they are not text).
-IMAGES = [os.path.join("icons", n) for n in ("share.jpg", "apple-touch-icon.png", "icon-192.png", "icon-512.png")]
+# The icons/ folder is not copied: the live repository already has its own pictures.
 SITE_DEV, SITE_LIVE = "aijazitou.github.io/itoo-kram-vessu-dev/", "aijazitou.github.io/itoo-kram-vessu/"
 
 # (what dev has, what live must have). Each dev text must appear exactly once in tree.html.
@@ -50,11 +48,6 @@ SWAPS = [
 DEV_STYLE = re.compile(r'<style id="dev-colour">[^\r\n]*?</style>')
 DEV_THEME = 'name="theme-color" content="#1F66B0"'
 LIVE_THEME = {"tree.html": "#C44716", "index.html": "#A53410"}
-
-# Home screen icons: blue in icons/ for dev, orange in icons/live/ for live.
-ICONS = [os.path.join("icons", n) for n in ("apple-touch-icon.png", "icon-192.png", "icon-512.png")]
-def live_source(src, img):
-    return os.path.join(src, "icons", "live", os.path.basename(img)) if img in ICONS else os.path.join(src, img)
 
 # Text that must NOT remain in any live file.
 FORBIDDEN = ["itoo-kram-vessu-dev", "itoo-suggestions-dev", "itoo-dev-", "dev-colour", "#1F66B0"]
@@ -147,10 +140,6 @@ def build(src):
         files[rel] = files[rel].replace(SITE_DEV, SITE_LIVE)
         changes.append(("picture address in " + rel, "live address"))
     tree = files["tree.html"]
-    for img in IMAGES:
-        if not os.path.isfile(live_source(src, img)):
-            sys.exit("Stopped: %s not found. Nothing was written." % img)
-
     for rel, colour in LIVE_THEME.items():
         text = files[rel]
         if len(DEV_STYLE.findall(text)) != 1 or text.count(DEV_THEME) != 1:
@@ -185,8 +174,8 @@ def cmd_build(src, out, do_write):
     print("Changes (5 values in tree.html, and the colour):")
     for dev, live in changes:
         print("  %s\n    -> %s" % (dev, live))
-    print("The other files and the icons folder are copied unchanged.")
-    print("data/tree.json is not copied.")
+    print("The other files are copied unchanged.")
+    print("data/tree.json and the icons folder are not copied.")
     print()
     if problems:
         print("PROBLEMS FOUND. Nothing was written:")
@@ -202,7 +191,7 @@ def cmd_build(src, out, do_write):
 
     # Only overwrite a folder that holds nothing but our own files.
     if os.path.isdir(out):
-        known = set(FILES) | set(IMAGES)
+        known = set(FILES)
         for root, _dirs, names in os.walk(out):
             for n in names:
                 rel = os.path.relpath(os.path.join(root, n), out)
@@ -211,9 +200,6 @@ def cmd_build(src, out, do_write):
                     return 1
     for rel, text in files.items():
         write(os.path.join(out, rel), text)
-    for img in IMAGES:
-        os.makedirs(os.path.dirname(os.path.join(out, img)), exist_ok=True)
-        shutil.copyfile(live_source(src, img), os.path.join(out, img))
     print()
     print("Written to %s" % out)
     print("Next: copy everything in that folder (keeping the folders) into the live repository, run")
@@ -223,20 +209,13 @@ def cmd_build(src, out, do_write):
     return 0
 
 
-def cmd_check(folder, src):
+def cmd_check(folder):
     files = {}
     for rel in FILES:
         path = os.path.join(folder, rel)
         if os.path.isfile(path):
             files[rel] = read(path)
     problems = verify(files)
-    for img in IMAGES:
-        if not os.path.isfile(os.path.join(folder, img)):
-            problems.append("missing file: " + img)
-        elif img in ICONS:
-            with open(os.path.join(folder, img), "rb") as a, open(live_source(src, img), "rb") as b:
-                if a.read() != b.read():
-                    problems.append(img + " is not the live icon")
     print("Checking %s" % folder)
     if problems:
         print("PROBLEMS FOUND:")
@@ -245,7 +224,7 @@ def cmd_check(folder, src):
         print("Do not push this folder.")
         return 1
     print("OK: the five live values are correct, no dev text, dev colour or token was found in the text files.")
-    print("This does not look at data/tree.json.")
+    print("This does not look at data/tree.json or the icons folder.")
     return 0
 
 
@@ -259,7 +238,7 @@ def main():
     a = ap.parse_args()
 
     if a.check:
-        sys.exit(cmd_check(os.path.abspath(a.check), os.path.abspath(a.source)))
+        sys.exit(cmd_check(os.path.abspath(a.check)))
 
     src = os.path.abspath(a.source)
     out = os.path.abspath(a.out) if a.out else os.path.join(src, "live-build")

@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Changed: in the Daily quiz, today's list of players (Top 10 and "See all players") is shown only after you have played. Yesterday's winner is still shown before. Worker unchanged.
+
 ## v2.15.0: Daily quiz (24 December 2026)
 
 - Changed: in the Daily quiz leaderboard, first place has a gold row and a cup, second silver and third bronze with medals (not for 0 out of 5). Your own row has an orange bar and a "You" tag.

@@ -17,6 +17,8 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 - Still to do: run `run_all.py` with the real `data/tree.json` (`t_quiz.py` was changed and has not passed a full run), and check on real phones.
 - Open the data file for current counts. Many people still have no year of birth.
 
+- Unreleased: the Daily quiz list of players shows only after playing (`tree.html` only). Run `run_all.py` and check on a phone.
+
 ## To do
 
 - Kashmiri words still missing: co-wife, great-grandchildren and further down. English is shown until the owner gives them.

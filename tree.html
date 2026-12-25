@@ -2074,8 +2074,9 @@ async function dqHome(){
   else{const p=myId()&&BY[myId()];top=p?`<p class="qz-lead">Play as ${esc(p.name)}? This phone will be tied to this name.</p>`+dqBtn('claim','Yes, I am '+p.name):'<p class="qz-lead">First choose your own name in the tree. Then open Daily quiz again.</p>'+dqBtn('find','Find myself')}
   qzBody.innerHTML=top
     +(s.yesterday?`<p class="qz-chip">Yesterday’s winner: ${esc(s.yesterday.name)} · ${s.yesterday.score}/5 · ${dqSecs(s.yesterday.ms)}</p>`:'')
-    +`<h3 class="qz-h">Top 10 today</h3>`+(s.board.length?`<ol class="dq-board">${s.board.slice(0,10).map(dqRow).join('')}</ol>`:'<p>Nobody has played yet.</p>')
-    +(s.board.length>10?dqBtn('all',`See all ${s.board.length} players`,'ghost'):'')
+    /* the list of players shows only after playing */
+    +(r?`<h3 class="qz-h">Top 10 today</h3>`+(s.board.length?`<ol class="dq-board">${s.board.slice(0,10).map(dqRow).join('')}</ol>`:'<p>Nobody has played yet.</p>')
+    +(s.board.length>10?dqBtn('all',`See all ${s.board.length} players`,'ghost'):''):'')
     +(r?`<h3 class="qz-h">Your answers</h3><ol class="qz-res">${r.answers.map(a=>`<li class="${a.ok?'ok':'bad'}"><p>${esc(a.q)}</p><p class="qz-ctx">${esc(a.ctx)}</p><b>${a.ok?'✓':'✗'} ${esc(a.right)}</b>${a.ok?'':`<p>You chose: ${esc(a.mine||'nothing')}</p>`}<p>${esc(a.why)}</p></li>`).join('')}</ol>`:'')
     +(isAdmin()&&adminKey?dqBtn('names','Release a name','ghost'):'');
   qzBody.scrollTop=0;
