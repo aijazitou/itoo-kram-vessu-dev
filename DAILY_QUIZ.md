@@ -44,6 +44,6 @@ Claims and scores here are real. Play under your own name.
 ## How it works
 
 - Living people in the tree play; one name per phone; the admin can release a name. A member can move their name to a new phone.
-- Questions cover only the player's section: go up 3 steps (father; mother if only her parents are recorded; husband or wife if the player has no parents recorded), then take all descendants and their husbands and wives. Under 30 people, go higher. The start screen names the section. The Family quiz covers the whole tree.
+- Questions cover only the player's section: go up 3 steps (father; mother if only her parents are recorded; husband or wife if the player has no parents recorded), then take all descendants and their husbands and wives. Under 30 people, go higher. The start screen names the section.
 - 5 random questions, 1 minute, one try a day, new at 8:00 AM IST. Most right wins, then shortest time.
 - The Worker picks, times and marks. Names, scores and times are visible to anyone with the link.

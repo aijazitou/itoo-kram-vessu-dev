@@ -17,6 +17,7 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 - Still to do: run `run_all.py` with the real `data/tree.json` (`t_quiz.py` was changed and has not passed a full run), and check on real phones.
 - Open the data file for current counts. Many people still have no year of birth.
 
+- Unreleased: Family quiz removed, coloured menu, fuller quiz answers. Run `build_worker.py`, redeploy the dev Worker, update or remove the Family quiz tests (`t_quiz.py`).
 - Unreleased: the Daily quiz list of players shows only after playing (`tree.html` only). Run `run_all.py` and check on a phone.
 
 ## To do
@@ -28,7 +29,7 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 
 ## Future ideas (to bring more people to the site)
 
-Agreed, to be built one per chat, in this order: "Invite a relative" (WhatsApp message with a link to that person), "My line to Mugi Itoo" (chain of fathers and the generation, as a card to share). The family quiz with a streak is built (unreleased). Quiz ideas not built: questions on recently added people and on the steps up to Mugi Itoo (after "My line" exists), a longer round.
+Agreed, to be built one per chat, in this order: "Invite a relative" (WhatsApp message with a link to that person), "My line to Mugi Itoo" (chain of fathers and the generation, as a card to share). The Family quiz was removed (December 2026). Quiz ideas not built: questions on recently added people and on the steps up to Mugi Itoo (after "My line" exists), a longer round.
 
 Quiz ideas to be done (22 December 2026):
 

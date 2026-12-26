@@ -4,6 +4,9 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Removed: the Family quiz (menu, person page and window).
+- Changed: menu items are coloured; the Daily quiz button is full width.
+- Changed: Daily quiz answers now show how people are related, and name the people behind a number. Rebuild and redeploy the Worker.
 - Changed: in the Daily quiz, today's list of players (Top 10 and "See all players") is shown only after you have played. Yesterday's winner is still shown before. Worker unchanged.
 
 ## v2.15.0: Daily quiz (24 December 2026)

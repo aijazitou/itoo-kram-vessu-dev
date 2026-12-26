@@ -1,10 +1,8 @@
-"""Family quiz. Part 1 builds many rounds from the real data/tree.json and checks every question against the raw data with its own
-logic (not the page's): one right answer, no similar or duplicate names, no years, the numbers right, the Kashmiri words right,
-variety and no repeats. Part 2 plays the quiz on a phone and a laptop: menu, start, answers, score, share, streak, keys, closing."""
+"""Quiz questions, as made for the Daily quiz. Part 1 builds many rounds from the real data/tree.json and checks every question and its
+explanation against the raw data with its own logic (not the page's). Part 2 checks the Daily quiz buttons and that the Family quiz is gone."""
 from pt import *
 import json,re,collections
 MUL="(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})"
-QK=MEMBER_KEY+'-quiz'
 
 # ---------------- the raw data, read here in Python ----------------
 D=json.loads(RAW);PE={p['id']:p for p in D['people']}
@@ -172,6 +170,15 @@ def check(q):
             for y in range(x+1,4):
                 if similar(o[x].split(' (')[0],o[y].split(' (')[0]):e.append('what: similar words '+o[x]+' / '+o[y])
     else:e.append('unknown type '+t)
+    # the explanation: the people behind a list, and the steps between two related people
+    lines=q['why'].split('\n')
+    named=[x for x in lines if x.startswith('• ')]
+    if len(named)!=len(q['list']) or any(not x[2:].startswith(PE[i]['name']) for x,i in zip(named,q['list'])):e.append(t+': the names listed are wrong')
+    if 'How they are related:' in lines:
+        steps=lines[lines.index('How they are related:')+1:]
+        end=who[1] if t=='what' else c
+        if steps[0]!='Start: '+PE[a]['name'] or not steps[-1].endswith(': '+PE[end]['name']):e.append(t+': the steps do not run between the two people')
+    elif t in('cousin','nephew','grandchild','grandfather','grandmother','petir','pof','maam','maas','gfpat','gfmat'):e.append(t+': how they are related is not shown')
     return e
 
 with sync_playwright() as pw:
@@ -208,165 +215,16 @@ with sync_playwright() as pw:
     ck('two people with the same name are both left out',p.evaluate("!QZ.pool.some(x=>x.name==='Zzyzx Renamed Itoo')"))
     ctx.close()
 
-    # ================= memory: no repeats for a long time =================
-    ctx,p=newpage(b,w,PH);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
-    p.evaluate("s=>{qzRand=%s(s)}"%MUL,99)
-    keys=p.evaluate("""()=>{const all=[];for(let r=0;r<50;r++){qz={qs:qzBuild(),i:0,score:0,pick:[],answered:false};qz.qs.forEach((q,i)=>{qz.i=i;qzShow();all.push(q.key)})}return all}""")
-    ck('50 rounds (250 questions) in a row: no question comes twice',len(keys)==250 and len(set(keys))==250,(len(keys),len(set(keys))))
-    seen=p.evaluate("JSON.parse(localStorage.getItem(%s)).seen"%json.dumps(QK))
-    ck('the browser remembers the last 250 questions asked',seen==keys,len(seen))
-    p.evaluate("k=>localStorage.setItem(%s,JSON.stringify({seen:Array.from({length:300},(_,i)=>'old'+i)}))"%json.dumps(QK),0)
-    p.evaluate("qz={qs:qzBuild(),i:0,score:0,pick:[],answered:false};qz.qs.forEach((q,i)=>{qz.i=i;qzShow()})")
-    seen=p.evaluate("JSON.parse(localStorage.getItem(%s)).seen"%json.dumps(QK))
-    ck('the memory never holds more than 300 and forgets the oldest first',len(seen)==300 and seen[0]=='old5' and 'old4' not in seen,(len(seen),seen[:1]))
-    ctx.close()
-
-    # ================= part 2: the screens =================
-    def ago(p,n):return p.evaluate("n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}",n)
-    def open_quiz(p):
-        p.click('#menuBtn');p.wait_for_selector('#menu[open]');p.click('#mQuiz');p.wait_for_selector('#quizDlg[open]');p.wait_for_selector('#qzGo')
-    def play(p,pick):
-        """answer 5 questions; pick(i,ans) gives the letter number to tap. Returns how many were right."""
-        right=0
-        for i in range(5):
-            p.wait_for_selector('.qz-opt');ans=p.evaluate("qz.qs[qz.i].ans");k=pick(i,ans);right+=k==ans
-            p.click('.qz-opt[data-i="%d"]'%k);p.wait_for_selector('#qzNext');p.click('#qzNext')
-        return right
+    # ================= buttons; the Family quiz is gone =================
     for size,n in ((PH,'phone'),(LP,'laptop')):
         w=World();ctx,p=newpage(b,w,size);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
-        p.evaluate("s=>{qzRand=%s(s)}"%MUL,5)
-        p.click('#menuBtn');p.wait_for_selector('#menu[open]')
-        items=p.evaluate("[...document.querySelectorAll('#menu .menuitems > button, #menu .menuitems > a, #menu .quizpair > button')].filter(e=>e.offsetParent!==null).map(e=>e.textContent.trim())")
-        ck(n+' menu: Family quiz comes right after How are we related?',items.index('Family quiz')==items.index('How are we related?')+2,items)
-        p.evaluate("document.getElementById('menu').close()")
-        open_quiz(p)
-        ck(n+' start screen: Start the quiz is shown, no streak yet',p.inner_text('#qzGo')=='Start the quiz' and not p.query_selector('.qz-chip'))
-        p.screenshot(path=OUT+'/quiz_start_%s.png'%n)
-        p.click('#qzGo');p.wait_for_selector('.qz-opt')
-        ck(n+' question 1 of 5 with four answers A to D',p.inner_text('.qz-step')=='Question 1 of 5' and p.evaluate("[...document.querySelectorAll('.qz-opt b')].map(e=>e.textContent).join('')")=='ABCD')
-        ck(n+' the question is not scrolled out of view and the window fits the screen',p.evaluate("(()=>{const d=document.getElementById('quizDlg').getBoundingClientRect();return d.left>=0&&d.right<=innerWidth+1&&d.top>=0&&d.bottom<=innerHeight+1})()"))
-        ck(n+' nothing scrolls sideways',p.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('qzBody'))"))
-        ck(n+' answer buttons are easy to tap (44 px or more)',p.evaluate("[...document.querySelectorAll('.qz-opt')].every(b=>b.getBoundingClientRect().height>=44)"))
-        p.screenshot(path=OUT+'/quiz_question_%s.png'%n)
-        # a right answer
-        ans=p.evaluate("qz.qs[qz.i].ans");p.click('.qz-opt[data-i="%d"]'%ans);p.wait_for_selector('#qzNext')
-        ck(n+' right answer: green, a tick, Right., Next question',p.evaluate("document.querySelectorAll('.qz-opt.ok').length")==1 and p.evaluate("document.querySelectorAll('.qz-opt.bad').length")==0
-           and p.inner_text('.qz-opt.ok b')=='✓' and p.inner_text('#qzFb .rel-ans').startswith('Right.') and p.inner_text('#qzNext')=='Next question')
-        ck(n+' after answering, all four buttons are locked',p.evaluate("[...document.querySelectorAll('.qz-opt')].every(b=>b.disabled)"))
-        ck(n+' Next question is focused',p.evaluate("document.activeElement.id")=='qzNext')
-        other=(ans+1)%4;p.evaluate("document.querySelector('.qz-opt[data-i=\"%d\"]').disabled=false"%other);p.click('.qz-opt[data-i="%d"]'%other)
-        ck(n+' a second tap on the same question changes nothing',p.evaluate("qz.score")==1 and p.evaluate("document.querySelectorAll('.qz-opt.bad').length")==0)
-        p.screenshot(path=OUT+'/quiz_right_%s.png'%n)
-        p.click('#qzNext');p.wait_for_selector('.qz-opt')
-        ck(n+' question 2 of 5',p.inner_text('.qz-step')=='Question 2 of 5')
-        # a wrong answer
-        ans=p.evaluate("qz.qs[qz.i].ans");wr=(ans+2)%4;p.click('.qz-opt[data-i="%d"]'%wr);p.wait_for_selector('#qzNext')
-        ck(n+' wrong answer: red cross on the one tapped, green on the right one, the letter given',p.evaluate("document.querySelector('.qz-opt.bad').dataset.i")==str(wr) and p.evaluate("document.querySelector('.qz-opt.ok').dataset.i")==str(ans)
-           and p.inner_text('.qz-opt.bad b')=='✗' and ('The answer is '+'ABCD'[ans]+'.') in p.inner_text('#qzFb .rel-ans'),p.inner_text('#qzFb .rel-ans'))
-        p.screenshot(path=OUT+'/quiz_wrong_%s.png'%n)
-        p.click('#qzNext');p.wait_for_selector('.qz-opt')
-        # keys A to D and 1 to 4 (laptop)
-        ans=p.evaluate("qz.qs[qz.i].ans");p.keyboard.press('abcd'[ans]);p.wait_for_selector('#qzNext')
-        ck(n+' the key for the right letter answers the question',p.evaluate("document.querySelectorAll('.qz-opt.ok').length")==1 and p.evaluate("qz.score")==2)
-        p.click('#qzNext');p.wait_for_selector('.qz-opt');ans=p.evaluate("qz.qs[qz.i].ans");p.keyboard.press(str(ans+1));p.wait_for_selector('#qzNext')
-        ck(n+' the number key answers the question too',p.evaluate("qz.score")==3)
-        # tap outside does not close it
-        p.mouse.click(5,5);p.wait_for_timeout(200)
-        ck(n+' a tap outside does not close the quiz',p.evaluate("document.getElementById('quizDlg').open"))
-        # the last question, answered right
-        p.click('#qzNext');done=0
-        for i in range(5,6):
-            p.wait_for_selector('.qz-opt');ans=p.evaluate("qz.qs[qz.i].ans");k=ans;done+=k==ans
-            p.click('.qz-opt[data-i="%d"]'%k);p.wait_for_selector('#qzNext')
-            if i==5:ck(n+' last question says See my score',p.inner_text('#qzNext')=='See my score')
-            p.click('#qzNext')
-        p.wait_for_selector('.qz-score');total=3+done
-        ck(n+' the score is right (%d out of 5)'%total,p.inner_text('.qz-score').replace('\n',' ').startswith(str(total)) and 'out of 5' in p.inner_text('.qz-score'),p.inner_text('.qz-score'))
-        ck(n+' the all 5 answers are listed, the missed ones marked',p.evaluate("document.querySelectorAll('.qz-res>li.bad').length")==5-total and p.evaluate("document.querySelectorAll('.qz-res>li>b').length==5"))
-        wa=p.get_attribute('#qzBody a.btn.wa','href')
-        from urllib.parse import unquote
-        ck(n+' WhatsApp share holds only the score and the link',wa.startswith('https://wa.me/?text=') and ('I scored %d out of 5'%total) in unquote(wa) and 'tree.html' in unquote(wa) and 'Answer' not in unquote(wa) and len(unquote(wa))<250,unquote(wa))
-        ck(n+' streak 1 day, best score kept',p.inner_text('.qz-chip')=='Streak: 1 day in a row' and ('Best score: %d out of 5'%total) in p.inner_text('#qzBody'),p.inner_text('#qzBody')[:120])
-        st=p.evaluate("JSON.parse(localStorage.getItem(%s))"%json.dumps(QK))
-        ck(n+' saved in the browser: streak 1, best, one round, 5 remembered questions',st['streak']==1 and st['best5']==total and st['rounds']==1 and len(st['seen'])==5,st)
-        ck(n+' nothing scrolls sideways on the score screen',p.evaluate("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('qzBody'))"))
-        p.screenshot(path=OUT+'/quiz_end_%s.png'%n)
-        first=set(st['seen'])
-        # play again: five new questions
-        p.click('#qzAgain');p.wait_for_selector('.qz-opt')
-        ck(n+' Play again starts question 1 of 5',p.inner_text('.qz-step')=='Question 1 of 5')
-        play_keys=[q for q in p.evaluate("qz.qs.map(q=>q.key)")]
-        ck(n+' the second round has none of the first round’s questions',not first&set(play_keys))
-        # close in the middle, open again: the start screen, nothing kept of the round
-        p.click('#quizDlg [data-close]');p.wait_for_timeout(150)
-        ck(n+' the cross closes the quiz',not p.evaluate("document.getElementById('quizDlg').open"))
-        open_quiz(p)
-        ck(n+' opened again it starts from the start screen with the streak and best score',p.inner_text('#qzGo')=='Start the quiz' and 'Streak: 1 day in a row' in p.inner_text('#qzBody') and 'Best score' in p.inner_text('#qzBody'))
-        ck(n+' the questions shown before closing are remembered',len(p.evaluate("JSON.parse(localStorage.getItem(%s)).seen"%json.dumps(QK)))==6)
-        p.evaluate("document.getElementById('quizDlg').close()")
-        ck(n+' no errors',not errs(p) and not p.evaluate("QZ_ERRORS"),errs(p))
-        ctx.close()
-
-    # ================= streak =================
-    def finish_round(p):
-        open_quiz(p);p.click('#qzGo');play(p,lambda i,a:a);p.wait_for_selector('.qz-score')
-    for last_ago,streak_before,want,label in ((1,4,5,'played yesterday: 4 becomes 5'),(3,4,1,'missed two days: starts again at 1'),(0,4,4,'already played today: stays 4'),(None,0,1,'first time: 1')):
-        w=World();ctx,p=newpage(b,w,PH);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
-        if last_ago is not None:p.evaluate("o=>localStorage.setItem(%s,JSON.stringify(o))"%json.dumps(QK),{'streak':streak_before,'last':ago(p,last_ago),'best5':3,'rounds':3,'seen':[]})
-        open_quiz(p)
-        shown='Streak:' in p.inner_text('#qzBody')
-        ck('streak shown on the start screen only while it is alive ('+label+')',shown==(last_ago in(0,1)),p.inner_text('#qzBody')[:80])
-        p.click('#qzGo');play(p,lambda i,a:a);p.wait_for_selector('.qz-score')
-        st=p.evaluate("JSON.parse(localStorage.getItem(%s))"%json.dumps(QK))
-        ck('streak: '+label,st['streak']==want and st['last']==ago(p,0),st)
-        ck('best score stays the higher one (5 beats 3)',st['best5']==5 and st['rounds']==(4 if last_ago is not None else 1),st)
-        ctx.close()
-    # a bad or old saved value never breaks the quiz
-    w=World();ctx,p=newpage(b,w,PH);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
-    p.evaluate("localStorage.setItem(%s,'{not json')"%json.dumps(QK));open_quiz(p);p.click('#qzGo');p.wait_for_selector('.qz-opt')
-    ck('a damaged saved quiz record is ignored',p.inner_text('.qz-step')=='Question 1 of 5' and not errs(p),errs(p));ctx.close()
-
-    # ================= who sees it =================
-    for kw,label in (({},'visitor'),({'member':True},'member'),({'admin':True},'admin')):
-        w=World();ctx,p=newpage(b,w,PH,**kw);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
-        p.click('#menuBtn');p.wait_for_selector('#menu[open]')
-        ck(label+' sees Family quiz in the menu',p.is_visible('#mQuiz'));ctx.close()
-    # the dev and live copies keep their own memory
-    ck('the quiz memory key is built from MEMBER_KEY',MEMBER_KEY+'-quiz'==QK and QK!='itoo-member-quiz' or not MEMBER_KEY.startswith('itoo-dev'))
-
-    # ================= the Family quiz button on the person page =================
-    for size,n in ((PH,'phone'),(LP,'laptop')):
-        w=World();ctx,p=newpage(b,w,size);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
-        order=p.evaluate("[...document.querySelectorAll('.sheet .actions > div')].map(d=>d.className.split(' ')[0])")
-        ck(n+' person page buttons are in the order Family quiz, Share on WhatsApp, Edit',order==['quizbar','sharebar','editbar'],order)
         txt=p.evaluate("[...document.querySelectorAll('.sheet .actions .btn')].map(e=>e.textContent.trim())")
-        ck(n+' the three buttons say what they do',txt==['Daily quiz','Family quiz','Share on WhatsApp','Edit'],txt)
-        tops=p.evaluate("[...document.querySelectorAll('.sheet .actions .btn')].map(e=>e.getBoundingClientRect().top)")
-        ck(n+' they sit one under the other, in that order',tops==sorted(tops) and len(set(tops))==3,tops)
-        ck(n+' they sit below the bio',p.evaluate("document.querySelector('.bio').getBoundingClientRect().bottom<=document.querySelector('.quizbar .btn').getBoundingClientRect().top"))
-        ck(n+' quiz buttons side by side, all easy to tap (44 px or more)',p.evaluate("(b=>b.every(e=>e.getBoundingClientRect().height>=44)&&Math.abs(b[0].getBoundingClientRect().top-b[1].getBoundingClientRect().top)<2)([...document.querySelectorAll('.sheet .actions .btn')])"))
-        ck(n+' the page does not scroll sideways',p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
-        p.evaluate("document.querySelector('.quizbar').scrollIntoView()");p.screenshot(path=OUT+'/quiz_buttons_%s.png'%n)
-        p.click('.quizbar [data-quiz]');p.wait_for_selector('#quizDlg[open]');p.wait_for_selector('#qzGo')
-        ck(n+' the Family quiz button opens the quiz at its start screen',p.inner_text('#qzTitle')=='Family quiz' and p.inner_text('#qzGo')=='Start the quiz')
-        p.click('#qzGo');p.wait_for_selector('.qz-opt');p.click('#quizDlg [data-close]');p.wait_for_timeout(150)
-        ck(n+' closing the quiz leaves the same person page open',p.evaluate("location.hash")=='#/p/p109' or p.evaluate("location.hash")=='',p.evaluate("location.hash"))
-        goto(p,'p10');ck(n+' every person page has the three buttons',p.evaluate("document.querySelectorAll('.sheet .actions .btn').length")==4)
+        ck(n+' person page buttons: Daily quiz, Share on WhatsApp, Edit',txt==['Daily quiz','Share on WhatsApp','Edit'],txt)
+        wid=p.evaluate("['.quizbar .btn','.sharebar .btn'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().width))")
+        ck(n+' Daily quiz is as wide as Share on WhatsApp',wid[0]==wid[1],wid)
+        ck(n+' no Family quiz anywhere in the menu or page',not p.query_selector('#mQuiz') and not p.query_selector('[data-quiz]') and 'Family quiz' not in p.evaluate("document.querySelector('#menu').textContent+document.querySelector('.sheet').textContent"))
+        p.click('#menuBtn');p.wait_for_selector('#menu[open]')
+        ck(n+' menu shows Daily quiz',p.is_visible('#mDaily'))
         ck(n+' no errors',not errs(p),errs(p));ctx.close()
-    for kw,label in (({'member':True},'member'),({'admin':True},'admin')):
-        w=World();ctx,p=newpage(b,w,PH,**kw);p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
-        ck(label+' sees the same three buttons in the same order',p.evaluate("[...document.querySelectorAll('.sheet .actions .btn')].map(e=>e.textContent.trim())")==['Daily quiz','Family quiz','Share on WhatsApp','Edit'])
-        ctx.close()
-    w=World();ctx,p=newpage(b,w,PH,patch=lambda h:re.sub(r"WORKER_URL='[^']*'","WORKER_URL=''",h));p.goto(BASE+'tree.html');p.wait_for_selector('.hero')
-    ck('with suggestions switched off: Family quiz and Share stay, Edit is hidden, no gap left',p.evaluate("[...document.querySelectorAll('.sheet .actions .btn')].filter(e=>e.offsetParent!==null).map(e=>e.textContent.trim())")==['Family quiz','Share on WhatsApp'])
-    p.click('.quizbar [data-quiz]');p.wait_for_selector('#quizDlg[open]');ck('the quiz still opens when suggestions are off',p.is_visible('#qzGo'));ctx.close()
-
-    # ================= a small or odd tree: no crash =================
-    w=fx_world();ctx,p=fx_page(b,w);open_quiz(p);p.click('#qzGo');p.wait_for_timeout(500)
-    msg=p.inner_text('#qzBody')
-    ck('a very small tree gives a short round or a plain message, never an error',(p.query_selector('.qz-opt') is not None or 'not enough people' in msg) and not errs(p),msg[:100])
-    if p.query_selector('.qz-opt'):
-        k=p.evaluate("qz.qs.length");ck('the short round says how many questions it has',('of %d'%k) in p.inner_text('.qz-step'),p.inner_text('.qz-step'))
-    ctx.close()
     b.close()
 sys.exit(summary('t_quiz'))
