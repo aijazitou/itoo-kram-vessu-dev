@@ -4,6 +4,7 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Changed: links can't be removed if that would leave someone unconnected, or if the couple have children. People with children can't be deleted until the children are.
 - Changed: menu items alternate between two soft tints; Daily quiz is no longer solid.
 - Changed: "Divorced" is now a checkbox under each spouse (no more "Undo").
 - New: "Adopted" checkbox in Edit (admin only), also for children whose birth parents are not in the tree.

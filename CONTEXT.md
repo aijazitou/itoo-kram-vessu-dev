@@ -20,6 +20,7 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 - Unreleased: Family quiz removed, coloured menu, fuller quiz answers. Run `build_worker.py`, redeploy the dev Worker, update or remove the Family quiz tests (`t_quiz.py`).
 - Unreleased: the Daily quiz list of players shows only after playing (`tree.html` only). Run `run_all.py` and check on a phone.
 - Unreleased: menu tints, Divorced checkbox, Adopted checkbox (`tree.html` only). Run `run_all.py`; tests that use the old "Divorced" button or adoptive fields need updating. Then tick Adopted for adopted children already in the tree.
+- Unreleased: stricter unlink and delete rules. Delete tests that expect the old behaviour need updating.
 
 ## To do
 

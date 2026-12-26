@@ -782,9 +782,9 @@ function openEditor({id=null,prefill={},ctx=null,title}){
     };
   }
   if(id&&$('#del')) $('#del').onclick=()=>{
-    const blockers=soleChildren(id);
-    if(blockers.length){alert(DEL_BLOCKED(cur,blockers));return}
-    if(!confirm(`Delete ${cur.name}? They will be removed from the tree. This cannot be undone. Their children stay in the tree because they have another parent listed.`))return;
+    const why=deleteProblem(id);
+    if(why){alert(why);return}
+    if(!confirm(`Delete ${cur.name}? They will be removed from the tree. This cannot be undone.`))return;
     if(deletePerson(id))ed.close();
   };
   ed.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>ed.close());
@@ -874,12 +874,12 @@ function savePerson(data,id,ctx){
   return p;
 }
 
-/* Rule: a person can't be deleted while a child has no other parent. Delete those children first. */
-const soleChildren=id=>P.filter(c=>c.parents.length===1&&c.parents[0]===id);
-const DEL_BLOCKED=(p,list)=>`${p.name} can’t be deleted yet. ${list.length>1?'These children have':'This child has'} no other parent in the tree: ${list.map(c=>c.name).join(', ')}.\n\nDelete ${list.length>1?'them':'this child'} first, then delete ${first(p)}.`;
+/* The delete rules are in deleteProblem() */
+
+
 function deletePerson(id){
   if(!isAdmin())return false;
-  if(soleChildren(id).length){toast(DEL_BLOCKED(BY[id],soleChildren(id)));return false}
+  if(deleteProblem(id)){toast(deleteProblem(id));return false}
   P=P.filter(p=>p.id!==id);reindex();
   P.forEach(p=>{if(p.birth)p.birth=p.birth.filter(x=>x!==id);p.parents=p.parents.filter(x=>x!==id);p.spouses=p.spouses.filter(x=>x!==id);if(p.ex)p.ex=p.ex.filter(x=>x!==id)});
   persist();
@@ -1271,10 +1271,47 @@ function checkParents(childId,parentIds){
 }
 const linkError=l=>l.rel==='spouse'?checkSpouse(l.a,l.b):checkParents(l.child,l.parents||[]);
 
+/* Rule: no edit or delete may leave anyone without a connection to the top of the tree (Mugi Itoo) */
+const ROOT_ID='p109';
+function reached(list){
+  const adj=new Map(list.map(p=>[p.id,[]]));
+  list.forEach(p=>[...famOf(p),...p.spouses,...(p.ex||[])].forEach(x=>{if(adj.has(x)){adj.get(x).push(p.id);adj.get(p.id).push(x)}}));
+  const seen=new Set(adj.has(ROOT_ID)?[ROOT_ID]:[]),q=[...seen];
+  while(q.length)adj.get(q.pop()).forEach(x=>{if(!seen.has(x)){seen.add(x);q.push(x)}});
+  return seen;
+}
+const cutOff=after=>{const was=reached(P),now=reached(after);return after.filter(p=>was.has(p.id)&&!now.has(p.id))};
+const names=list=>list.slice(0,3).map(p=>p.name).join(', ')+(list.length>3?' and '+(list.length-3)+' more':'');
+function unlinkProblem(data,id){
+  const cur=id&&BY[id];if(!cur)return '';
+  const spouses=data.spouses, ex=(data.ex??cur.ex??[]).filter(x=>!spouses.includes(x));
+  for(const x of [...cur.spouses,...(cur.ex||[])]){
+    if(spouses.includes(x)||ex.includes(x)||!BY[x])continue;
+    const shared=P.filter(c=>famOf(c).includes(id)&&famOf(c).includes(x));
+    if(shared.length)return `${cur.name} and ${BY[x].name} have children (${names(shared)}), so this link can’t be removed. If they are divorced, tick “Divorced” instead. To remove ${BY[x].name}, delete the children first, then ${BY[x].name}.`;
+  }
+  if(cur.parents.length&&!data.parents.length)return `${cur.name} can’t be left without parents. Choose the correct father or mother instead, or delete the person.`;
+  const after=P.map(p=>{
+    if(p.id===id)return {...p,parents:data.parents,spouses,ex,birth:data.birth??p.birth};
+    const without=l=>(l||[]).filter(i=>i!==id);
+    return {...p,spouses:spouses.includes(p.id)?[...without(p.spouses),id]:without(p.spouses),ex:ex.includes(p.id)?[...without(p.ex),id]:without(p.ex)};
+  });
+  const lost=cutOff(after);
+  return lost.length?`This would leave ${names(lost)} with no connection to the tree. To remove someone, delete them instead (children first).`:'';
+}
+/* a person with children can't be deleted, and deleting must not cut anyone off */
+function deleteProblem(id){
+  const p=BY[id], ch=P.filter(c=>famOf(c).includes(id));
+  if(ch.length)return `${p.name} can’t be deleted because they have children: ${names(ch)}.\n\nDelete the children first, then ${p.name}. If this is about a divorce, tick “Divorced” instead.`;
+  const lost=cutOff(P.filter(x=>x.id!==id));
+  return lost.length?`${p.name} can’t be deleted yet. It would leave ${names(lost)} with no connection to the tree. Delete them first.`:'';
+}
+
 /* rule for the form: parents can't be younger than the child, and the other parent's place must be free.
    Only links that are new or changed are checked, so older entries can still be edited. */
 function linkProblem(data,id){
   const cur=id?BY[id]:null, me={born:data.born};
+  const up=unlinkProblem(data,id);if(up)return up;
   if((data.birth||[]).some(x=>data.parents.includes(x)))return 'The same person can’t be both a parent and a birth parent.';
   if((data.birth||cur?.birth||[]).some(x=>youngerParent(BY[x],me))) return AGE_MSG;
   const toCheck=(cur&&cur.born===data.born)?data.parents.filter(x=>!cur.parents.includes(x)):data.parents;

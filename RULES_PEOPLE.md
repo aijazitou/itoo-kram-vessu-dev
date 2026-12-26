@@ -32,7 +32,7 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 - The root of the tree is Mugi Itoo (p109). Everyone else must descend from him, or be a spouse who married in.
 - A new person can only be a son or daughter of someone already in the tree, or a spouse of someone already in the tree.
 - The form refuses to save a new person with no father, mother or spouse. The message says to open the relative's page, tap Edit, and choose Add son or daughter or Add spouse.
-- An existing person cannot be edited so that they end up with no connection at all (no parents, no spouse and no children).
+- No edit can leave anyone with no connection to Mugi Itoo (p109), whether it is the edited person or someone unlinked from them. Nobody who has parents can be left with none. A couple with children can't be unlinked: use "Divorced", or delete the children and then the person.
 - The rule is checked twice: when the form is saved and again inside the save function. The Worker also refuses a new person with no parent or spouse, and an "add a parent" suggestion from an older version of the site can't be approved.
 - The rule keeps strangers from being added as stray entries. It does not check whether a person really belongs to the clan; the admin's approval does that.
 - "+ Add the first person" appears only when the tree is empty (which needs `SHOW_RESET_TOOLS` set to `true`) and needs no connection.
@@ -48,9 +48,9 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 
 - Only the admin can delete a person. Members and guests cannot. A deleted person is gone: there is no restore option.
 - The admin is asked to confirm. The message says it cannot be undone.
-- If the person has children, they stay in the tree as long as they have another parent listed. The link to the deleted person is removed.
-- A person cannot be deleted while any child has no other parent. The admin must delete those children first. The message names them. This is checked in the Delete button and again inside the delete function.
-- Deleting someone can leave a spouse with no parents and no children. This is allowed and approved by the owner. It is not blocked.
+- A person with children can't be deleted, even if the children have another parent. Delete the children first, then the person.
+- A person can't be deleted if that would leave anyone with no connection to Mugi Itoo. Delete that person first (for example a married-in spouse).
+- The same rules are checked in the Delete button and inside the delete function.
 
 ## Names
 
