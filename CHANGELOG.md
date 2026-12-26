@@ -7,8 +7,7 @@ All notable changes are listed here, newest first.
 - Adoption is recorded for each parent. A parent's Edit window lists their children with a tick for those adopted.
 - Adopted brothers and sisters with the same parents and birth parents are shown together.
 - Older adoption entries are converted on load.
-
-## Unreleased
+- Tidied styles: moved them from `tree.html` to `style.css` and removed unused ones. Nothing should look different.
 
 ## v2.16.0: Safer links, adoption and divorce (26 December 2026)
 

@@ -55,7 +55,7 @@ Other ideas, in order of how likely each is to bring people.
 
 - Guest suggestions: anyone with the link can send one, with an unchecked name. Watch the Review list for junk. If it is a problem, options are a shared family passphrase, or a limit of one device per day. Not built.
 - Privacy: when to restrict access. The repository, the site and these documents are public. Encrypting the family data is one option (not decided). Decide before inviting many people.
-- Adoption (version not set): rules not agreed, nothing to be built until they are. Questions are in the GitHub issue (number to add). Idea so far: a second list of adoptive parents, shown in its own frame. A Worker update is needed if members can suggest these links.
+- Adoption: built. Rules are in `RULES_PEOPLE.md`. Members and guests can’t suggest adoption links.
 - Safeguard: refuse to save an empty or much smaller tree. Built for merged saves only (stops when less than half of the people remain); a plain save from a page that is up to date is not checked.
 
 ## Data still to do

@@ -190,7 +190,8 @@ function norm(p){
     spouses:Array.isArray(p.spouses)?p.spouses.filter(Boolean):(p.spouse?[p.spouse]:[]),
     bio:String(p.bio||''), photo:p.photo||null,
     ...(Array.isArray(p.birth)&&p.birth.length?{birth:p.birth.filter(Boolean).slice(0,2)}:{}),   /* birth parents of an adopted child */
-    ...(p.adopted===true?{adopted:true}:{}),   /* adopted, even when the birth parents are not in the tree */
+    ...(p.adopted===true?{adopted:true}:{}),   /* older mark, turned into adoptedBy on load */
+    ...(Array.isArray(p.adoptedBy)&&p.adoptedBy.length?{adoptedBy:p.adoptedBy.filter(Boolean).slice(0,2)}:{}),   /* which parents adopted this person */
     ...(Array.isArray(p.ex)&&p.ex.length?{ex:p.ex.filter(Boolean)}:{}),   /* former husbands or wives (divorced) */
     ...(p.apart===true?{apart:true}:{}),   /* both parents are listed but are no longer married */
     ...(/^\d{4}-\d{2}-\d{2}$/.test(p.added||'')?{added:p.added}:{})};   /* the day a person was added: only for people added from now on */
@@ -208,6 +209,16 @@ function setEx(a,list){   /* two-way, and never both a spouse and a former spous
 }
 function cleanLinks(){ // drop links that point to missing people
   P.forEach(p=>{p.parents=p.parents.filter(i=>BY[i]&&i!==p.id).slice(0,2);p.spouses=[...new Set(p.spouses.filter(i=>BY[i]&&i!==p.id))];if(p.birth)p.birth=p.birth.filter(i=>BY[i]&&i!==p.id);if(p.ex)p.ex=p.ex.filter(i=>BY[i]&&i!==p.id)});
+  /* older entries: a parent is a birth parent only if listed as one, or married (now or before) to the listed birth parent */
+  P.forEach(c=>{
+    if(!c.adoptedBy&&(c.adopted||c.birth?.length)){
+      const born=(c.birth||[]).map(i=>BY[i]);
+      c.adoptedBy=c.parents.filter(i=>{const x=BY[i];return !born.includes(x)&&!(born.length&&!born.some(b=>b.g===x.g)&&born.some(b=>[...x.spouses,...(x.ex||[])].includes(b.id)))});
+    }
+    delete c.adopted;
+    if(c.adoptedBy){c.adoptedBy=c.adoptedBy.filter(i=>c.parents.includes(i));if(!c.adoptedBy.length)delete c.adoptedBy}
+    if(c.birth){c.birth=c.birth.filter(i=>!c.parents.includes(i));if(!c.birth.length)delete c.birth}
+  });
   P.forEach(c=>{if(!c.apart)return;const [a,b]=c.parents.map(i=>BY[i]);if(a&&b&&!a.spouses.includes(b.id))setEx(a,[...(a.ex||[]),b.id]);delete c.apart});   /* older per-child divorce mark */
 }
 
@@ -462,15 +473,16 @@ function askWhoAmI(){
 /* ================= helpers ================= */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kids=id=>P.filter(c=>c.parents.includes(id));
-const isAdopted=p=>p.adopted===true||!!p.birth?.length;
+const isAdopted=p=>!!p.adoptedBy?.length;
+const famKey=p=>JSON.stringify([p.parents,p.adoptedBy||[],p.birth||[]].map(l=>[...l].sort()));
 const birthKids=id=>P.filter(c=>(c.birth||[]).includes(id));
 const famOf=p=>[...p.parents,...(p.birth||[])];   /* both families, for the marriage rule */
 const siblings=p=>P.filter(o=>o.id!==p.id&&o.parents.some(x=>p.parents.includes(x)));
 const gone=p=>p.deceased;
 const age=p=>{ if(p.born==null) return null; const end=gone(p)?p.died:THIS_YEAR; return end==null?null:end-p.born };
-/* brothers and sisters drawn on a person's page. An adopted person, or a child of divorced parents, stands apart: their own page shows only those with exactly the same parents (none if adopted), and they join another page's row only if they share every parent shown there */
+/* brothers and sisters drawn on a person's page. An adopted person shows only those with the same parents, adoption and birth parents (none if the birth parents aren't in the tree). A child of divorced parents shows only those with exactly the same parents, and they join another page's row only if they share every parent shown there */
 const rowSibs=p=>siblings(p).filter(o=>{
-  if(isAdopted(p))return false;
+  if(isAdopted(p))return !!p.birth?.length&&famKey(o)===famKey(p);   /* same parents, same adoption, same birth parents */
   const all=p.parents.every(x=>o.parents.includes(x));
   if(isApart(p))return all&&o.parents.length===p.parents.length;
   return !isApart(o)||all;
@@ -581,13 +593,13 @@ function treeHTML(p,par,sps,sib,ch){
   const parts=sps.length>1?[spNode(sps[0],0),meNode,...sps.slice(1).map((x,i)=>spNode(x,i+1))]:[meNode,...sps.map(spNode)];
   const unit=`<div class="ft-item">${sps.length?couple(parts.join(link)):`<div class="ft-row">${meNode}</div>`}</div>`;
   const older=sib.filter(x=>byBorn(x,p)<0), younger=sib.filter(x=>byBorn(x,p)>=0);
-  const item=x=>`<div class="ft-item">${fnode(x,false,(x.birth||[]).includes(p.id)?'Birth child':isAdopted(x)&&x.parents.includes(p.id)?'Adopted child':'')}</div>`;
+  const item=x=>`<div class="ft-item">${fnode(x,false,(x.birth||[]).includes(p.id)?'Birth child':(x.adoptedBy||[]).includes(p.id)?'Adopted child':'')}</div>`;
   const born=(p.birth||[]).map(i=>BY[i]).filter(Boolean);
   /* adopted: the two sets of parents side by side, same height, each with its own line down; no Father or Mother tags */
   const bare=x=>fnode(x);
   const col=html=>`<div class="ft-col">${html}<i></i></div>`;
   const raised=par.length?col(apart?`<div class="ft-row">${par.map(bare).join('')}</div>`:couple(par.map(bare).join(link))):'';
-  const birthBox=born.length?col(`<div class="ft-birth"><div class="ft-row">${born.map(bare).join('')}</div><small>Birth parents</small></div>`):'';
+  const birthBox=born.length?col(`<div class="ft-birth"><div class="ft-row">${born.map(bare).join('')}</div><small>${born.length>1?'Birth parents':born[0].g==='m'?'Birth father':'Birth mother'}</small></div>`):'';
   const two=born.length?`<div class="ft-two">${birthBox}${raised}</div><span class="ft-stem"></span>`:'';
   const kidsRow=ch.length?`<div class="ft-kids"><span class="ft-stem"></span><div class="ft-row">${ch.map(item).join('')}</div></div>`:'';
   return `<div class="ftwrap" id="ftwrap"><div class="ft"><div class="ft-top">${two||parents}<div class="ft-row">${older.map(item).join('')}${unit}${younger.map(item).join('')}</div></div>${kidsRow}</div></div>`;
@@ -678,7 +690,7 @@ function openEditor({id=null,prefill={},ctx=null,title}){
   FORM={id,ctx,photo:d.photo||null,
     fa:byG(d.parents,'m'), mo:byG(d.parents,'f'),
     sp:[...new Set([...d.spouses.filter(x=>BY[x]),...former])],div:new Set(former),
-    adopted:canAdopt&&isAdopted(d), bfa:byG(d.birth,'m'), bmo:byG(d.birth,'f')};
+    af:canAdopt&&(d.adoptedBy||[]).includes(byG(d.parents,'m')), am:canAdopt&&(d.adoptedBy||[]).includes(byG(d.parents,'f')), bfa:byG(d.birth,'m'), bmo:byG(d.birth,'f')};
   ed.innerHTML=`<form novalidate>
     <div class="dhead"><h2 id="edTitle">${esc(title||(id?'Edit '+cur.name:'Add a person'))}</h2><button class="dclose" type="button" data-close aria-label="Close without saving">×</button></div>
     <div class="dbody">
@@ -706,9 +718,9 @@ function openEditor({id=null,prefill={},ctx=null,title}){
       <div class="fld"><label for="fBio">Bio</label><textarea id="fBio" placeholder="Where they lived, what they did, what the family remembers about them.">${esc(d.bio)}</textarea></div>
       <div class="group"><h3>Family links</h3>
         <p class="linknote">${id?'A person must keep at least one connection: a parent, a spouse or a child.':(P.length?'Required: connect this person to someone already in the tree by choosing a father, mother or spouse.':'This is the first person, so no connection is needed.')}</p>
-        ${canAdopt?`<div class="fld"><label class="chk"><input type="checkbox" id="fAdopted"${FORM.adopted?' checked':''}> Adopted</label></div>`:''}
-        ${hidePar?'':`<div class="fld"><span class="lbl" id="faL">Father</span><div class="pkf"><button class="pkbtn" type="button" id="fFa"></button><button class="x" type="button" id="fFaX" aria-label="Remove the father">×</button></div></div>
-        <div class="fld"><span class="lbl" id="moL">Mother</span><div class="pkf"><button class="pkbtn" type="button" id="fMo"></button><button class="x" type="button" id="fMoX" aria-label="Remove the mother">×</button></div><small>A father or mother is linked from people already in the tree. The mother must already be the father’s spouse.</small></div>`}
+
+        ${hidePar?'':`<div class="fld"><span class="lbl" id="faL">Father</span><div class="pkf"><button class="pkbtn" type="button" id="fFa"></button><button class="x" type="button" id="fFaX" aria-label="Remove the father">×</button></div>${canAdopt?`<label class="chk"><input type="checkbox" id="fAf"${FORM.af?' checked':''}> Adopted by this father</label>`:''}</div>
+        <div class="fld"><span class="lbl" id="moL">Mother</span><div class="pkf"><button class="pkbtn" type="button" id="fMo"></button><button class="x" type="button" id="fMoX" aria-label="Remove the mother">×</button></div>${canAdopt?`<label class="chk"><input type="checkbox" id="fAm"${FORM.am?' checked':''}> Adopted by this mother</label>`:''}<small>A father or mother is linked from people already in the tree. The mother must already be the father’s spouse.</small></div>`}
         ${hideSp?'':`<div class="fld"><span class="lbl">Spouses</span><div id="spList"></div>
           <button class="btn ghost" type="button" id="spAdd">+ Add a spouse</button><small>Choose from the people already in the tree. Add more than one if needed. The link is added on their page too.</small></div>`}
       </div>
@@ -752,28 +764,34 @@ function openEditor({id=null,prefill={},ctx=null,title}){
       $('#'+k+'X').onclick=()=>{FORM[k]='';show()};show();
     });
     const adoptShow=()=>{
-      ed.querySelectorAll('.bfld').forEach(el=>el.hidden=!FORM.adopted);
-      $('#faL').textContent=FORM.adopted?'Adoptive father':'Father';
-      $('#moL').textContent=FORM.adopted?'Adoptive mother':'Mother';
+      [['bfa','af'],['bmo','am']].forEach(([k,f])=>$('#'+k).closest('.fld').hidden=!FORM[f]);
+      ed.querySelector('p.bfld').hidden=!FORM.af&&!FORM.am;
     };
-    $('#fAdopted').onchange=e=>{FORM.adopted=e.target.checked;adoptShow()};
+    [['fAf','af'],['fAm','am']].forEach(([i,f])=>{const el=$('#'+i);if(el)el.onchange=e=>{FORM[f]=e.target.checked;adoptShow()}});
     adoptShow();
+    /* a parent's own window: tick the children this person adopted */
+    const mine=id?P.filter(c=>c.parents.includes(id)).sort(byBorn):[];
+    if(mine.length){
+      FORM.kidAd=new Set(mine.filter(c=>(c.adoptedBy||[]).includes(id)).map(c=>c.id));
+      ed.querySelector('.group').insertAdjacentHTML('beforeend',`<div class="fld" id="kidAd"><span class="lbl">Children: tick those adopted by ${esc(cur.name)}</span>${mine.map(c=>`<label class="chk" style="display:flex"><input type="checkbox" value="${esc(c.id)}"${FORM.kidAd.has(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}<small>Unticking also removes that child’s birth ${d.g==='m'?'father':'mother'}.</small></div>`);
+      $('#kidAd').onchange=e=>{FORM.kidAd[e.target.checked?'add':'delete'](e.target.value)};
+    }
   }
   const curG=()=>ed.querySelector('input[name=g]:checked').value;
   if(!hidePar){
     /* the father and mother must already be husband and wife: once one is chosen, only that person's spouses are offered for the other */
     $('#fFa').onclick=()=>openPicker({title:'Choose the father',
-      people:P.filter(p=>p.g==='m'&&!blocked.has(p.id)&&!(FORM.adopted&&p.id===FORM.bfa)&&(!FORM.mo||wed(BY[FORM.mo],p))),
+      people:P.filter(p=>p.g==='m'&&!blocked.has(p.id)&&!(FORM.af&&p.id===FORM.bfa)&&(!FORM.mo||wed(BY[FORM.mo],p))),
       empty:FORM.mo?'Only the mother’s husband can be chosen. Add him as her spouse first. ':'',
       onPick:q=>{FORM.fa=q.id;draw()}});
     $('#fMo').onclick=()=>openPicker({title:'Choose the mother',
-      people:P.filter(p=>p.g==='f'&&!blocked.has(p.id)&&!(FORM.adopted&&p.id===FORM.bmo)&&(!FORM.fa||wed(BY[FORM.fa],p))),
+      people:P.filter(p=>p.g==='f'&&!blocked.has(p.id)&&!(FORM.am&&p.id===FORM.bmo)&&(!FORM.fa||wed(BY[FORM.fa],p))),
       empty:FORM.fa?'Only the father’s wife can be chosen. Add her as his spouse first. ':'',
       onPick:q=>{FORM.mo=q.id;draw()}});
     $('#fFaX').onclick=()=>{FORM.fa='';draw()};
     $('#fMoX').onclick=()=>{FORM.mo='';draw()};
   }
-  const spPeople=skip=>spouseCands({id,g:curG(),parents:[FORM.fa,FORM.mo,...(FORM.adopted?[FORM.bfa,FORM.bmo]:[])].filter(Boolean),have:FORM.sp.filter((_,i)=>i!==skip)});
+  const spPeople=skip=>spouseCands({id,g:curG(),parents:[FORM.fa,FORM.mo,...[FORM.af&&FORM.bfa,FORM.am&&FORM.bmo]].filter(Boolean),have:FORM.sp.filter((_,i)=>i!==skip)});
   if($('#spAdd')){
     $('#spAdd').onclick=()=>openPicker({title:'Choose a spouse',nameOnly:true,people:spPeople(-1),onPick:q=>{FORM.sp.push(q.id);draw()}});
     $('#spList').onchange=e=>{const x=e.target.dataset.div;if(!x)return;if(e.target.checked)FORM.div.add(x);else FORM.div.delete(x)};
@@ -821,10 +839,11 @@ function submitForm(){
   if(born!=null&&died!=null&&died<born){err('The year of death can’t be before the year of birth.');$('#fDied').focus();return}
   const spouses=[...new Set(FORM.sp)].filter(x=>BY[x]&&!FORM.div.has(x));
   const fa=FORM.fa, mo=FORM.mo;
-  const own=[fa,mo].filter(Boolean), born_=FORM.adopted?[FORM.bfa,FORM.bmo].filter(Boolean):[];
-  if(FORM.adopted&&!own.length){err('Choose the adoptive father or mother, or untick Adopted.');return}
+  const own=[fa,mo].filter(Boolean), born_=[FORM.af&&FORM.bfa,FORM.am&&FORM.bmo].filter(Boolean);
+  const adoptedBy=[FORM.af&&fa,FORM.am&&mo].filter(Boolean);
+  if((FORM.af&&!fa)||(FORM.am&&!mo)){err('Choose the adoptive parent, or untick Adopted.');return}
   const data={name,g:ed.querySelector('input[name=g]:checked').value,born,died,deceased:gone_,bio:$('#fBio').value.trim(),photo:FORM.photo,
-              parents:own,spouses,...(isAdmin()&&!FORM.ctx?.hideParents?{ex:FORM.sp.filter(x=>FORM.div.has(x)),adopted:FORM.adopted,birth:born_}:{})};
+              parents:own,spouses,...(isAdmin()&&!FORM.ctx?.hideParents?{ex:FORM.sp.filter(x=>FORM.div.has(x)),adoptedBy,birth:born_,kidAd:FORM.kidAd}:{})};
   const lp=linkProblem(data,FORM.id);if(lp){err(lp);return}
   const lone=(data.ex||[]).map(i=>BY[i]).find(o=>o&&!o.parents.length&&!o.spouses.some(x=>x!==FORM.id)&&!kids(o.id).length);
   if(lone){err(`${lone.name} has no children or other family here, so would be left unconnected. Delete them instead.`);return}
@@ -864,7 +883,13 @@ function savePerson(data,id,ctx){
     P.push(p);BY[p.id]=p;markSeenNew(p.id);   /* the admin who adds someone does not get a dot for them */
   }
   if(data.birth){if(data.birth.length)p.birth=data.birth;else delete p.birth}
-  if(data.adopted!==undefined){if(data.adopted)p.adopted=true;else delete p.adopted}
+  if(data.adoptedBy){if(data.adoptedBy.length)p.adoptedBy=data.adoptedBy;else delete p.adoptedBy}
+  if(data.kidAd)P.filter(c=>c.parents.includes(p.id)).forEach(c=>{
+    const had=(c.adoptedBy||[]).includes(p.id), now=data.kidAd.has(c.id); if(had===now)return;
+    c.adoptedBy=now?[...(c.adoptedBy||[]),p.id]:c.adoptedBy.filter(x=>x!==p.id);
+    if(!now&&c.birth)c.birth=c.birth.filter(x=>BY[x]?.g!==p.g);
+    if(!c.adoptedBy.length)delete c.adoptedBy; if(c.birth&&!c.birth.length)delete c.birth;
+  });
   // spouses are two-way
   (p.spouses||[]).filter(x=>!data.spouses.includes(x)).forEach(x=>{if(BY[x])BY[x].spouses=BY[x].spouses.filter(s=>s!==p.id)});
   data.spouses.forEach(x=>{const o=BY[x];if(o&&!o.spouses.includes(p.id))o.spouses.push(p.id)});
