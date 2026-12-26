@@ -1,7 +1,7 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-26T14:30:46.904Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-26T14:31:22.135Z",
 "people":[
-{"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":[],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
+{"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker...","photo":null},
 {"id":"p3","name":"Hanifa Banu","g":"f","born":1960,"died":null,"deceased":false,"parents":[],"spouses":["p2"],"bio":"Haneefa Bano is the daughter of Mohammad Saidullah Bhat from Damjan, who served as the village Muqdam (Head) from a young age until his death. Although she was passionate about education, she could not continue her studies beyond middle school. However, she always believed in the value of education and made it a priority to ensure her children received the educational opportunities she could not have herself. She has remained actively involved in encouraging and supporting their education.","photo":null},
 {"id":"p4","name":"Muzaffar Rasool Yetoo","g":"m","born":1980,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["mehmooda-akhter-xjag"],"bio":"","photo":null},
@@ -247,7 +247,7 @@
 {"id":"zaid-muzafar-itoo-raga","name":"Zaid Ibn Muzafar","g":"m","born":2010,"died":null,"deceased":false,"parents":["p4"],"spouses":[],"bio":"","photo":null},
 {"id":"sadia-rasool-08bk","name":"Sadia Rasool","g":"f","born":2012,"died":null,"deceased":false,"parents":["p4"],"spouses":[],"bio":"","photo":null},
 {"id":"hadia-muzafar-itoo-u595","name":"Hadia Rasool","g":"f","born":2022,"died":null,"deceased":false,"parents":["p4"],"spouses":[],"bio":"","photo":null},
-{"id":"sumaya-akhter-fx0i","name":"Sumaya Akhter","g":"f","born":1984,"died":null,"deceased":false,"parents":[],"spouses":[],"bio":"","photo":null},
+{"id":"sumaya-akhter-fx0i","name":"Sumaya Akhter","g":"f","born":1984,"died":null,"deceased":false,"parents":[],"spouses":["p1"],"bio":"","photo":null},
 {"id":"mehmooda-akhter-xjag","name":"Mehmooda Akhter","g":"f","born":1980,"died":null,"deceased":false,"parents":[],"spouses":["p4"],"bio":"","photo":null},
 {"id":"fatah-begum-vzvy","name":"Fatah Begum","g":"f","born":1937,"died":null,"deceased":true,"parents":["p116"],"spouses":[],"bio":"","photo":null},
 {"id":"qadir-itoo-5smq","name":"Ghulam Qadir Itoo","g":"m","born":1940,"died":null,"deceased":true,"parents":["p150"],"spouses":["zeba-begum-ugl4","name-not-known-zzwa","mukhti-begum-khandey-tkgn"],"bio":"","photo":null},
