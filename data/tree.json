@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-26T14:31:22.135Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-26T18:11:15.165Z",
 "people":[
 {"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker...","photo":null},
@@ -189,7 +189,7 @@
 {"id":"p196","name":"Abdul Qudoos Itoo","g":"m","born":1882,"died":null,"deceased":true,"parents":["p193"],"spouses":[],"bio":"","photo":null},
 {"id":"p197","name":"Abdul Aziz Itoo","g":"m","born":1880,"died":null,"deceased":true,"parents":["p193"],"spouses":[],"bio":"Nambardar.","photo":null},
 {"id":"p198","name":"Abdul Ahad Itoo","g":"m","born":1910,"died":null,"deceased":true,"parents":["p194"],"spouses":[],"bio":"Died young. He was a patwari.","photo":null},
-{"id":"p199","name":"Abdul Rehman Itoo","g":"m","born":1945,"died":null,"deceased":false,"parents":["p194"],"spouses":[],"bio":"Adopted by Mohi-ud-din. Born to Qadir (son of Aziz).","photo":null,"birth":["p208"]},
+{"id":"p199","name":"Abdul Rehman Itoo","g":"m","born":1945,"died":null,"deceased":false,"parents":["p194"],"spouses":[],"bio":"Adopted by Mohi-ud-din. Born to Qadir (son of Aziz).","photo":null,"birth":["p208"],"adoptedBy":["p194"]},
 {"id":"p200","name":"Wali Itoo","g":"m","born":1920,"died":null,"deceased":true,"parents":["p195"],"spouses":["p201"],"bio":"","photo":null},
 {"id":"p201","name":"Khorshi Begum","g":"f","born":null,"died":null,"deceased":false,"parents":[],"spouses":["p200"],"bio":"","photo":null},
 {"id":"p202","name":"Haseena Begum","g":"f","born":1960,"died":null,"deceased":true,"parents":["p200","p201"],"spouses":["mohd-yousuf-itoo-x4lk"],"bio":"She died young.","photo":null},
@@ -237,7 +237,7 @@
 {"id":"aafiya-738c","name":"Aafiya Yousuf","g":"f","born":1989,"died":null,"deceased":false,"parents":["p42","shameema-akhter-z9jm"],"spouses":["raja-adil-hussain-bhat-gqb1"],"bio":"","photo":null},
 {"id":"fiaz-un-nissa-btsy","name":"Faiz Un Nissa","g":"f","born":1995,"died":null,"deceased":false,"parents":["p42","shameema-akhter-z9jm"],"spouses":["dr-bhat-ubran-z2ga"],"bio":"Dr Faiz Un Nissa is a dentish from GDC Srinagar. She is married in Mattan to Dr Bhat Ubran, also a dentist.","photo":null},
 {"id":"yasir-yousif-z2qt","name":"Yasir Yousuf Yetoo","g":"m","born":1997,"died":null,"deceased":false,"parents":["p42","shameema-akhter-z9jm"],"spouses":["misba-maqbool-drv4"],"bio":"","photo":null},
-{"id":"manzoor-a-itoo-e2jy","name":"Manzoor Ahmad Itoo","g":"m","born":1979,"died":null,"deceased":false,"parents":["ab-ahad-itoo-fst7","haleema-begum-173l"],"spouses":[],"bio":"Manzoor Ahmad was born in Tonjli Dooru. He is adopted son of Abdul Ahad Itoo.","photo":null,"birth":["mohd-yousuf-lone-s1lq","sara-begum-5f83"]},
+{"id":"manzoor-a-itoo-e2jy","name":"Manzoor Ahmad Itoo","g":"m","born":1979,"died":null,"deceased":false,"parents":["ab-ahad-itoo-fst7","haleema-begum-173l"],"spouses":[],"bio":"Manzoor Ahmad was born in Tonjli Dooru. He is adopted son of Abdul Ahad Itoo.","photo":null,"birth":["mohd-yousuf-lone-s1lq","sara-begum-5f83"],"adoptedBy":["ab-ahad-itoo-fst7","haleema-begum-173l"]},
 {"id":"haleema-begum-173l","name":"Haleema Begum","g":"f","born":1952,"died":2015,"deceased":true,"parents":["p121","p138"],"spouses":["ab-ahad-itoo-fst7"],"bio":"Haleema Begum was married to her cousin Ab Ahad Itoo S/O Ami Kak.","photo":null},
 {"id":"saida-begum-4yxj","name":"Saida Begum","g":"f","born":1955,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":["abdul-gani-bhat-chey"],"bio":"Resides in Qaimoh Kulgam","photo":null},
 {"id":"mubeena-begum-4vla","name":"Mubeena Begum","g":"f","born":1959,"died":null,"deceased":false,"parents":["p121","p138"],"spouses":["manzoor-ahmad-tantrey-dlhm"],"bio":"Married in Shampora Qazigund","photo":null},
@@ -636,10 +636,11 @@
 {"id":"write-name-nsk4","name":"Write Name","g":"f","born":1986,"died":null,"deceased":false,"parents":["ab-khaliq-itoo-93n5","taja-begum-pguo"],"spouses":[],"bio":"","photo":null,"added":"2026-12-22"},
 {"id":"write-name-lavq","name":"Write Name","g":"f","born":1938,"died":null,"deceased":true,"parents":[],"spouses":["mohd-ibrahim-malik-28p2"],"bio":"Dantar","photo":null,"added":"2026-12-22"},
 {"id":"manzoor-ahmad-malik-62l3","name":"Manzoor Ahmad Malik","g":"m","born":1970,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","write-name-lavq"],"spouses":[],"bio":"","photo":null,"added":"2026-12-22"},
-{"id":"mehbooba-bano-4xkj","name":"Mehbooba Bano","g":"f","born":1956,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2"],"spouses":[],"bio":"Married in Cheki Rajawali","photo":null,"birth":["ghulam-rasool-malik-a71a","taja-begum-ah51"],"added":"2026-12-22"},
-{"id":"zooni-banu-luij","name":"Zooni Banu","g":"f","born":1960,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2"],"spouses":[],"bio":"Married in Panzath Qazigund","photo":null,"birth":["ghulam-rasool-malik-a71a","taja-begum-ah51"],"added":"2026-12-22"},
-{"id":"kulsuma-bano-868o","name":"Kulsuma Bano","g":"f","born":1964,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2"],"spouses":[],"bio":"Lelipora","photo":null,"birth":["ghulam-rasool-malik-a71a","taja-begum-ah51"],"added":"2026-12-22"},
-{"id":"bashir-ahmad-malik-pexd","name":"Bashir Ahmad Malik","g":"m","born":1964,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2"],"spouses":[],"bio":"","photo":null,"birth":["ghulam-rasool-malik-a71a","taja-begum-ah51"],"added":"2026-12-22"},
-{"id":"gul-mohammad-malik-07gk","name":"Gul Mohd Malik","g":"m","born":1968,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2"],"spouses":[],"bio":"","photo":null,"birth":["ghulam-rasool-malik-a71a"],"added":"2026-12-22"}
+{"id":"mehbooba-bano-4xkj","name":"Mehbooba Bano","g":"f","born":1956,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2"],"spouses":[],"bio":"Married in Cheki Rajawali","photo":null,"birth":["ghulam-rasool-malik-a71a","taja-begum-ah51"],"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
+{"id":"zooni-banu-luij","name":"Zooni Banu","g":"f","born":1960,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2"],"spouses":[],"bio":"Married in Panzath Qazigund","photo":null,"birth":["ghulam-rasool-malik-a71a","taja-begum-ah51"],"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
+{"id":"kulsuma-bano-868o","name":"Kulsuma Bano","g":"f","born":1964,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2"],"spouses":[],"bio":"Lelipora","photo":null,"birth":["ghulam-rasool-malik-a71a","taja-begum-ah51"],"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
+{"id":"bashir-ahmad-malik-pexd","name":"Bashir Ahmad Malik","g":"m","born":1964,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2"],"spouses":[],"bio":"","photo":null,"birth":["ghulam-rasool-malik-a71a","taja-begum-ah51"],"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
+{"id":"gul-mohammad-malik-07gk","name":"Gul Mohd Malik","g":"m","born":1968,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2"],"spouses":[],"bio":"","photo":null,"birth":["ghulam-rasool-malik-a71a"],"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
+{"id":"test-65at","name":"Test","g":"m","born":2020,"died":null,"deceased":false,"parents":["p1","sumaya-akhter-fx0i"],"spouses":[],"bio":"","photo":null,"added":"2026-12-26"}
 ]
 }
