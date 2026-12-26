@@ -279,7 +279,7 @@ function relation(a,b){
 }
 const QUIZ_KEY=MEMBER_KEY+'-quiz', QUIZ_LEN=5, QUIZ_MEMORY=300;   /* QUIZ_KEY is built from MEMBER_KEY, so dev and live stay apart */
 let qzRand=Math.random;   /* the tests swap this for a seeded generator */
-let QZ=null, qz=null;     /* QZ: facts about the tree for one round. qz: the round being played */
+let QZ=null;   /* facts about the tree for one round */
 const QZ_ERRORS=[];
 const qzInt=n=>Math.floor(qzRand()*n);
 const qzPick=a=>a.length?a[qzInt(a.length)]:null;
@@ -328,7 +328,7 @@ const QZ_WORDS=[
 ];
 const qzGrp=ks=>(QZ_WORDS.find(w=>w[0]===ks)||[])[3];
 
-/* ---- the Daily quiz asks only about the player's part of the tree; the Family quiz uses all of it ---- */
+/* ---- the Daily quiz asks only about the player's part of the tree ---- */
 const QZ_MIN=30;   /* a smaller branch is widened by going further up */
 /* one step up the family line: the father, or the mother when only her own parents are recorded (a married daughter's children) */
 function qzUp(id){
@@ -391,11 +391,19 @@ function qzNums(c,min=0){
   ok.sort((x,y)=>Math.abs(x-c)-Math.abs(y-c));
   return ok.length>=3?ok.slice(0,3):null;
 }
+/* "how are they related": the chain of links from a to b, one step per line */
+function qzHow(a,b){
+  const r=relation(a,b);if(r.path.length<3)return r.text;
+  const step=(f,t)=>{const p=BY[t];return BY[f].parents.includes(t)?kd(sexed(p,'Mol','Moj'),sexed(p,'Father','Mother')):BY[f].spouses.includes(t)?kd(sexed(p,'Khaandaar','Khaandaarin'),sexed(p,'Husband','Wife')):kd(sexed(p,'Nechuv','Koor'),sexed(p,'Son','Daughter'))};
+  return [r.text,'How they are related:','Start: '+BY[a].name,...r.path.slice(1).map((id,i)=>step(r.path[i],id)+': '+BY[id].name)].join('\n');
+}
+/* the people behind a number, with parents so that the same names can be told apart */
+const qzList=ids=>ids.map(i=>'\n• '+BY[i].name+(qzPar(BY[i])?' ('+qzPar(BY[i])+')':'')).join('');
 /* the finished question: the right answer is put in a random place */
 function qzMake(o){
   const txt=x=>typeof x==='string'||typeof x==='number'?String(x):x.name, id=x=>typeof x==='object'?x.id:null;
   const items=qzShuffle([{t:txt(o.correct),id:id(o.correct),ok:true},...o.wrong.map(w=>({t:txt(w),id:id(w),ok:false}))]);
-  return {key:o.key,type:o.type,text:o.text,ctx:o.ctx||'',who:o.who||[],list:o.list||[],options:items.map(x=>x.t),ids:items.map(x=>x.id),ans:items.findIndex(x=>x.ok),why:o.why};
+  return {key:o.key,type:o.type,text:o.text,ctx:o.ctx||'',who:o.who||[],list:o.list||[],options:items.map(x=>x.t),ids:items.map(x=>x.id),ans:items.findIndex(x=>x.ok),why:o.why+qzList(o.list||[])};
 }
 
 /* ---- questions: who is related to whom ---- */
@@ -420,7 +428,7 @@ const qzRelMake=spec=>()=>{
   const wrong=qzDistract(c.b,d=>{if(d.id===a.id||a.spouses.some(s=>d.parents.includes(s)))return true;const r=blood(a.id,d.id);return !!r&&spec.test(r,c.r)});   /* a stepchild is never offered as a wrong son or daughter */
   if(!wrong)return null;
   const text=spec.dyn?`Which of these is ${a.name}’s ${c.r.ks} (${c.r.en})?`:`Which of these is a ${spec.label} of ${a.name}?`;
-  return qzMake({key:spec.id+':'+a.id,type:spec.id,text,who:[a.id],correct:c.b,wrong,why:relation(a.id,c.b.id).text});
+  return qzMake({key:spec.id+':'+a.id,type:spec.id,text,who:[a.id],correct:c.b,wrong,why:qzHow(a.id,c.b.id)});
 };
 function qzSpouse(){
   const ok=i=>BY[i]&&QZ.uniq(BY[i]);
@@ -428,7 +436,7 @@ function qzSpouse(){
   const c=BY[qzPick(a.spouses.filter(ok))];
   const wrong=qzDistract(c,d=>d.id===a.id||a.spouses.includes(d.id));if(!wrong)return null;
   const w=a.g==='f'?'husband (Khaandaar)':'wife (Khaandaarin)', one=a.spouses.filter(i=>BY[i]).length===1;
-  return qzMake({key:'spouse:'+a.id,type:'spouse',text:one?`Who is the ${w} of ${a.name}?`:`Which of these is a ${w} of ${a.name}?`,who:[a.id],correct:c,wrong,why:relation(a.id,c.id).text});
+  return qzMake({key:'spouse:'+a.id,type:'spouse',text:one?`Who is the ${w} of ${a.name}?`:`Which of these is a ${w} of ${a.name}?`,who:[a.id],correct:c,wrong,why:qzHow(a.id,c.id)});
 }
 const qzGrand=side=>()=>{
   const a=qzPick(QZ.pool), par=a.parents.map(i=>BY[i]).find(p=>p&&p.g===(side==='pat'?'m':'f'));
@@ -436,7 +444,7 @@ const qzGrand=side=>()=>{
   if(!gf||!QZ.uniq(gf))return null;
   const wrong=qzDistract(gf,d=>{const r=d.id===a.id?null:blood(a.id,d.id);return d.id===a.id||d.id===gf.id||(!!r&&r.term==='grandfather')});if(!wrong)return null;
   return qzMake({key:'gf'+side+':'+a.id,type:'gf'+side,text:`Who is ${a.name}’s ${side==='pat'?'father’s':'mother’s'} father (Bidibab)?`,who:[a.id],correct:gf,wrong,
-    why:`${gf.name} is the father of ${par.name}, ${a.name}’s ${side==='pat'?'father':'mother'}.`});
+    why:qzHow(a.id,gf.id)});
 };
 
 /* ---- questions: Kashmiri words ---- */
@@ -446,7 +454,7 @@ function qzWhat(){
   words.sort((x,y)=>(x[3]===g0?0:1)-(y[3]===g0?0:1));
   const out=[];for(const w of words){if(qzSimilar(w[0],ks)||out.some(o=>qzSimilar(o[0],w[0])))continue;out.push(w);if(out.length===3)break}
   if(out.length<3)return null;
-  return qzMake({key:'what:'+a.id+':'+c.b.id,type:'what',text:`What is ${c.b.name} to ${a.name}?`,who:[a.id,c.b.id],correct:kd(ks,c.r.en),wrong:out.map(w=>kd(w[0],w[1])),why:relation(a.id,c.b.id).text});
+  return qzMake({key:'what:'+a.id+':'+c.b.id,type:'what',text:`What is ${c.b.name} to ${a.name}?`,who:[a.id,c.b.id],correct:kd(ks,c.r.en),wrong:out.map(w=>kd(w[0],w[1])),why:qzHow(a.id,c.b.id)});
 }
 function qzWordMeans(){
   const w=qzPick(QZ_WORDS), pool=qzShuffle(QZ_WORDS.filter(x=>x[0]!==w[0]&&!qzClash(x[1],w[1])));

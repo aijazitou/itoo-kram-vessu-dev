@@ -113,7 +113,7 @@
   </div>
 </dialog>
 <dialog id="quizDlg" aria-labelledby="qzTitle">
-  <div class="dhead"><h2 id="qzTitle">Family quiz</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dhead"><h2 id="qzTitle">Daily quiz</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody" id="qzBody"></div>
 </dialog>
 <dialog id="newsDlg" aria-labelledby="nwTitle">
@@ -156,7 +156,7 @@
       <button class="btn ghost" type="button" id="mSample" hidden>Restore the original family</button>
     </div></details>
     <button class="btn ghost" type="button" id="mRel">How are we related?</button>
-    <div class="quizpair"><button class="btn daily" type="button" id="mDaily">Daily quiz</button><button class="btn ghost" type="button" id="mQuiz">Family quiz</button></div>
+    <button class="btn daily" type="button" id="mDaily">Daily quiz</button>
     <button class="btn ghost" type="button" id="mNews" hidden>What’s new</button>
     <button class="btn ghost" type="button" id="mNewP">Recently added people</button>
     <button class="btn ghost" type="button" id="mMe">Find myself</button>
@@ -221,8 +221,8 @@ const VERSION='2.15.0'; /* shown at the bottom of the menu: change it at every r
    A note shows only once VERSION has reached its number. */
 const NEWS=[
 	{v:'2.15.0',date:'24 December 2026',all:['New Daily quiz: five questions about your part of the family, one try a day, with a new quiz at 8:00 AM India time. The top three get a cup or medal.','Only one phone can play under each name. If someone needs their name released, open Daily quiz and tap “Release a name”.']},
-	{v:'2.14.0',date:'22 December 2026',all:['The Family quiz is now shorter, with five questions. It shows the parents of the people asked about, and at the end you can see all the answers.','Children of divorced or adoptive parents are now shown correctly in the tree.','When you search, type the person’s own name. The father’s name is no longer searched.']},
-	{v:'2.13.0',date:'20 December 2026',all:['Try the new Family quiz: tap “Family quiz” on any person’s page or in the menu. It asks ten questions about the family, and you can share your score on WhatsApp.','In “How are we related?” the Kashmiri word now comes first, for example “Petir (father’s brother)”, and a new Swap button switches the two people.','The menu is shorter: there is one “Sign in”, and the admin tools are in “Manage” and “Backup”.']},
+	{v:'2.14.0',date:'22 December 2026',all:['Children of divorced or adoptive parents are now shown correctly in the tree.','When you search, type the person’s own name. The father’s name is no longer searched.']},
+	{v:'2.13.0',date:'20 December 2026',all:['In “How are we related?” the Kashmiri word now comes first, for example “Petir (father’s brother)”, and a new Swap button switches the two people.','The menu is shorter: there is one “Sign in”, and the admin tools are in “Manage” and “Backup”.']},
 	{v:'2.11.0',date:'18 December 2026',all:['You can now see who was added recently: open “Recently added people” in the menu.']},
 	{v:'2.10.0',date:'15 December 2026',all:['You no longer need to sign in to edit the tree. Open a person, tap Edit and send your change. The admin checks it before it appears.']},
 	{v:'2.9.0',date:'14 December 2026',all:['Add this site to your phone like an app: open the menu (⋮) and tap “Save as an app”. It puts a family tree icon on your home screen so you can open it easily next time, just like any other app.']},
@@ -612,7 +612,7 @@ function renderPerson(p){
     ${head('About '+esc(p.name))}
     <div class="bio">${bioHTML}</div>
     <div class="actions">
-      <div class="quizbar">${WORKER_URL?`<button class="btn daily" type="button" data-daily>Daily quiz</button>`:''}<button class="btn quiz" type="button" data-quiz><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6M12 17h.01"/></svg>Family quiz</button></div>
+      <div class="quizbar">${WORKER_URL?`<button class="btn daily" type="button" data-daily>Daily quiz</button>`:''}</div>
       <div class="sharebar"><a class="btn wa" data-share href="${esc(shareURL(p))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.6l6.6-4.1M8.7 13.4l6.6 4.1"/></svg>Share on WhatsApp</a></div>
       <div class="editbar edit-ui"><button class="btn primary" type="button" data-menu="${p.id}">Edit</button></div>
     </div>
@@ -1488,7 +1488,6 @@ async function startAdd(kind,p){
 /* ================= events ================= */
 document.addEventListener('click',e=>{
   if(e.target.id==='noteEmpty'){startEmpty();return}
-  if(e.target.closest('[data-quiz]')){openQuiz();return}
   const mn=e.target.closest('[data-menu]');
   if(mn){const p=BY[mn.dataset.menu];if(p)openEditMenu(p);return}
   const add=e.target.closest('[data-add]');
@@ -1685,13 +1684,12 @@ function relFromHash(){
 }
 addEventListener('hashchange',relFromHash);
 
-/* ================= family quiz ================= */
-/* Five questions made from the tree itself, four answers each, one right. Nothing is sent anywhere: the round is built in the browser.
-   The browser remembers the last 300 questions asked (QUIZ_MEMORY) and leaves them out of the next rounds, so questions do not come back soon. */
+/* ================= quiz questions (used by the Daily quiz Worker) ================= */
 const QUIZ_KEY=MEMBER_KEY+'-quiz', QUIZ_LEN=5, QUIZ_MEMORY=300;   /* QUIZ_KEY is built from MEMBER_KEY, so dev and live stay apart */
 const quizDlg=$id('quizDlg'), qzBody=$id('qzBody');
+quizDlg.querySelector('[data-close]').onclick=()=>quizDlg.close();
 let qzRand=Math.random;   /* the tests swap this for a seeded generator */
-let QZ=null, qz=null;     /* QZ: facts about the tree for one round. qz: the round being played */
+let QZ=null;   /* facts about the tree for one round */
 const QZ_ERRORS=[];
 const qzInt=n=>Math.floor(qzRand()*n);
 const qzPick=a=>a.length?a[qzInt(a.length)]:null;
@@ -1740,7 +1738,7 @@ const QZ_WORDS=[
 ];
 const qzGrp=ks=>(QZ_WORDS.find(w=>w[0]===ks)||[])[3];
 
-/* ---- the Daily quiz asks only about the player's part of the tree; the Family quiz uses all of it ---- */
+/* ---- the Daily quiz asks only about the player's part of the tree ---- */
 const QZ_MIN=30;   /* a smaller branch is widened by going further up */
 /* one step up the family line: the father, or the mother when only her own parents are recorded (a married daughter's children) */
 function qzUp(id){
@@ -1784,7 +1782,6 @@ function qzPrep(sec){
     rel(a){let m=memo.get(a);if(!m){m=[];for(const b of P)if(b.id!==a){const r=blood(a,b.id);if(r)m.push({b,r})}memo.set(a,m)}return m}};
 }
 const qzPar=p=>{const n=p.parents.filter(i=>BY[i]).map(i=>BY[i].name);return n.length?(n.length>1?'Parents: ':'Parent: ')+n.join(' and '):''};
-const qzWho=id=>`${BY[id].name} (${listRel(BY[id])||'parents not recorded'})`;   /* used in the results, so people with the same name can be told apart */
 
 /* three wrong people: same sex as the right one, about the same generation (span), not the right answer, and not like each other by name */
 function qzDistract(c,bad,n=3,span=1){
@@ -1806,11 +1803,19 @@ function qzNums(c,min=0){
   ok.sort((x,y)=>Math.abs(x-c)-Math.abs(y-c));
   return ok.length>=3?ok.slice(0,3):null;
 }
+/* "how are they related": the chain of links from a to b, one step per line */
+function qzHow(a,b){
+  const r=relation(a,b);if(r.path.length<3)return r.text;
+  const step=(f,t)=>{const p=BY[t];return BY[f].parents.includes(t)?kd(sexed(p,'Mol','Moj'),sexed(p,'Father','Mother')):BY[f].spouses.includes(t)?kd(sexed(p,'Khaandaar','Khaandaarin'),sexed(p,'Husband','Wife')):kd(sexed(p,'Nechuv','Koor'),sexed(p,'Son','Daughter'))};
+  return [r.text,'How they are related:','Start: '+BY[a].name,...r.path.slice(1).map((id,i)=>step(r.path[i],id)+': '+BY[id].name)].join('\n');
+}
+/* the people behind a number, with parents so that the same names can be told apart */
+const qzList=ids=>ids.map(i=>'\n• '+BY[i].name+(qzPar(BY[i])?' ('+qzPar(BY[i])+')':'')).join('');
 /* the finished question: the right answer is put in a random place */
 function qzMake(o){
   const txt=x=>typeof x==='string'||typeof x==='number'?String(x):x.name, id=x=>typeof x==='object'?x.id:null;
   const items=qzShuffle([{t:txt(o.correct),id:id(o.correct),ok:true},...o.wrong.map(w=>({t:txt(w),id:id(w),ok:false}))]);
-  return {key:o.key,type:o.type,text:o.text,ctx:o.ctx||'',who:o.who||[],list:o.list||[],options:items.map(x=>x.t),ids:items.map(x=>x.id),ans:items.findIndex(x=>x.ok),why:o.why};
+  return {key:o.key,type:o.type,text:o.text,ctx:o.ctx||'',who:o.who||[],list:o.list||[],options:items.map(x=>x.t),ids:items.map(x=>x.id),ans:items.findIndex(x=>x.ok),why:o.why+qzList(o.list||[])};
 }
 
 /* ---- questions: who is related to whom ---- */
@@ -1835,7 +1840,7 @@ const qzRelMake=spec=>()=>{
   const wrong=qzDistract(c.b,d=>{if(d.id===a.id||a.spouses.some(s=>d.parents.includes(s)))return true;const r=blood(a.id,d.id);return !!r&&spec.test(r,c.r)});   /* a stepchild is never offered as a wrong son or daughter */
   if(!wrong)return null;
   const text=spec.dyn?`Which of these is ${a.name}’s ${c.r.ks} (${c.r.en})?`:`Which of these is a ${spec.label} of ${a.name}?`;
-  return qzMake({key:spec.id+':'+a.id,type:spec.id,text,who:[a.id],correct:c.b,wrong,why:relation(a.id,c.b.id).text});
+  return qzMake({key:spec.id+':'+a.id,type:spec.id,text,who:[a.id],correct:c.b,wrong,why:qzHow(a.id,c.b.id)});
 };
 function qzSpouse(){
   const ok=i=>BY[i]&&QZ.uniq(BY[i]);
@@ -1843,7 +1848,7 @@ function qzSpouse(){
   const c=BY[qzPick(a.spouses.filter(ok))];
   const wrong=qzDistract(c,d=>d.id===a.id||a.spouses.includes(d.id));if(!wrong)return null;
   const w=a.g==='f'?'husband (Khaandaar)':'wife (Khaandaarin)', one=a.spouses.filter(i=>BY[i]).length===1;
-  return qzMake({key:'spouse:'+a.id,type:'spouse',text:one?`Who is the ${w} of ${a.name}?`:`Which of these is a ${w} of ${a.name}?`,who:[a.id],correct:c,wrong,why:relation(a.id,c.id).text});
+  return qzMake({key:'spouse:'+a.id,type:'spouse',text:one?`Who is the ${w} of ${a.name}?`:`Which of these is a ${w} of ${a.name}?`,who:[a.id],correct:c,wrong,why:qzHow(a.id,c.id)});
 }
 const qzGrand=side=>()=>{
   const a=qzPick(QZ.pool), par=a.parents.map(i=>BY[i]).find(p=>p&&p.g===(side==='pat'?'m':'f'));
@@ -1851,7 +1856,7 @@ const qzGrand=side=>()=>{
   if(!gf||!QZ.uniq(gf))return null;
   const wrong=qzDistract(gf,d=>{const r=d.id===a.id?null:blood(a.id,d.id);return d.id===a.id||d.id===gf.id||(!!r&&r.term==='grandfather')});if(!wrong)return null;
   return qzMake({key:'gf'+side+':'+a.id,type:'gf'+side,text:`Who is ${a.name}’s ${side==='pat'?'father’s':'mother’s'} father (Bidibab)?`,who:[a.id],correct:gf,wrong,
-    why:`${gf.name} is the father of ${par.name}, ${a.name}’s ${side==='pat'?'father':'mother'}.`});
+    why:qzHow(a.id,gf.id)});
 };
 
 /* ---- questions: Kashmiri words ---- */
@@ -1861,7 +1866,7 @@ function qzWhat(){
   words.sort((x,y)=>(x[3]===g0?0:1)-(y[3]===g0?0:1));
   const out=[];for(const w of words){if(qzSimilar(w[0],ks)||out.some(o=>qzSimilar(o[0],w[0])))continue;out.push(w);if(out.length===3)break}
   if(out.length<3)return null;
-  return qzMake({key:'what:'+a.id+':'+c.b.id,type:'what',text:`What is ${c.b.name} to ${a.name}?`,who:[a.id,c.b.id],correct:kd(ks,c.r.en),wrong:out.map(w=>kd(w[0],w[1])),why:relation(a.id,c.b.id).text});
+  return qzMake({key:'what:'+a.id+':'+c.b.id,type:'what',text:`What is ${c.b.name} to ${a.name}?`,who:[a.id,c.b.id],correct:kd(ks,c.r.en),wrong:out.map(w=>kd(w[0],w[1])),why:qzHow(a.id,c.b.id)});
 }
 function qzWordMeans(){
   const w=qzPick(QZ_WORDS), pool=qzShuffle(QZ_WORDS.filter(x=>x[0]!==w[0]&&!qzClash(x[1],w[1])));
@@ -1960,8 +1965,6 @@ function qzLoad(){
   let s={};try{s=JSON.parse(localStorage.getItem(QUIZ_KEY)||'{}')||{}}catch(e){}
   return {seen:Array.isArray(s.seen)?s.seen.filter(k=>typeof k==='string').slice(-QUIZ_MEMORY):[],streak:+s.streak||0,last:/^\d{4}-\d{2}-\d{2}$/.test(s.last||'')?s.last:'',best5:+s.best5||0,rounds:+s.rounds||0};
 }
-const qzSave=s=>{try{localStorage.setItem(QUIZ_KEY,JSON.stringify(s))}catch(e){}};
-const qzStreakNow=s=>s.last&&dayNum(todayISO())-dayNum(s.last)<=1?s.streak:0;   /* a day missed ends the streak */
 /* Five questions. First choice: none of the last 300 asked, one of each type at first, a varied mix, nobody twice in one round.
    If the tree is too small for that, the rules are relaxed step by step so a round is still made. */
 function qzBuild(have=[],upto=QUIZ_LEN,pid=''){   /* the Daily quiz Worker makes one question per request, passing in the ones made so far */
@@ -1987,72 +1990,6 @@ function qzBuild(have=[],upto=QUIZ_LEN,pid=''){   /* the Daily quiz Worker makes
 }
 
 /* ---- the window ---- */
-function qzStartScreen(){
-  qz=null;const s=qzLoad(), st=qzStreakNow(s);
-  qzBody.innerHTML=`<p class="qz-lead">${QUIZ_LEN} questions about the family. Each has four answers and only one is right.</p>`
-    +(st?`<p class="qz-chip">Streak: ${st} ${st===1?'day':'days'} in a row</p>`:'')
-    +(s.rounds?`<p class="qz-chip">Best score: ${s.best5} out of ${QUIZ_LEN}</p>`:'')
-    +`<button class="btn primary wide" type="button" id="qzGo">Start the quiz</button>`;
-}
-function qzBegin(){
-  const qs=qzBuild();
-  if(qs.length<3){qzBody.innerHTML='<p class="linknote">There are not enough people with family links in the tree yet for a quiz. Try again when more people have been added.</p>';return}
-  qz={qs,i:0,score:0,pick:[],answered:false};qzShow();
-}
-function qzShow(){
-  const q=qz.qs[qz.i];qz.answered=false;
-  const s=qzLoad();s.seen=[...s.seen.filter(k=>k!==q.key),q.key].slice(-QUIZ_MEMORY);qzSave(s);   /* remembered as soon as it is shown */
-  qzBody.innerHTML=`<p class="qz-step">Question ${qz.i+1} of ${qz.qs.length}</p><h3 class="qz-q" id="qzQ" tabindex="-1">${esc(q.text)}</h3>`
-    +(q.ctx?`<p class="qz-ctx">${esc(q.ctx)}</p>`:'')
-    +`<div class="qz-opts" role="group" aria-labelledby="qzQ">${q.options.map((o,i)=>`<button class="qz-opt" type="button" data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}${q.sub&&q.sub[i]?`<small>${esc(q.sub[i])}</small>`:''}</span></button>`).join('')}</div><div id="qzFb" aria-live="polite"></div>`;
-  qzBody.scrollTop=0;
-}
-function qzAnswer(i){
-  if(!qz||qz.answered)return;qz.answered=true;
-  const q=qz.qs[qz.i], ok=i===q.ans, last=qz.i===qz.qs.length-1;
-  qz.pick[qz.i]=i;if(ok)qz.score++;
-  qzBody.querySelectorAll('.qz-opt').forEach((b,j)=>{b.disabled=true;if(j===q.ans){b.classList.add('ok');b.firstChild.textContent='✓'}else if(j===i){b.classList.add('bad');b.firstChild.textContent='✗'}});
-  $id('qzFb').innerHTML=`<p class="rel-ans"><b>${ok?'Right.':'Not quite. The answer is '+'ABCD'[q.ans]+'.'}</b> ${esc(q.why)}</p><button class="btn primary wide" type="button" id="qzNext">${last?'See my score':'Next question'}</button>`;
-  $id('qzNext').focus();
-}
-function qzEnd(){
-  const n=qz.qs.length, sc=qz.score, s=qzLoad(), t=todayISO();
-  if(s.last!==t){s.streak=s.last&&dayNum(t)-dayNum(s.last)===1?s.streak+1:1;s.last=t}
-  s.rounds++;s.best5=Math.max(s.best5,sc);qzSave(s);
-  const st=qzStreakNow(s), link=location.origin+location.pathname;
-  const msg=sc>=n*.9?'You know the family very well.':sc>=n*.6?'Well done.':sc>=n*.3?'A good start. Play again to learn more.':'Every round teaches something. Play again.';
-  const res=qz.qs.map((q,i)=>{
-    const who=k=>q.ids[k]?qzWho(q.ids[k]):q.options[k], ok=qz.pick[i]===q.ans;
-    return {ok,q:q.text,ctx:q.ctx,ans:who(q.ans),mine:ok?'':who(qz.pick[i]),why:q.why,list:q.list.map(qzWho)};
-  });
-  const share=`I scored ${sc} out of ${n} in the Qom-i-ITOO Vessu family quiz. Can you beat me?\n${link}`;
-  const results=`<h3 class="qz-h">Answers</h3><ol class="qz-res">${res.map(r=>`<li class="${r.ok?'ok':'bad'}"><p>${esc(r.q)}</p>`
-    +(r.ctx?`<p class="qz-ctx">${esc(r.ctx)}</p>`:'')+`<b>${r.ok?'✓':'✗'} ${esc(r.ans)}</b>`
-    +(r.ok?'':`<p>You chose: ${esc(r.mine)}</p>`)+`<p>${esc(r.why)}</p>`
-    +(r.list.length?`<ul>${r.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')+'</li>').join('')}</ol>`;
-  qzBody.innerHTML=`<p class="qz-score">${sc}<small>out of ${n}</small></p><p class="qz-lead">${msg}</p>`
-    +(st?`<p class="qz-chip">Streak: ${st} ${st===1?'day':'days'} in a row</p>`:'')
-    +`<p class="qz-chip">Best score: ${s.best5} out of ${QUIZ_LEN}</p>`
-    +`<a class="btn wa" target="_blank" rel="noopener" href="${esc('https://wa.me/?text='+encodeURIComponent(share))}">Share score on WhatsApp</a>`
-    +`<button class="btn primary wide" type="button" id="qzAgain">Play again</button>`+results;
-  qz=null;qzBody.scrollTop=0;
-}
-qzBody.onclick=e=>{
-  const o=e.target.closest('.qz-opt');
-  if(o)return qzAnswer(+o.dataset.i);
-  if(e.target.closest('#qzGo,#qzAgain'))return qzBegin();
-  if(e.target.closest('#qzNext')){if(qz.i<qz.qs.length-1){qz.i++;qzShow();$id('qzQ').focus()}else qzEnd()}
-};
-quizDlg.addEventListener('keydown',e=>{   /* A to D or 1 to 4 pick an answer on a laptop */
-  if(!qz||qz.answered||e.ctrlKey||e.metaKey||e.altKey)return;
-  const i='abcd'.indexOf(e.key.toLowerCase()), j='1234'.indexOf(e.key), k=i>=0?i:j;
-  if(k>=0&&k<qz.qs[qz.i].options.length)qzAnswer(k);
-});
-quizDlg.querySelector('[data-close]').onclick=()=>quizDlg.close();
-quizDlg.addEventListener('close',()=>{qz=null});
-function openQuiz(){menu.close();dq=null;$id('qzTitle').textContent='Family quiz';qzStartScreen();quizDlg.showModal()}   /* from the menu and from the Family quiz button on the person page */
-$id('mQuiz').onclick=openQuiz;
-
 /* ---- Daily quiz: the Worker picks, times and marks it ---- */
 const DQ_KEY=MEMBER_KEY+'-daily';
 let dq=null;   /* {key, round} while the daily quiz window is in use */
@@ -2119,7 +2056,7 @@ async function dqAct(a,b){
   }
 }
 function openDaily(){
-  menu.close();qz=null;dq={};$id('qzTitle').textContent='Daily quiz';quizDlg.showModal();
+  menu.close();dq={};$id('qzTitle').textContent='Daily quiz';quizDlg.showModal();
   dqHome().catch(e=>dqSay(e.message,dqBtn('home','Try again')));
 }
 qzBody.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(b&&dq)dqAct(b.dataset.dq,b).catch(x=>dqSay(x.message,dqBtn('home','Back')))});

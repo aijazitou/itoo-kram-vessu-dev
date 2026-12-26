@@ -4,6 +4,9 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Changed: menu items alternate between two soft tints; Daily quiz is no longer solid.
+- Changed: "Divorced" is now a checkbox under each spouse (no more "Undo").
+- New: "Adopted" checkbox in Edit (admin only), also for children whose birth parents are not in the tree.
 - Removed: the Family quiz (menu, person page and window).
 - Changed: menu items are coloured; the Daily quiz button is full width.
 - Changed: Daily quiz answers now show how people are related, and name the people behind a number. Rebuild and redeploy the Worker.
