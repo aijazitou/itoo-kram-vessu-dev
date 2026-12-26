@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-26T20:26:57.181Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-26T20:27:13.105Z",
 "people":[
 {"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker...","photo":null},
@@ -639,7 +639,7 @@
 {"id":"mehbooba-bano-4xkj","name":"Mehbooba Bano","g":"f","born":1956,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"Married in Cheki Rajawali","photo":null,"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
 {"id":"zooni-banu-luij","name":"Zooni Banu","g":"f","born":1960,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"Married in Panzath Qazigund","photo":null,"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
 {"id":"kulsuma-bano-868o","name":"Kulsuma Bano","g":"f","born":1964,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"Lelipora","photo":null,"birth":["taja-begum-ah51"],"added":"2026-12-22"},
-{"id":"bashir-ahmad-malik-pexd","name":"Bashir Ahmad Malik","g":"m","born":1964,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"","photo":null,"birth":["taja-begum-ah51"],"added":"2026-12-22"},
+{"id":"bashir-ahmad-malik-pexd","name":"Bashir Ahmad Malik","g":"m","born":1964,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"","photo":null,"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
 {"id":"gul-mohammad-malik-07gk","name":"Gul Mohd Malik","g":"m","born":1968,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"","photo":null,"added":"2026-12-22"}
 ]
 }
