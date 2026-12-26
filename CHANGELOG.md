@@ -4,14 +4,17 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
-- Changed: links can't be removed if that would leave someone unconnected, or if the couple have children. People with children can't be deleted until the children are.
-- Changed: menu items alternate between two soft tints; Daily quiz is no longer solid.
+## v2.16.0: Safer links, adoption and divorce (26 December 2026)
+
+- New: "Adopted" checkbox in Edit (admin only), also for children whose birth parents are not in the tree. Father and Mother are then labelled "Adoptive father" and "Adoptive mother"; birth parents are optional.
 - Changed: "Divorced" is now a checkbox under each spouse (no more "Undo").
-- New: "Adopted" checkbox in Edit (admin only), also for children whose birth parents are not in the tree.
+- Changed: a link can't be removed if anyone would lose their connection to Mugi Itoo. Nobody who has parents can be left with none. Couples with children can't be unlinked (divorce is still allowed).
+- Changed: a person with children can't be deleted until the children are, and a delete can't leave anyone unconnected.
 - Removed: the Family quiz (menu, person page and window).
-- Changed: menu items are coloured; the Daily quiz button is full width.
-- Changed: Daily quiz answers now show how people are related, and name the people behind a number. Rebuild and redeploy the Worker.
-- Changed: in the Daily quiz, today's list of players (Top 10 and "See all players") is shown only after you have played. Yesterday's winner is still shown before. Worker unchanged.
+- Changed: menu items alternate between two soft tints, and the Daily quiz button on a person's page is full width.
+- Changed: Daily quiz answers now show how people are related, and name the people behind a number.
+- Changed: in the Daily quiz, today's list of players (Top 10 and "See all players") is shown only after you have played. Yesterday's winner is still shown before.
+- Worker: rebuild with `tools/build_worker.py` and redeploy.
 
 ## v2.15.0: Daily quiz (24 December 2026)
 

@@ -11,16 +11,12 @@ To start a new chat, upload `CONTEXT.md`, `PROJECT_RULES.md` and `tree.html`. Ad
 
 Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL lines. One change per chat.
 
-## Current state (22 December 2026)
+## Current state (26 December 2026)
 
-- Release: `v2.14.0` (shorter quiz, adoption, divorce, own-name search). Worker unchanged. Nothing else is unreleased.
-- Still to do: run `run_all.py` with the real `data/tree.json` (`t_quiz.py` was changed and has not passed a full run), and check on real phones.
+- Release: `v2.16.0` (Adopted and Divorced checkboxes, safer unlink and delete, Family quiz removed). Nothing else is unreleased.
+- Before publishing: run `build_worker.py`, redeploy the Worker, run `run_all.py` with the real `data/tree.json`. Update or remove the Family quiz tests (`t_quiz.py`) and tests that expect the old Divorced button, delete rules or solid Daily quiz menu colour.
+- After publishing: check on real phones, then tick Adopted for adopted children already in the tree.
 - Open the data file for current counts. Many people still have no year of birth.
-
-- Unreleased: Family quiz removed, coloured menu, fuller quiz answers. Run `build_worker.py`, redeploy the dev Worker, update or remove the Family quiz tests (`t_quiz.py`).
-- Unreleased: the Daily quiz list of players shows only after playing (`tree.html` only). Run `run_all.py` and check on a phone.
-- Unreleased: menu tints, Divorced checkbox, Adopted checkbox (`tree.html` only). Run `run_all.py`; tests that use the old "Divorced" button or adoptive fields need updating. Then tick Adopted for adopted children already in the tree.
-- Unreleased: stricter unlink and delete rules. Delete tests that expect the old behaviour need updating.
 
 ## To do
 

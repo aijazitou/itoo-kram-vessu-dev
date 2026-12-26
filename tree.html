@@ -223,11 +223,12 @@ let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
 let adminKey='';try{adminKey=localStorage.getItem(KEY_KEY)||''}catch(e){}
 let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
 const isAdmin=()=>!!token;
-const VERSION='2.15.0'; /* shown at the bottom of the menu: change it at every release */
+const VERSION='2.16.0'; /* shown at the bottom of the menu: change it at every release */
 
 /* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
    A note shows only once VERSION has reached its number. */
 const NEWS=[
+	{v:'2.16.0',date:'26 December 2026',all:['In Edit, “Divorced” and “Adopted” are now tick boxes. Tick “Adopted” also for a child from outside the family.','A link or person can’t be removed if that would leave someone unconnected. Couples with children stay linked; delete the children first.','The Family quiz has been removed. Daily quiz answers now show more about how people are related.']},
 	{v:'2.15.0',date:'24 December 2026',all:['New Daily quiz: five questions about your part of the family, one try a day, with a new quiz at 8:00 AM India time. The top three get a cup or medal.','Only one phone can play under each name. If someone needs their name released, open Daily quiz and tap “Release a name”.']},
 	{v:'2.14.0',date:'22 December 2026',all:['Children of divorced or adoptive parents are now shown correctly in the tree.','When you search, type the person’s own name. The father’s name is no longer searched.']},
 	{v:'2.13.0',date:'20 December 2026',all:['In “How are we related?” the Kashmiri word now comes first, for example “Petir (father’s brother)”, and a new Swap button switches the two people.','The menu is shorter: there is one “Sign in”, and the admin tools are in “Manage” and “Backup”.']},
