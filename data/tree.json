@@ -1,5 +1,5 @@
 {
-"app":"itoo-family-tree","version":1,"updated":"2026-12-26T20:28:08.616Z",
+"app":"itoo-family-tree","version":1,"updated":"2026-12-26T20:29:19.747Z",
 "people":[
 {"id":"p1","name":"Aijaz Ahmad Itoo","g":"m","born":1982,"died":null,"deceased":false,"parents":["p2","p3"],"spouses":["sumaya-akhter-fx0i"],"bio":"Aijaz Ahmad Itoo is a Networking Engineer and currently lives in Brest France with his spouse and daughter.","photo":null},
 {"id":"p2","name":"Ghulam Rasool Itoo","g":"m","born":1955,"died":null,"deceased":false,"parents":["p10","p11"],"spouses":["p3"],"bio":"An active social worker...","photo":null},
@@ -636,7 +636,7 @@
 {"id":"write-name-nsk4","name":"Write Name","g":"f","born":1986,"died":null,"deceased":false,"parents":["ab-khaliq-itoo-93n5","taja-begum-pguo"],"spouses":[],"bio":"","photo":null,"added":"2026-12-22"},
 {"id":"write-name-lavq","name":"Write Name","g":"f","born":1938,"died":null,"deceased":true,"parents":[],"spouses":["mohd-ibrahim-malik-28p2"],"bio":"Dantar","photo":null,"added":"2026-12-22"},
 {"id":"manzoor-ahmad-malik-62l3","name":"Manzoor Ahmad Malik","g":"m","born":1970,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","write-name-lavq"],"spouses":[],"bio":"","photo":null,"added":"2026-12-22"},
-{"id":"mehbooba-bano-4xkj","name":"Mehbooba Bano","g":"f","born":1956,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"Married in Cheki Rajawali","photo":null,"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
+{"id":"mehbooba-bano-4xkj","name":"Mehbooba Bano","g":"f","born":1956,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"Married in Cheki Rajawali","photo":null,"birth":["ghulam-rasool-malik-a71a"],"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
 {"id":"zooni-banu-luij","name":"Zooni Banu","g":"f","born":1960,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"Married in Panzath Qazigund","photo":null,"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
 {"id":"kulsuma-bano-868o","name":"Kulsuma Bano","g":"f","born":1964,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"Lelipora","photo":null,"birth":["ghulam-rasool-malik-a71a"],"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
 {"id":"bashir-ahmad-malik-pexd","name":"Bashir Ahmad Malik","g":"m","born":1964,"died":null,"deceased":false,"parents":["mohd-ibrahim-malik-28p2","taja-begum-ah51"],"spouses":[],"bio":"","photo":null,"adoptedBy":["mohd-ibrahim-malik-28p2"],"added":"2026-12-22"},
