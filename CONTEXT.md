@@ -13,9 +13,9 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 
 ## Current state (26 December 2026)
 
-- Release: `v2.16.0` (Adopted and Divorced checkboxes, safer unlink and delete, Family quiz removed). Nothing else is unreleased.
+- Release: `v2.16.0`. Unreleased: adoption per parent (see `CHANGELOG.md`). Its checks still need to be added to the tests.
 - Before publishing: run `build_worker.py`, redeploy the Worker, run `run_all.py` with the real `data/tree.json`. Update or remove the Family quiz tests (`t_quiz.py`) and tests that expect the old Divorced button, delete rules or solid Daily quiz menu colour.
-- After publishing: check on real phones, then tick Adopted for adopted children already in the tree.
+- After publishing: check on real phones, then tick adoption for adopted children already in the tree.
 - Open the data file for current counts. Many people still have no year of birth.
 
 ## To do

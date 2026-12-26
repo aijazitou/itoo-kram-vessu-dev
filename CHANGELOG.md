@@ -4,6 +4,12 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Adoption is recorded for each parent. A parent's Edit window lists their children with a tick for those adopted.
+- Adopted brothers and sisters with the same parents and birth parents are shown together.
+- Older adoption entries are converted on load.
+
+## Unreleased
+
 ## v2.16.0: Safer links, adoption and divorce (26 December 2026)
 
 - New: "Adopted" checkbox in Edit (admin only), also for children whose birth parents are not in the tree. Father and Mother are then labelled "Adoptive father" and "Adoptive mother"; birth parents are optional.

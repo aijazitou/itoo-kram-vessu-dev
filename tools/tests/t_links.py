@@ -54,9 +54,9 @@ with sync_playwright() as pw:
     edit(p,'old1');p.fill('#fBio','Added later');save(p)
     ck('an old entry that already breaks the age rule can still be edited for other fields',len(w.puts)==3 and pe(w,'old1')['bio']=='Added later',err(p))
     edit(p,'sis');p.click('#fFaX');p.click('#fMoX');save(p)
-    ck('removing every link from a person with no spouse or children is refused','son or daughter' in err(p) and len(w.puts)==3 and pe(w,'sis')['parents']==['p109','gm'],err(p));p.click('#editor [data-close]')
+    ck('removing every link from a person with no spouse or children is refused','left without parents' in err(p) and len(w.puts)==3 and pe(w,'sis')['parents']==['p109','gm'],err(p));p.click('#editor [data-close]')
     edit(p,'bach');p.click('#fFaX');p.click('#fMoX');save(p)
-    ck('removing parents is allowed when the person has a child',len(w.puts)==4 and pe(w,'bach')['parents']==[])
+    ck('removing parents is refused even when the person has a child','left without parents' in err(p) and len(w.puts)==3 and pe(w,'bach')['parents']==['p109','gm'],err(p));p.click('#editor [data-close]')
     ck('Edit form: no console errors',not errs(p),errs(p));ctx.close()
     # ---------- the rule checks, called directly ----------
     w=fx_world();ctx,p=fx_page(b,w,admin=True);cp=lambda a,b_:p.evaluate("([a,b])=>checkParents(a,b)",[a,b_]);cs=lambda a,b_:p.evaluate("([a,b])=>checkSpouse(a,b)",[a,b_])
@@ -114,10 +114,13 @@ with sync_playwright() as pw:
     ck('delete the child first: confirmation says it can\u2019t be undone, one commit, child gone','cannot be undone' in msgs[-1] and len(w.puts)==1 and 'dau' not in [v['id'] for v in w.data['people']],msgs[-1] if msgs else '')
     edit(p,'bach');p.click('#del');p.wait_for_timeout(1500)
     ck('then the parent can be deleted: second commit',len(w.puts)==2 and 'bach' not in [v['id'] for v in w.data['people']])
-    edit(p,'mum');p.click('#del');p.wait_for_timeout(1500);ids={v['id'] for v in w.data['people']}
-    ck('delete a mother whose child has another parent: allowed, one commit, child stays with the father',len(w.puts)==3 and pe(w,'kidm')['parents']==['dad'])
+    edit(p,'mum');p.click('#del');p.wait_for_timeout(600)
+    ck('delete of a mother is refused even when the child has another parent, nothing committed',len(w.puts)==2 and 'Kidm Itoo' in msgs[-1] and 'mum' in w.people() and sorted(pe(w,'kidm')['parents'])==['dad','mum'] and sp(w,'dad')==['mum','mum2'],msgs[-1])
+    p.click('#editor [data-close]')
+    edit(p,'wife1');p.click('#del');p.wait_for_timeout(1500);ids=set(w.people())
+    ck('delete a wife with no children: allowed, one commit',len(w.puts)==3 and 'wife1' not in ids)
     ck('no broken links anywhere after deletes',all(x in ids for v in w.data['people'] for x in v['parents']+v['spouses']))
-    ck('the deleted wife is gone from her husband',sp(w,'dad')==['mum2']);ctx.close()
+    ck('the deleted wife is gone from her husband',sp(w,'single')==[]);ctx.close()
     # ---------- backup ----------
     w=fx_world();ctx,p=fx_page(b,w,admin=True);p.click('#menuBtn')
     open_group(p,'gBackup')
