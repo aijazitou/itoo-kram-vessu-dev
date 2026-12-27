@@ -78,20 +78,11 @@
 <dialog id="adminDlg" aria-labelledby="adTitle"><form novalidate>
   <div class="dhead"><h2 id="adTitle">Admin sign-in</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody">
-    <p class="linknote">Sign in with the Google account the owner added.</p>
+    <p class="linknote">For the owner and admins of this tree. You stay signed in for 30 days.</p>
     <div id="gBtn"></div>
     <p class="err" id="adErr" role="alert"></p>
   </div>
   <div class="dfoot"><button class="btn ghost" type="button" data-close>Cancel</button></div>
-</form></dialog>
-<dialog id="ownDlg" aria-labelledby="owTitle"><form novalidate>
-  <div class="dhead"><h2 id="owTitle">Admins</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
-  <div class="dbody">
-    <div class="fld"><label for="owEmail">Google email of the new admin</label><input id="owEmail" type="email" autocomplete="off"></div>
-    <button class="btn primary" type="submit">Add admin</button>
-    <p class="err" id="owErr" role="alert"></p>
-    <div id="owList"></div>
-  </div>
 </form></dialog>
 <dialog id="memberDlg" aria-labelledby="mbTitle"><form novalidate>
   <div class="dhead"><h2 id="mbTitle">Member sign-in</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
@@ -153,7 +144,7 @@
     <details class="mgroup" id="gManage" hidden><summary class="btn ghost">Manage</summary><div class="mgbody">
       <button class="btn ghost" type="button" id="mHistory" hidden>Approved suggestions</button>
       <button class="btn ghost" type="button" id="mCodes" hidden>Member codes</button>
-      <button class="btn ghost" type="button" id="mAdmins" hidden>Admins</button>
+      <button class="btn ghost" type="button" id="mAdmins" hidden>Manage admins</button>
     </div></details>
     <details class="mgroup" id="gBackup" hidden><summary class="btn ghost">Backup</summary><div class="mgbody">
       <button class="btn ghost admin-only" type="button" id="mExport">Download a backup file</button>
@@ -171,7 +162,7 @@
     <button class="btn ghost" type="button" id="mMemberOut" hidden>Sign out</button>
     <button class="btn ghost" type="button" id="mAdminOut" hidden>Sign out of admin</button>
     <a class="btn ghost" href="index.html">About this site</a>
-    <p class="admin-only">You are signed in as admin. Every change you save is saved to the family tree.</p>
+    <p class="admin-only">You are signed in as admin. Every change you save is added to the family tree and shows for everyone at once.</p>
     <p class="visitor-only" id="visNote"></p>
     <p class="version" id="verNote"></p>
   </div>
@@ -223,17 +214,19 @@ function cleanLinks(){ // drop links that point to missing people
 }
 
 /* ================= data lives in the repository: data/tree.json =================
-   Everyone reads the published file. Only the admin (who has pasted a GitHub access token
+   Everyone reads the published file. Only the admin (who has signed in with Google
    into this browser) can save: each save becomes a commit that updates data/tree.json. */
 const REPO={owner:'aijazitou',repo:'itoo-kram-vessu-dev',branch:'main',path:'data/tree.json'};
 const API=`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.path}`;
 const TOKEN_KEY='itoo-dev-admin-token', OLD_KEY='itoo-family-tree-v2', KEY_KEY='itoo-dev-admin-key', MEMBER_KEY='itoo-dev-member';
 /* Address of the suggestions Worker on Cloudflare (see worker/SETUP.md). Leave empty to switch suggestions off. */
 const WORKER_URL='https://itoo-suggestions-dev.nvr4getmi.workers.dev/';
-let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
-let adminKey='';try{adminKey=localStorage.getItem(KEY_KEY)||''}catch(e){}
+const CLIENT_ID='396629349659-csbvj1b1o4dlmojj0u4c252jo0gogdcr.apps.googleusercontent.com';
+let sess=null;try{const s=JSON.parse(localStorage.getItem(TOKEN_KEY)||'null');if(s&&s.s)sess=s}catch(e){}
+try{localStorage.removeItem(KEY_KEY);if(!sess)localStorage.removeItem(TOKEN_KEY)}catch(e){}    /* forget the old GitHub token and key */
 let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
-const isAdmin=()=>!!token;
+const isAdmin=()=>!!sess;
+const isOwner=()=>!!sess&&sess.role==='owner';
 const VERSION='2.16.0'; /* shown at the bottom of the menu: change it at every release */
 
 /* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
@@ -275,11 +268,11 @@ const syncAdminUI=()=>{
   q('mNews').hidden=!isAdmin();q('gManage').hidden=!(on&&isAdmin());q('gBackup').hidden=!isAdmin();
   const gn=isGuest()&&on?savedGuest():'';q('mGuestName').hidden=!gn;q('mGuestName').textContent=gn?`Change my name (${gn})`:'Change my name';
   q('mMemberOut').hidden=!(on&&member&&!isAdmin());
-  q('mReview').hidden=!(on&&isAdmin()&&adminKey);
-  q('mCodes').hidden=!(on&&isAdmin()&&adminKey);
+  q('mReview').hidden=!(on&&isAdmin());
+  q('mCodes').hidden=!(on&&isAdmin());
   q('mMine').hidden=q('mMemberOut').hidden;
   q('mHistory').hidden=q('mReview').hidden;
-  q('mAdmins').hidden=!(isAdmin()&&role==='owner');q('mImport').style.display=role==='owner'?'':'none';
+  q('mAdmins').hidden=!(on&&isOwner());q('mImport').hidden=!isOwner();
   const mp=myId()?BY[myId()]:null;q('mMe').textContent=mp?`Find myself (${mp.name})`:'Find myself';
   newsBadge();newPeopleBadge();
   q('visNote').textContent=member
@@ -312,10 +305,10 @@ async function api(path,{method='POST',body,admin=false}={}){
   if(!WORKER_URL) throw new Error('Suggestions are not switched on yet.');
   let r;
   try{
-    r=await fetch(WORKER_URL.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json',...(admin?{Authorization:'Bearer '+adminKey}:{})},body:method==='GET'?undefined:JSON.stringify(body||{})});
+    r=await fetch(WORKER_URL.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json',...(admin?{Authorization:'Bearer '+(sess?sess.s:'')}:{})},body:method==='GET'?undefined:JSON.stringify(body||{})});
   }catch(e){throw new Error('Could not reach the suggestions service. Check your connection and try again.')}
   let j={};try{j=await r.json()}catch(e){}
-  if(r.status===401&&admin&&token){clearSession();syncAdminUI();toast('Your sign-in has ended. Please sign in again.')}
+  if(admin&&r.status===401&&sess){setSess(null);syncAdminUI();toast('Please sign in again.')}
   if(!r.ok){const er=new Error(j.error||'Something went wrong ('+r.status+').');er.status=r.status;throw er}
   return j;
 }
@@ -348,13 +341,17 @@ function mergeLists(base,mine,remote,preferMine){
 /* ---- photos are kept as files in photos/; the data holds only the path ---- */
 const SHOWN=new Map();   /* path -> picture just uploaded, shown until the site has rebuilt */
 const RAW=`https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/`;
-function photoRetry(img){img.onerror=null;const s=img.getAttribute('src');if(s.startsWith('photos/'))img.src=RAW+s}
-/* stores every photo still held inside the data in the database; returns '' or the error */
+function photoRetry(img){img.onerror=null;img.src=RAW+img.getAttribute('src')}
+function photoPath(p){
+  let h=2166136261;for(let i=0;i<p.photo.length;i++)h=Math.imul(h^p.photo.charCodeAt(i),16777619);
+  return `photos/${String(p.id).replace(/[^A-Za-z0-9-]/g,'')}-${(h>>>0).toString(16)}.jpg`;
+}
+/* uploads every photo still held inside the data; returns '' or the error */
 async function uploadPhotos(list,done){
   for(const p of list){
     if(!p.photo||!p.photo.startsWith('data:')||done.has(p.photo))continue;
-    let j;try{j=await api('/admin/photo',{admin:true,body:{data:p.photo}})}catch(e){return 'photo '+(e.status||'')}
-    const path=WORKER_URL.replace(/\/$/,'')+'/photo/'+j.name;
+    const name=photoPath(p).slice(7), path=WORKER_URL.replace(/\/$/,'')+'/photo/'+name;
+    try{await api('/admin/photo',{admin:true,body:{name,data:p.photo.slice(p.photo.indexOf(',')+1)}})}catch(e){return 'photo '+(e.status||'')}
     done.set(p.photo,path);SHOWN.set(path,p.photo);
   }
   return '';
@@ -386,7 +383,7 @@ async function commit(){
       throw new Error('This save would remove more than half of the people in the family tree, so it was stopped. Nothing was saved. Reload the page and check.');
     }
     const done=new Map(), failed=await uploadPhotos(out,done);
-    if(failed){lastErr=failed;break}
+    if(failed){lastErr=failed;if(failed==='photo 409')continue;break}
     const swap=p=>done.has(p.photo)?{...p,photo:done.get(p.photo)}:p;
     out=out.map(swap);
     try{
@@ -408,7 +405,7 @@ async function commit(){
     }
   }
   dirty=true;
-  throw new Error(/ 401| 403/.test(lastErr)?'The save was refused. Please sign in again.':'Could not save ('+lastErr+'). Your change is shown here but is not saved yet. Make any change again to retry.');
+  throw new Error(/ 401| 403/.test(lastErr)?'The save was refused. Open Sign in and sign in again.':'Could not save ('+lastErr+'). Your change is shown here but is not saved yet. Make any change again to retry.');
   }finally{saving=false}
 }
 /* an admin page that was left open gets the newest tree when it is used again, if nothing is waiting to be saved */
@@ -435,7 +432,6 @@ addEventListener('beforeunload',e=>{ if(dirty){e.preventDefault();e.returnValue=
 async function boot(){
   syncAdminUI();
   document.getElementById('list').innerHTML='<p class="empty">Loading the family tree…</p>';
-  await checkSession();
   try{await loadData()}
   catch(e){
     document.getElementById('list').innerHTML='<div class="empty"><b>The family tree could not load</b>Check your internet connection and reload. Open the site from its web address; it can’t load when opened as a file.</div>';
@@ -939,28 +935,24 @@ const menu=document.getElementById('menu');
 function replaceAll(list,sample){if(!isAdmin())return;P=list.map(norm);reindex();cleanLinks();isSample=sample;persist();location.hash='#/';route()}
 document.getElementById('menuBtn').onclick=()=>menu.showModal();
 menu.querySelector('[data-close]').onclick=()=>menu.close();
-const asData=async url=>{
-  const r=await fetch(url);if(!r.ok)throw 0;
-  const blob=await r.blob();
-  return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(blob)});
+const inlinePhoto=async p=>{
+  if(!p.photo||p.photo.startsWith('data:'))return p;
+  const r=await fetch(p.photo);if(!r.ok)throw 0;
+  const b=await r.blob();
+  return {...p,photo:await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)})};
 };
 document.getElementById('mExport').onclick=async()=>{
   if(!isAdmin())return;
-  let missed=0;const people=[];
-  for(const p of P){
-    let photo=p.photo;
-    if(photo&&!photo.startsWith('data:'))try{photo=SHOWN.get(photo)||await asData(photo)}catch(e){missed++}
-    people.push({...p,photo});
-  }
+  let people;try{people=await Promise.all(P.map(inlinePhoto))}catch(e){toast('A photo could not be downloaded, so no backup was made. Try again.');return}
   const blob=new Blob([JSON.stringify({app:'itoo-family-tree',version:1,people},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='family-tree-backup-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  menu.close();toast(missed?`Backup downloaded, but ${missed} photos could not be included.`:'Backup downloaded.');
+  menu.close();toast('Backup downloaded.');
 };
 document.getElementById('mImport').onclick=()=>document.getElementById('importFile').click();
 document.getElementById('importFile').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const f=e.target.files[0];e.target.value='';if(!f||!isOwner())return;
   try{
     const j=JSON.parse(await f.text()), list=Array.isArray(j)?j:j.people;
     if(!Array.isArray(list)||list.some(p=>!p||!p.id||!p.name))throw 0;
@@ -980,63 +972,55 @@ const memberDlg=document.getElementById('memberDlg'), reviewDlg=document.getElem
 [adminDlg,memberDlg,reviewDlg,codesDlg].forEach(d=>d.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>d.close()));
 const $id=id=>document.getElementById(id);
 
-/* admin sign-in with Google */
-const GOOGLE_CLIENT_ID='396629349659-csbvj1b1o4dlmojj0u4c252jo0gogdcr.apps.googleusercontent.com';
-const ROLE_KEY=TOKEN_KEY+'-role';
-let role='';try{role=localStorage.getItem(ROLE_KEY)||''}catch(e){}
-if(!token.startsWith('s_'))token='';   /* drops an old GitHub token */
-adminKey=token;
-function clearSession(){token='';adminKey='';role='';pending=[];try{[TOKEN_KEY,KEY_KEY,ROLE_KEY].forEach(k=>localStorage.removeItem(k))}catch(e){}}
-function setSession(t,r){token=adminKey=t;role=r;try{localStorage.setItem(TOKEN_KEY,t);localStorage.setItem(ROLE_KEY,r);localStorage.removeItem(KEY_KEY)}catch(e){}}
-async function checkSession(){
-  if(!token){clearSession();return}
-  try{const j=await api('/auth/me',{method:'GET',admin:true});setSession(token,j.role)}catch(e){}
-  syncAdminUI();
-}
-let gsi;
-const loadGoogle=()=>gsi||(gsi=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gsi=null;no()};document.head.appendChild(s)}));
-async function onGoogle({credential}){
+/* owner and admin sign-in with Google */
+function setSess(s){sess=s;if(!s)pending=[];try{s?localStorage.setItem(TOKEN_KEY,JSON.stringify(s)):localStorage.removeItem(TOKEN_KEY)}catch(e){}}
+let gsi=null;
+const loadGsi=()=>gsi||(gsi=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gsi=null;s.remove();no()};document.head.appendChild(s)}));
+async function googleDone(res){
   const err=$id('adErr');err.textContent='Checking…';
   try{
-    const j=await api('/auth/google',{body:{credential}});
-    setSession(j.token,j.role);adminDlg.close();syncAdminUI();
-    try{await loadData()}catch(_){}
-    route();toast('Signed in as '+j.role+'.');loadPending();
-  }catch(ex){err.textContent=ex.message}
+    const j=await api('/auth/google',{body:{credential:res.credential}});
+    setSess({s:j.session,role:j.role,email:j.email});
+  }catch(e){err.textContent=e.message;return}
+  adminDlg.close();syncAdminUI();
+  try{await loadData()}catch(_){} route();toast('Signed in.');loadPending();
 }
 const openAdminDlg=async()=>{
-  menu.close();$id('adErr').textContent='';adminDlg.showModal();
-  try{
-    await loadGoogle();
-    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogle});
-    google.accounts.id.renderButton($id('gBtn'),{theme:'outline',size:'large',width:260});
-  }catch(e){$id('adErr').textContent='Could not reach Google. Check your connection.'}
+  menu.close();const err=$id('adErr');err.textContent='';adminDlg.showModal();
+  try{await loadGsi()}catch(e){err.textContent='Could not reach Google. Check your connection.';return}
+  google.accounts.id.initialize({client_id:CLIENT_ID,callback:googleDone});
+  google.accounts.id.renderButton($id('gBtn'),{theme:'outline',size:'large',width:260});
 };
 adminDlg.querySelector('form').onsubmit=e=>e.preventDefault();
 $id('mAdminOut').onclick=async()=>{
   try{await api('/auth/out',{admin:true})}catch(e){}
-  clearSession();menu.close();syncAdminUI();updateBadge();
+  setSess(null);menu.close();syncAdminUI();updateBadge();
   try{await loadData()}catch(e){}
-  route();toast('Signed out of admin.');
+  route();toast('Signed out.');
 };
-/* owner: add and remove admins */
-const ownDlg=$id('ownDlg');
-ownDlg.querySelector('[data-close]').onclick=()=>ownDlg.close();
-async function admins(path,email){
-  const err=$id('owErr');err.textContent='';
+/* the owner adds and removes admins */
+const ownDlg=document.createElement('dialog');
+ownDlg.innerHTML='<form novalidate><div class="dhead"><h2>Admins</h2><button class="dclose" type="button" aria-label="Close">×</button></div><div class="dbody"><div class="fld"><label for="ownMail">Google email address</label><input id="ownMail" type="email" autocomplete="off"></div><p class="err" role="alert"></p><ul></ul></div><div class="dfoot"><button class="btn primary" type="submit">Add admin</button></div></form>';
+document.body.appendChild(ownDlg);
+async function ownCall(body){
+  const err=ownDlg.querySelector('.err'), ul=ownDlg.querySelector('ul');err.textContent='';
   try{
-    const j=await api(path,{method:email?'POST':'GET',admin:true,body:{email}});
-    $id('owList').replaceChildren(...j.admins.map(a=>{
-      const row=document.createElement('p'),b=document.createElement('button');
+    const j=await api('/admin/admins',{admin:true,method:body?'POST':'GET',body});
+    ul.textContent='';
+    for(const m of j.admins){
+      const li=document.createElement('li'), b=document.createElement('button');
       b.type='button';b.className='btn ghost';b.textContent='Remove';
-      b.onclick=()=>{if(b.textContent==='Remove'){b.textContent='Tap again to remove';return}admins('/owner/admins/delete',a)};
-      row.append(a+' ',b);return row;
-    }));
+      b.onclick=()=>{if(confirm('Remove '+m+' as admin?'))ownCall({email:m,remove:true})};
+      li.append(m+' ',b);ul.append(li);
+    }
+    if(!j.admins.length)ul.textContent='No admins added yet.';
     return true;
   }catch(e){err.textContent=e.message}
 }
-$id('mAdmins').onclick=()=>{menu.close();$id('owEmail').value='';$id('owList').textContent='';ownDlg.showModal();admins('/owner/admins')};
-ownDlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=$id('owEmail').value.trim();if(v&&await admins('/owner/admins',v))$id('owEmail').value=''};
+ownDlg.querySelector('.dclose').onclick=()=>ownDlg.close();
+ownDlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const i=$id('ownMail');if(await ownCall({email:i.value.trim()}))i.value=''};
+$id('mAdmins').onclick=()=>{menu.close();ownDlg.showModal();ownCall()};
+if(sess&&WORKER_URL)api('/admin/me',{admin:true,method:'GET'}).then(j=>{setSess({...sess,role:j.role});syncAdminUI()}).catch(()=>{});
 
 /* member sign-in */
 $id('mGuestName').onclick=async()=>{menu.close();const n=await askGuestName(true);if(n)toast(`Your name is now ${n}.`)};
@@ -1071,7 +1055,7 @@ function updateBadge(){
   $id('mReview').textContent=pending.length?`Review suggestions (${pending.length})`:'Review suggestions';
 }
 async function loadPending(){
-  if(!(WORKER_URL&&isAdmin()&&adminKey)){pending=[];updateBadge();return}
+  if(!(WORKER_URL&&isAdmin())){pending=[];updateBadge();return}
   try{pending=(await api('/admin/pending',{method:'GET',admin:true})).items||[]}
   catch(e){pending=[];if(e.status===401)toast('The suggestions key was not accepted. Set it again from the menu.')}
   updateBadge();
@@ -1169,8 +1153,8 @@ async function applyProposal(it){
     if(!savePerson(d,pr.id,{noNav:true}))return false;
   }
   }
-  await chain;                                       /* wait for the save to GitHub */
-  if(dirty){dirty=false;try{await loadData()}catch(e){}route();toast('The change could not be saved to GitHub, so the suggestion was kept. Try approving it again.');return false}
+  await chain;                                       /* wait for the save */
+  if(dirty){dirty=false;try{await loadData()}catch(e){}route();toast('The change could not be saved, so the suggestion was kept. Try approving it again.');return false}
   return true;
 }
 $id('rvList').onclick=async e=>{
@@ -1275,7 +1259,7 @@ $id('cdList').onclick=async e=>{
 document.getElementById('mLocal').onclick=()=>{
   try{
     const list=JSON.parse(localStorage.getItem(OLD_KEY));
-    if(!Array.isArray(list)||!confirm(`Replace the family tree with the ${list.length} people saved in this browser? This saves them to GitHub.`))return;
+    if(!Array.isArray(list)||!confirm(`Replace the family tree with the ${list.length} people saved in this browser? This saves them to the family tree.`))return;
     replaceAll(list,false);menu.close();
   }catch(_){toast('Could not read the changes saved in this browser.')}
 };

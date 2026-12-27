@@ -73,3 +73,4 @@ Other ideas, in order of how likely each is to bring people.
 - `ab-ahad-itoo-fst7` (son of `p124`) and `p10` are two different people, both "Ab Ahad Itoo". Do not merge them.
 
 - Unreleased, step 1 of multiple trees: the ITOO tree is kept in D1 (copied from data/tree.json on first use). Saves go through the Worker; photos still go to GitHub.
+- Unreleased, step 2 of multiple trees: Google sign-in for owner and admins, photos in D1. To test on dev. Add checks to the tests. After release, remove `ADMIN_KEY` from the Worker.
