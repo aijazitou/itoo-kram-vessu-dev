@@ -6,7 +6,7 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 
 - The only ways to add someone are Add spouse and Add son or daughter in the Edit menu. They fill in the family links automatically. Spouse links are always two-way.
 - There is no "Add parent", no "Add brother or sister" and no "+ Add a person" button. A father or mother is never added as a new person.
-- Both open one search box. Typing matches any part of a name. In every list only the person's own name is matched, never the father's. Each person is listed with "Son of …" or "Daughter of …" (a person with no parents listed shows "Wife of …" or "Husband of …"). No birth years or places are shown.
+- Both open one search box. Typing matches any part of a name. In every list only the person's own name is matched, never the father's or mother's. Each person is listed with "Son of …" or "Daughter of …" (a person with no parents listed shows "Wife of …" or "Husband of …"). No birth years or places are shown.
 - Tapping a person already in the tree links them at once, without asking for a name or a year of birth. The last button, "+ Add '<typed name>' as a new person", opens the full form with the name filled in. A new person still needs a year of birth.
 - Spouse list hides: the person, all their ancestors and descendants, their brothers and sisters, their current spouses, and people of the same gender. There is no warning for cousins: marriage between cousins is allowed. A new spouse can be from another family. A new spouse's own parents, brothers and sisters can never be added: they appear only through the spouse link.
 - Choosing a spouse who already has a spouse, or for a person who already has one, asks for confirmation before adding an additional spouse.
@@ -16,10 +16,21 @@ Adding and linking people, the connection rule, years, deleting, and names. The 
 - The Edit form uses the same search box for Father, Mother and Spouses. Once one parent is chosen, only that person's spouses are offered for the other. The Spouses list and the Father and Mother fields are not shown when adding a new spouse.
 - Age rule: a parent can't be younger than their child. The same year is allowed. The check is skipped when either year is missing. The message does not show years. It is checked when linking, in the form, and when the admin approves. Only new or changed links are checked, so older entries can still be edited.
 - Members and guests can link people too. This is sent as a "link" suggestion (no year needed). The admin approves it, and every rule is checked again against the current tree. A link that points to someone who is no longer in the tree can't be approved.
-- Adoption is recorded per parent (`adoptedBy`). The admin ticks "Adopted by this father/mother" in the child's Edit window, or ticks children in the parent's Edit window. A birth father or mother (`birth`, optional) can be added only for an adoptive parent. Unticking removes it. On a birth parent's page the child is tagged "Birth child"; on an adoptive parent's page, "Adopted child". Older `adopted` entries are converted on load.
 
 - Person page: an adopted person is shown with both sets of parents, and with those brothers and sisters who have the same parents, the same adoption and the same birth parents (none if the birth parents are not in the tree). A child of divorced parents is shown only with those who have exactly the same parents. Either one appears on a brother's or sister's page only if they share every parent shown there.
 - Divorce: recorded on the couple (`ex`, two-way) with the admin's "Divorced" checkbox under the spouse in Edit. Neither page shows the other. Their children show both parents with grey lines and no gold frame. A former spouse can still be chosen as the other parent. A married-in person with no children can't be divorced: delete them. The old `apart` mark is converted on load.
+
+## Adoption
+
+- Adoption is recorded per parent (`adoptedBy`). The admin ticks "Adopted by this father/mother" in the child's Edit window, or ticks children in the parent's Edit window. A birth father or mother (`birth`, optional) can be added only for an adoptive parent. Unticking removes it. On a birth parent's page the child is tagged "Birth child"; on an adoptive parent's page, "Adopted child". Older `adopted` entries are converted on load.
+- Only the admin records adoption. Members and guests can’t suggest it.
+- Father and Mother are the parents who raised the person. A ticked “Adopted by” box needs that parent to be chosen.
+- Unticking a child in the parent’s window removes that child’s birth father (for a man) or birth mother (for a woman).
+- A birth father and birth mother must be, or have been, husband and wife. The same person can’t be both a parent and a birth parent.
+- The age rule also applies to birth parents.
+- Close family by birth or by adoption can’t be linked as spouses.
+- Birth links count for the connection and delete rules.
+- On the adopted person’s page, birth parents have their own box beside the parents.
 
 ## Date added
 

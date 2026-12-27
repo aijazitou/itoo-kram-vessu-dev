@@ -15,17 +15,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style id="menu-groups">.mgroup>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.mgroup>summary::-webkit-details-marker{display:none}.mgroup>summary::after{content:"\203A";font-size:1.3em;line-height:1;transition:transform .15s}.mgroup[open]>summary::after{transform:rotate(90deg)}.mgbody{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px 14px}</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Qom-i-ITOO">
-<style id="menu-tints">
-dialog#menu .menuitems>button,dialog#menu .menuitems>details>summary,dialog#menu .mgbody>button{background:#FBE3D3;border:1.5px solid #D9804A;color:#2E1A12}
-dialog#menu .menuitems>button:nth-child(even of :not([hidden])),dialog#menu .menuitems>details:nth-child(even of :not([hidden]))>summary,dialog#menu .mgbody>button:nth-child(even of :not([hidden])){background:#FFF1C9;border-color:#D6A62A}
-#editor label.chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
-#editor label.chk input{width:22px;height:22px;margin:0;flex:none;accent-color:#C44A16}
-.spbox{margin-bottom:8px}
-</style>
 
 </head>
 <body data-view="list">
@@ -586,7 +578,7 @@ function treeHTML(p,par,sps,sib,ch){
   const couple=html=>`<div class="ft-couple">${html}</div>`;
   const tile=x=>fnode(x);
   const apart=par.length===2&&isApart(p);
-  const parents=apart?`<div style="width:max-content;margin:0 auto"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">${par.map(tile).join('')}</div><div style="width:calc(50% + 8px);height:12px;margin:0 auto;border:2px solid #aaa;border-top:0"></div></div><span class="ft-stem"></span>`:par.length?couple(par.map(x=>fnode(x)).join(link))+'<span class="ft-stem"></span>':'';
+  const parents=apart?`<div class="ft-apart"><div class="ft-apart-pair">${par.map(tile).join('')}</div><div class="ft-apart-brace"></div></div><span class="ft-stem"></span>`:par.length?couple(par.map(x=>fnode(x)).join(link))+'<span class="ft-stem"></span>':'';
   const ord=['First','Second','Third','Fourth','Fifth'];
   const spNode=(x,i)=>fnode(x,false,sps.length>1?ord[i]+(x.g==='m'?' husband':' wife'):'','sp');
   const meNode=fnode(p,true);
@@ -773,7 +765,7 @@ function openEditor({id=null,prefill={},ctx=null,title}){
     const mine=id?P.filter(c=>c.parents.includes(id)).sort(byBorn):[];
     if(mine.length){
       FORM.kidAd=new Set(mine.filter(c=>(c.adoptedBy||[]).includes(id)).map(c=>c.id));
-      ed.querySelector('.group').insertAdjacentHTML('beforeend',`<div class="fld" id="kidAd"><span class="lbl">Children: tick those adopted by ${esc(cur.name)}</span>${mine.map(c=>`<label class="chk" style="display:flex"><input type="checkbox" value="${esc(c.id)}"${FORM.kidAd.has(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}<small>Unticking also removes that child’s birth ${d.g==='m'?'father':'mother'}.</small></div>`);
+      ed.querySelector('.group').insertAdjacentHTML('beforeend',`<div class="fld" id="kidAd"><span class="lbl">Children: tick those adopted by ${esc(cur.name)}</span>${mine.map(c=>`<label class="chk"><input type="checkbox" value="${esc(c.id)}"${FORM.kidAd.has(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}<small>Unticking also removes that child’s birth ${d.g==='m'?'father':'mother'}.</small></div>`);
       $('#kidAd').onchange=e=>{FORM.kidAd[e.target.checked?'add':'delete'](e.target.value)};
     }
   }

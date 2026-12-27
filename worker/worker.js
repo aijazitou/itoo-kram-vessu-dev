@@ -150,6 +150,8 @@ function norm(p){
     spouses:Array.isArray(p.spouses)?p.spouses.filter(Boolean):(p.spouse?[p.spouse]:[]),
     bio:String(p.bio||''), photo:p.photo||null,
     ...(Array.isArray(p.birth)&&p.birth.length?{birth:p.birth.filter(Boolean).slice(0,2)}:{}),   /* birth parents of an adopted child */
+    ...(p.adopted===true?{adopted:true}:{}),   /* older mark, turned into adoptedBy on load */
+    ...(Array.isArray(p.adoptedBy)&&p.adoptedBy.length?{adoptedBy:p.adoptedBy.filter(Boolean).slice(0,2)}:{}),   /* which parents adopted this person */
     ...(Array.isArray(p.ex)&&p.ex.length?{ex:p.ex.filter(Boolean)}:{}),   /* former husbands or wives (divorced) */
     ...(p.apart===true?{apart:true}:{}),   /* both parents are listed but are no longer married */
     ...(/^\d{4}-\d{2}-\d{2}$/.test(p.added||'')?{added:p.added}:{})};   /* the day a person was added: only for people added from now on */
@@ -162,7 +164,6 @@ let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(e){}
 let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
 const isAdmin=()=>!!token;
 let dirty=false, chain=Promise.resolve();
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kids=id=>P.filter(c=>c.parents.includes(id));
 const gone=p=>p.deceased;
 const first=p=>p.name.split(' ')[0];
@@ -186,7 +187,7 @@ const rootId=()=>{if(!P.length)return null;const g=genMap();return [...P].sort((
 const adminYears=p=>isAdmin()?[p.born!=null?'Born '+p.born:'',p.died!=null?'Died '+p.died:''].filter(Boolean).join(' · '):'';
 const sub=p=>[gone(p)?'Passed away':'',adminYears(p)].filter(Boolean).join(' · ');
 const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
-const ancestors=ids=>{const out=new Set(),q=[...ids];while(q.length){const c=BY[q.pop()];if(!c)continue;c.parents.forEach(x=>{if(!out.has(x)){out.add(x);q.push(x)}})}return out};
+const names=list=>list.slice(0,3).map(p=>p.name).join(', ')+(list.length>3?' and '+(list.length-3)+' more':'');
 const sexed=(p,m,f)=>p.g==='f'?f:m;
 const greats=n=>'great-'.repeat(Math.max(0,n));
 const ordinal=n=>['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'][n]||n+'th';
@@ -372,6 +373,8 @@ function qzPrep(sec){
     rel(a){let m=memo.get(a);if(!m){m=[];for(const b of P)if(b.id!==a){const r=blood(a,b.id);if(r)m.push({b,r})}memo.set(a,m)}return m}};
 }
 const qzPar=p=>{const n=p.parents.filter(i=>BY[i]).map(i=>BY[i].name);return n.length?(n.length>1?'Parents: ':'Parent: ')+n.join(' and '):''};
+
+/* three wrong people: same sex as the right one, about the same generation (span), not the right answer, and not like each other by name */
 function qzDistract(c,bad,n=3,span=1){
   const g=QZ.gen[c.id];
   const pool=qzShuffle(QZ.pool.filter(d=>d.id!==c.id&&d.g===c.g&&Math.abs(QZ.gen[d.id]-g)<=span));
@@ -565,6 +568,7 @@ function qzBuild(have=[],upto=QUIZ_LEN,pid=''){   /* the Daily quiz Worker makes
 }
 
 /* ---- the window ---- */
+/* ---- Daily quiz: the Worker picks, times and marks it ---- */
 P=people.map(norm);BY=Object.fromEntries(P.map(p=>[p.id,p]));
 return {make:(have,pid)=>({qs:qzBuild(have,have.length+1,pid),errors:QZ_ERRORS}),about:qzAbout};
 }

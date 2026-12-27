@@ -4,6 +4,9 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Fixed: `tools/build_worker.py` copied page code into `worker/worker.js`, which broke the Daily quiz. It now stops without writing if that happens.
+- Worker: rebuilt, so it includes the adoption changes. Redeploy it.
+- Tests: `t_daily.mjs` added to `run_all.py`.
 - Adoption is recorded for each parent. A parent's Edit window lists their children with a tick for those adopted.
 - Adopted brothers and sisters with the same parents and birth parents are shown together.
 - Older adoption entries are converted on load.
