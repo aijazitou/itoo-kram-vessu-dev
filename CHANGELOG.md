@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+## v2.16.0: Owner and admins sign in with Google. The owner adds and removes admins (27 December 2026)
+
 - Family tree kept in the database (D1). Needs the new Worker; admin needs both the token and the suggestions key. data/tree.json is no longer updated by saves.
 
 - Photos are saved as files in `photos/` instead of inside `data/tree.json`.
