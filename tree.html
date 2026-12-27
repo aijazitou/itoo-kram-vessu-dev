@@ -345,6 +345,27 @@ function mergeLists(base,mine,remote,preferMine){
   const names=conflicts.map(id=>(mm.get(id)||rm.get(id)||{}).name||'a person');
   return {list:out,conflicts,names};
 }
+/* ---- photos are kept as files in photos/; the data holds only the path ---- */
+const SHOWN=new Map();   /* path -> picture just uploaded, shown until the site has rebuilt */
+const RAW=`https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/`;
+function photoRetry(img){img.onerror=null;img.src=RAW+img.getAttribute('src')}
+function photoPath(p){
+  let h=2166136261;for(let i=0;i<p.photo.length;i++)h=Math.imul(h^p.photo.charCodeAt(i),16777619);
+  return `photos/${String(p.id).replace(/[^A-Za-z0-9-]/g,'')}-${(h>>>0).toString(16)}.jpg`;
+}
+/* uploads every photo still held inside the data; returns '' or the error */
+async function uploadPhotos(list,done){
+  for(const p of list){
+    if(!p.photo||!p.photo.startsWith('data:')||done.has(p.photo))continue;
+    const path=photoPath(p), url=`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
+    const r=await fetch(url,{method:'PUT',headers:ghHeaders({'Content-Type':'application/json'}),
+      body:JSON.stringify({message:'Add photo',content:p.photo.slice(p.photo.indexOf(',')+1),branch:REPO.branch})});
+    /* 422: the file may be there from an earlier try */
+    if(!r.ok&&!(r.status===422&&(await fetch(url+'?ref='+REPO.branch,{headers:ghHeaders(),cache:'no-store'})).ok))return 'photo '+r.status;
+    done.set(p.photo,path);SHOWN.set(path,p.photo);
+  }
+  return '';
+}
 let saving=false;
 async function commit(){
   if(!dirty) return;
@@ -375,15 +396,21 @@ async function commit(){
       dirty=true;
       throw new Error('This save would remove more than half of the people in the family tree, so it was stopped. Nothing was saved. Reload the page and check.');
     }
+    const done=new Map(), failed=await uploadPhotos(out,done);
+    if(failed){lastErr=failed;if(failed==='photo 409')continue;break}
+    const swap=p=>done.has(p.photo)?{...p,photo:done.get(p.photo)}:p;
+    out=out.map(swap);
     const put=await fetch(API,{method:'PUT',headers:ghHeaders({'Content-Type':'application/json'}),
       body:JSON.stringify({message:`Update family tree (${out.length} people)`,content:b64(serialize(out)),sha,branch:REPO.branch})});
     if(put.ok){
       let ns=null;try{ns=(await put.json()).content.sha}catch(e){}
       remoteSha=ns||null;
       BASE=snap(out);
+      P.forEach(p=>{if(done.has(p.photo))p.photo=done.get(p.photo)});
+      const was=sent.map(swap);
       if(merged){
         /* bring the other device's changes into this page, keeping anything edited while saving */
-        P=mergeLists(snap(sent),P.map(norm),out,true).list;reindex();
+        P=mergeLists(snap(was),P.map(norm),out,true).list;reindex();
         try{route()}catch(e){}
         toast('Saved. Changes made on another device were kept too.');
       }else toast('Saved to the family tree on GitHub.');
@@ -508,7 +535,7 @@ function avatar(p,size){
   const cls='av'+(gone(p)?' gone':'');
   const st=size?` style="--s:${size}px"`:'';
   const dot='<span class="dot"></span>';
-  if(p.photo) return `<span class="${cls}"${st}><img src="${esc(p.photo)}" alt="Photo of ${esc(p.name)}">${dot}</span>`;
+  if(p.photo) return `<span class="${cls}"${st}><img src="${esc(SHOWN.get(p.photo)||p.photo)}" onerror="photoRetry(this)" alt="Photo of ${esc(p.name)}">${dot}</span>`;
   const m=p.g==='m';
   const bg=m?'#7FA3C8':'#D98BAE', fg='#FFFFFF';
   const hair=m?'':`<path d="M30 47c0-17 8-26 20-26s20 9 20 26c0 9 2 15 5 20H25c3-5 5-11 5-20z" fill="#F7D5E4"/>`;

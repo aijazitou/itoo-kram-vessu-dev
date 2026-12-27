@@ -20,6 +20,8 @@ Read this only when releasing, copying to live or rolling back. No keys, tokens 
 
 ## Copying dev to live
 
+`photos/` is never copied: like the data, each repository keeps its own.
+
 Only `tree.html`, `quiz.js`, `style.css`, `index.html`, `install.js`, `manifest.webmanifest` and `worker/worker.js` are copied. The `icons` folder is not: each repository keeps its own. If a picture ever changes, copy it by hand (live home screen icons come from `icons/live/`). Never copy `data/tree.json` between the repositories. Live data may be copied into dev when a task needs it, never the other way. The five values are never edited by hand.
 
 1. In the dev folder, run `python tools/make_live.py` (dry run, writes nothing).
