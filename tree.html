@@ -1057,7 +1057,7 @@ function updateBadge(){
 async function loadPending(){
   if(!(WORKER_URL&&isAdmin())){pending=[];updateBadge();return}
   try{pending=(await api('/admin/pending',{method:'GET',admin:true})).items||[]}
-  catch(e){pending=[];if(e.status===401)toast('The suggestions key was not accepted. Set it again from the menu.')}
+  catch(e){pending=[];if(e.status===401)toast('Please sign in again.')}
   updateBadge();
 }
 const nameOf=id=>BY[id]?BY[id].name:'someone no longer in the tree';
