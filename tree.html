@@ -227,11 +227,12 @@ try{localStorage.removeItem(KEY_KEY);if(!sess)localStorage.removeItem(TOKEN_KEY)
 let member=null;try{const m=JSON.parse(localStorage.getItem(MEMBER_KEY)||'null');if(m&&m.code)member=m}catch(e){}
 const isAdmin=()=>!!sess;
 const isOwner=()=>!!sess&&sess.role==='owner';
-const VERSION='2.16.0'; /* shown at the bottom of the menu: change it at every release */
+const VERSION='2.17.0'; /* shown at the bottom of the menu: change it at every release */
 
 /* What's new: plain words, newest first. all = everyone, edit = members and admin, member, admin.
    A note shows only once VERSION has reached its number. */
 const NEWS=[
+	{v:'2.17.0',date:'27 December 2026',admin:['Sign in with your Google account. A GitHub token is no longer needed.','The owner adds and removes admins under Manage.','Adoption can now be recorded for one parent or both.']},
 	{v:'2.16.0',date:'26 December 2026',all:['In Edit, “Divorced” and “Adopted” are now tick boxes. Tick “Adopted” also for a child from outside the family.','A link or person can’t be removed if that would leave someone unconnected. Couples with children stay linked; delete the children first.','The Family quiz has been removed. Daily quiz answers now show more about how people are related.']},
 	{v:'2.15.0',date:'24 December 2026',all:['New Daily quiz: five questions about your part of the family, one try a day, with a new quiz at 8:00 AM India time. The top three get a cup or medal.','Only one phone can play under each name. If someone needs their name released, open Daily quiz and tap “Release a name”.']},
 	{v:'2.14.0',date:'22 December 2026',all:['Children of divorced or adoptive parents are now shown correctly in the tree.','When you search, type the person’s own name. The father’s name is no longer searched.']},
@@ -1791,7 +1792,7 @@ function relFromHash(){
 addEventListener('hashchange',relFromHash);
 
 </script>
-<script src="quiz.js?v=2.16.0"></script>
+<script src="quiz.js?v=2.17.0"></script>
 <script src="install.js"></script>
 </body>
 </html>

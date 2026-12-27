@@ -690,9 +690,9 @@ const hex = async s => Array.from(new Uint8Array(await crypto.subtle.digest('SHA
 const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function authSetup(env) {
   await env.DB.batch([
-    q(env, 'CREATE TABLE IF NOT EXISTS admins (email TEXT PRIMARY KEY)'),
-    q(env, 'CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, email TEXT, exp INTEGER)'),
-    q(env, 'CREATE TABLE IF NOT EXISTS photos (name TEXT PRIMARY KEY, data TEXT)')
+    q(env, 'CREATE TABLE IF NOT EXISTS tree_admins (email TEXT PRIMARY KEY)'),
+    q(env, 'CREATE TABLE IF NOT EXISTS tree_sessions (hash TEXT PRIMARY KEY, email TEXT, exp INTEGER)'),
+    q(env, 'CREATE TABLE IF NOT EXISTS tree_photos (name TEXT PRIMARY KEY, data TEXT)')
   ]);
 }
 /* returns the verified email address, or null */
@@ -714,7 +714,7 @@ async function googleEmail(token) {
 /* the role is looked up on every request, so removing an admin takes effect at once */
 async function roleOf(env, email) {
   if (email === String(env.OWNER_EMAIL || '').trim().toLowerCase()) return 'owner';
-  return (await q(env, 'SELECT email FROM admins WHERE email=?', email).first()) ? 'admin' : null;
+  return (await q(env, 'SELECT email FROM tree_admins WHERE email=?', email).first()) ? 'admin' : null;
 }
 const bearer = req => (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
 async function who(env, req) {
@@ -722,7 +722,7 @@ async function who(env, req) {
   if (!env.DB) return { why: 'the database is not connected' };
   if (!bearer(req)) return { why: 'no sign-in was received' };
   await authSetup(env);
-  const s = await q(env, 'SELECT email FROM sessions WHERE hash=? AND exp>?', await hex(bearer(req)), Date.now()).first();
+  const s = await q(env, 'SELECT email FROM tree_sessions WHERE hash=? AND exp>?', await hex(bearer(req)), Date.now()).first();
   if (!s) return { why: 'this sign-in was not found' };
   const role = await roleOf(env, s.email);
   return role ? { role, email: s.email } : { why: 'this email is not the owner or an admin' };
@@ -735,8 +735,8 @@ async function signIn(env, req, body) {
   const role = await roleOf(env, email);
   if (!role) return reply(env, req, { error: email + ' is not an admin of this tree.' }, 403);
   const session = Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, '0')).join('');
-  await q(env, 'DELETE FROM sessions WHERE exp<=?', Date.now()).run();
-  await q(env, 'INSERT INTO sessions VALUES (?, ?, ?)', await hex(session), email, Date.now() + DAYS30).run();
+  await q(env, 'DELETE FROM tree_sessions WHERE exp<=?', Date.now()).run();
+  await q(env, 'INSERT INTO tree_sessions VALUES (?, ?, ?)', await hex(session), email, Date.now() + DAYS30).run();
   return reply(env, req, { ok: true, session, role, email });
 }
 async function admins(env, req, body, me) {
@@ -746,11 +746,11 @@ async function admins(env, req, body, me) {
     const email = str(body.email, 120).toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(env, req, { error: 'Enter an email address.' }, 400);
     if (body.remove) {
-      await q(env, 'DELETE FROM admins WHERE email=?', email).run();
-      await q(env, 'DELETE FROM sessions WHERE email=?', email).run();
-    } else await q(env, 'INSERT OR IGNORE INTO admins VALUES (?)', email).run();
+      await q(env, 'DELETE FROM tree_admins WHERE email=?', email).run();
+      await q(env, 'DELETE FROM tree_sessions WHERE email=?', email).run();
+    } else await q(env, 'INSERT OR IGNORE INTO tree_admins VALUES (?)', email).run();
   }
-  return reply(env, req, { ok: true, admins: (await q(env, 'SELECT email FROM admins ORDER BY email').all()).results.map(r => r.email) });
+  return reply(env, req, { ok: true, admins: (await q(env, 'SELECT email FROM tree_admins ORDER BY email').all()).results.map(r => r.email) });
 }
 
 /* ---------- the Worker ---------- */
@@ -854,12 +854,12 @@ export default {
 
     if (path === '/auth/google' && req.method === 'POST') return signIn(env, req, body);
     if (path === '/auth/out' && req.method === 'POST') {
-      if (env.DB) { await authSetup(env); await q(env, 'DELETE FROM sessions WHERE hash=?', await hex(bearer(req))).run(); }
+      if (env.DB) { await authSetup(env); await q(env, 'DELETE FROM tree_sessions WHERE hash=?', await hex(bearer(req))).run(); }
       return reply(env, req, { ok: true });
     }
     if (path.startsWith('/photo/') && req.method === 'GET' && env.DB) {
       await authSetup(env);
-      const r = await q(env, 'SELECT data FROM photos WHERE name=?', path.slice(7)).first();
+      const r = await q(env, 'SELECT data FROM tree_photos WHERE name=?', path.slice(7)).first();
       if (!r) return reply(env, req, { error: 'No such photo.' }, 404);
       return new Response(unb64(r.data), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable', ...cors(env, req) } });
     }
@@ -874,7 +874,7 @@ export default {
         const name = str(body.name, 100), data = typeof body.data === 'string' ? body.data : '';
         if (!env.DB || !/^[\w-]+\.jpg$/.test(name) || !data || data.length > 1500000) return reply(env, req, { error: 'That photo could not be saved.' }, 400);
         await authSetup(env);
-        await q(env, 'INSERT OR IGNORE INTO photos VALUES (?, ?)', name, data).run();
+        await q(env, 'INSERT OR IGNORE INTO tree_photos VALUES (?, ?)', name, data).run();
         return reply(env, req, { ok: true });
       }
 

@@ -14,7 +14,7 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 
 ## Current state (26 December 2026)
 
-- Release: `v2.16.0`. Unreleased: adoption per parent (see `CHANGELOG.md`). Its checks still need to be added to the tests.
+- Release: `v2.17.0` (Google sign-in, tree and photos in D1, adoption per parent). Checks for these still need to be added to the tests.
 - Before publishing: run `build_worker.py`, redeploy the Worker, run `run_all.py` with the real `data/tree.json`. Update or remove the Family quiz tests (`t_quiz.py`) and tests that expect the old Divorced button, delete rules or solid Daily quiz menu colour.
 - After publishing: check on real phones, then tick adoption for adopted children already in the tree.
 - Open the data file for current counts. Many people still have no year of birth.
@@ -71,6 +71,4 @@ Other ideas, in order of how likely each is to bring people.
 - Held back until confirmed: Suli (Sultan Ahmad) and his five children (Mohd, Zeba, Saja, Mala, Taja). He may be a ghar damaad married to Sara Begum, daughter of Ramzan (son of Mohd).
 - Names (Mohd, Gh., Begum and so on) are not standardised yet. Each rename needs the owner's approval. Suggestions are in the page 5 draft sheet "Names to standardise".
 - `ab-ahad-itoo-fst7` (son of `p124`) and `p10` are two different people, both "Ab Ahad Itoo". Do not merge them.
-
-- Unreleased, step 1 of multiple trees: the ITOO tree is kept in D1 (copied from data/tree.json on first use). Saves go through the Worker; photos still go to GitHub.
-- Unreleased, step 2 of multiple trees: Google sign-in for owner and admins, photos in D1. To test on dev. Add checks to the tests. After release, remove `ADMIN_KEY` from the Worker.
+- Multiple trees: steps 1 and 2 are done. After this release, remove `ADMIN_KEY` from the Worker.
