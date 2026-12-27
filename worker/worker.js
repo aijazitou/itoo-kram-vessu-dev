@@ -30,7 +30,7 @@ const cors = (env, req) => {
   const o = req.headers.get('Origin');
   return {
     'Access-Control-Allow-Origin': o && o === env.SITE_ORIGIN ? o : (env.SITE_ORIGIN || 'null'),
-    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key, Authorization',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
@@ -683,6 +683,53 @@ async function saveTree(env, req, body) {
   return reply(env, req, { ok: true, ver: body.ver + 1 });
 }
 
+/* ---------- Google sign-in: owner (variable OWNER_EMAIL) and admins (D1) ---------- */
+const GOOGLE_CLIENT_ID = '396629349659-csbvj1b1o4dlmojj0u4c252jo0gogdcr.apps.googleusercontent.com';
+const SESSION_DAYS = 30;
+const hex = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))), x => x.toString(16).padStart(2, '0')).join('');
+const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const part = t => JSON.parse(new TextDecoder().decode(unb64(t)));
+let authReady = false;
+async function authSetup(env) {
+  if (authReady) return;
+  await env.DB.batch([
+    q(env, 'CREATE TABLE IF NOT EXISTS admins (email TEXT PRIMARY KEY, at TEXT)'),
+    q(env, 'CREATE TABLE IF NOT EXISTS sessions (h TEXT PRIMARY KEY, email TEXT, exp INTEGER)'),
+    q(env, 'CREATE TABLE IF NOT EXISTS photos (name TEXT PRIMARY KEY, data TEXT, at TEXT)')
+  ]);
+  authReady = true;
+}
+/* the verified email in a Google ID token, or '' */
+async function googleEmail(token) {
+  try {
+    const [h, p, s] = String(token).split('.');
+    const head = part(h), c = part(p);
+    const keys = (await (await fetch('https://www.googleapis.com/oauth2/v3/certs', { cf: { cacheTtl: 3600 } })).json()).keys;
+    const jwk = keys.find(k => k.kid === head.kid);
+    if (!jwk || head.alg !== 'RS256') return '';
+    const alg = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
+    const key = await crypto.subtle.importKey('jwk', jwk, alg, false, ['verify']);
+    if (!await crypto.subtle.verify(alg, key, unb64(s), new TextEncoder().encode(h + '.' + p))) return '';
+    if (c.aud !== GOOGLE_CLIENT_ID || !/^(https:\/\/)?accounts\.google\.com$/.test(c.iss) || c.exp * 1000 < Date.now() || String(c.email_verified) !== 'true') return '';
+    return String(c.email).toLowerCase();
+  } catch (e) { return ''; }
+}
+/* checked on every request, so a removed admin loses access at once */
+async function roleOf(env, email) {
+  if (email && email === String(env.OWNER_EMAIL || '').trim().toLowerCase()) return 'owner';
+  return (await q(env, 'SELECT email FROM admins WHERE email=?', email).first()) ? 'admin' : '';
+}
+const bearer = req => (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
+async function who(env, req) {
+  if (isAdmin(env, req)) return { role: 'owner', email: '' };   /* ADMIN_KEY: emergency way in, for one release */
+  const t = bearer(req);
+  if (!t || !env.DB) return null;
+  await authSetup(env);
+  const s = await q(env, 'SELECT email FROM sessions WHERE h=? AND exp>?', await hex(t), Date.now()).first();
+  const role = s ? await roleOf(env, s.email) : '';
+  return role ? { role, email: s.email } : null;
+}
+
 /* ---------- the Worker ---------- */
 export default {
   async fetch(req, env) {
@@ -694,7 +741,7 @@ export default {
     let body = {};
     if (req.method === 'POST') {
       const text = await req.text();
-      if (text.length > (path === '/admin/tree' ? 1800000 : MAX_BODY)) return reply(env, req, { error: 'That is too large to send.' }, 413);
+      if (text.length > (path === '/admin/tree' ? 1800000 : path === '/admin/photo' ? 300000 : MAX_BODY)) return reply(env, req, { error: 'That is too large to send.' }, 413);
       try { body = text ? JSON.parse(text) : {}; } catch (e) { return reply(env, req, { error: 'Unreadable request.' }, 400); }
     }
 
@@ -707,6 +754,45 @@ export default {
     if (path === '/tree' && req.method === 'GET') {
       try { const row = await treeRow(env); return reply(env, req, { ver: row.ver, people: JSON.parse(row.data) }); }
       catch (e) { return reply(env, req, { error: 'The family tree is not available.' }, 500); }
+    }
+
+    if (path === '/auth/google' && req.method === 'POST') {
+      if (!env.DB) return reply(env, req, { error: 'Sign-in is not set up yet.' }, 500);
+      await authSetup(env);
+      const email = await googleEmail(body.credential);
+      if (!email) return reply(env, req, { error: 'Google sign-in did not work. Please try again.' }, 401);
+      const role = await roleOf(env, email);
+      if (!role) return reply(env, req, { error: email + ' is not an admin of this tree. Ask the owner to add you.' }, 403);
+      const token = 's_' + crypto.randomUUID() + crypto.randomUUID();
+      await q(env, 'DELETE FROM sessions WHERE exp<?', Date.now()).run();
+      await q(env, 'INSERT INTO sessions VALUES (?, ?, ?)', await hex(token), email, Date.now() + SESSION_DAYS * 86400000).run();
+      return reply(env, req, { ok: true, token, role, email });
+    }
+    if (path === '/auth/me' && req.method === 'GET') {
+      const me = await who(env, req);
+      return me ? reply(env, req, { ok: true, ...me }) : reply(env, req, { error: 'Please sign in again.' }, 401);
+    }
+    if (path === '/auth/out' && req.method === 'POST') {
+      if (env.DB) { await authSetup(env); await q(env, 'DELETE FROM sessions WHERE h=?', await hex(bearer(req))).run(); }
+      return reply(env, req, { ok: true });
+    }
+    if (path.startsWith('/photo/') && req.method === 'GET' && env.DB) {
+      await authSetup(env);
+      const row = await q(env, 'SELECT data FROM photos WHERE name=?', path.slice(7)).first();
+      if (!row) return reply(env, req, { error: 'No such photo.' }, 404);
+      return new Response(unb64(row.data), { headers: { ...cors(env, req), 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000' } });
+    }
+    if (path.startsWith('/owner/')) {
+      const me = await who(env, req);
+      if (!me || me.role !== 'owner' || !env.DB) return reply(env, req, { error: 'Only the owner can do this.' }, 403);
+      await authSetup(env);
+      const email = str(body.email, 200).toLowerCase();
+      if (req.method === 'POST') {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(env, req, { error: 'Enter an email address.' }, 400);
+        if (path === '/owner/admins/delete') await env.DB.batch([q(env, 'DELETE FROM admins WHERE email=?', email), q(env, 'DELETE FROM sessions WHERE email=?', email)]);
+        else await q(env, 'INSERT OR IGNORE INTO admins VALUES (?, ?)', email, new Date().toISOString()).run();
+      }
+      return reply(env, req, { ok: true, admins: (await q(env, 'SELECT email FROM admins ORDER BY email').all()).results.map(r => r.email) });
     }
 
     /* ----- members ----- */
@@ -784,8 +870,16 @@ export default {
 
     /* ----- admin ----- */
     if (path.startsWith('/admin')) {
-      if (!isAdmin(env, req)) return reply(env, req, { error: 'Not allowed.' }, 401);
+      if (!await who(env, req)) return reply(env, req, { error: 'Not allowed.' }, 401);
 
+      if (path === '/admin/photo' && req.method === 'POST' && env.DB) {
+        const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/]+=*)$/.exec(String(body.data || ''));
+        if (!m) return reply(env, req, { error: 'That is not a photo.' }, 400);
+        await authSetup(env);
+        const name = (await hex(m[1])).slice(0, 32) + '.jpg';
+        await q(env, 'INSERT OR IGNORE INTO photos VALUES (?, ?, ?)', name, m[1], new Date().toISOString()).run();
+        return reply(env, req, { ok: true, name });
+      }
       if (path === '/admin/tree' && req.method === 'POST') return saveTree(env, req, body);
 
       if (path === '/admin/quiz' && env.DB) {

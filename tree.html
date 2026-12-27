@@ -78,12 +78,20 @@
 <dialog id="adminDlg" aria-labelledby="adTitle"><form novalidate>
   <div class="dhead"><h2 id="adTitle">Admin sign-in</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
   <div class="dbody">
-    <p class="linknote">Paste your GitHub access token. It stays in this browser only and lets this site save changes to the family tree. Never share it with anyone.</p>
-    <div class="fld"><label for="adToken">GitHub access token</label><input id="adToken" type="password" autocomplete="off" spellcheck="false"></div>
-    <div class="fld"><label for="adKey">Suggestions key (optional)</label><input id="adKey" type="password" autocomplete="off" spellcheck="false"><small>The key you set as ADMIN_KEY in Cloudflare. It lets you review suggestions and manage member codes. Leave the token empty if you are already signed in and only want to add the key.</small></div>
+    <p class="linknote">Sign in with the Google account the owner added.</p>
+    <div id="gBtn"></div>
     <p class="err" id="adErr" role="alert"></p>
   </div>
-  <div class="dfoot"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Sign in</button></div>
+  <div class="dfoot"><button class="btn ghost" type="button" data-close>Cancel</button></div>
+</form></dialog>
+<dialog id="ownDlg" aria-labelledby="owTitle"><form novalidate>
+  <div class="dhead"><h2 id="owTitle">Admins</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dbody">
+    <div class="fld"><label for="owEmail">Google email of the new admin</label><input id="owEmail" type="email" autocomplete="off"></div>
+    <button class="btn primary" type="submit">Add admin</button>
+    <p class="err" id="owErr" role="alert"></p>
+    <div id="owList"></div>
+  </div>
 </form></dialog>
 <dialog id="memberDlg" aria-labelledby="mbTitle"><form novalidate>
   <div class="dhead"><h2 id="mbTitle">Member sign-in</h2><button class="dclose" type="button" data-close aria-label="Close">×</button></div>
@@ -145,7 +153,7 @@
     <details class="mgroup" id="gManage" hidden><summary class="btn ghost">Manage</summary><div class="mgbody">
       <button class="btn ghost" type="button" id="mHistory" hidden>Approved suggestions</button>
       <button class="btn ghost" type="button" id="mCodes" hidden>Member codes</button>
-      <button class="btn ghost" type="button" id="mAdminKey" hidden>Suggestions key</button>
+      <button class="btn ghost" type="button" id="mAdmins" hidden>Admins</button>
     </div></details>
     <details class="mgroup" id="gBackup" hidden><summary class="btn ghost">Backup</summary><div class="mgbody">
       <button class="btn ghost admin-only" type="button" id="mExport">Download a backup file</button>
@@ -163,7 +171,7 @@
     <button class="btn ghost" type="button" id="mMemberOut" hidden>Sign out</button>
     <button class="btn ghost" type="button" id="mAdminOut" hidden>Sign out of admin</button>
     <a class="btn ghost" href="index.html">About this site</a>
-    <p class="admin-only">You are signed in as admin. Every change you save is added to the family tree on GitHub and shows for everyone after about a minute.</p>
+    <p class="admin-only">You are signed in as admin. Every change you save is saved to the family tree.</p>
     <p class="visitor-only" id="visNote"></p>
     <p class="version" id="verNote"></p>
   </div>
@@ -271,14 +279,13 @@ const syncAdminUI=()=>{
   q('mCodes').hidden=!(on&&isAdmin()&&adminKey);
   q('mMine').hidden=q('mMemberOut').hidden;
   q('mHistory').hidden=q('mReview').hidden;
-  q('mAdminKey').hidden=!(on&&isAdmin());
+  q('mAdmins').hidden=!(isAdmin()&&role==='owner');q('mImport').style.display=role==='owner'?'':'none';
   const mp=myId()?BY[myId()]:null;q('mMe').textContent=mp?`Find myself (${mp.name})`:'Find myself';
   newsBadge();newPeopleBadge();
   q('visNote').textContent=member
     ?`You are signed in as ${member.name||'a member'}. Changes you make are sent to the admin and appear after approval.`
     :(on?'This is the shared family tree. Anyone can suggest a change: open a person and tap Edit. The admin approves each one. If you have a member code, sign in from this menu to see a list of your changes.':'This is the shared family tree. Only the admin can change it. To suggest a change, send it to the family admin.');
 };
-const ghHeaders=(extra={})=>({Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...extra});
 
 /* remoteSha = the version of data/tree.json this page last read or wrote. BASE = the people as they were then
    (id -> text). A save compares them with the file on GitHub, so changes made on another device are kept. */
@@ -305,9 +312,10 @@ async function api(path,{method='POST',body,admin=false}={}){
   if(!WORKER_URL) throw new Error('Suggestions are not switched on yet.');
   let r;
   try{
-    r=await fetch(WORKER_URL.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json',...(admin?{'X-Admin-Key':adminKey}:{})},body:method==='GET'?undefined:JSON.stringify(body||{})});
+    r=await fetch(WORKER_URL.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json',...(admin?{Authorization:'Bearer '+adminKey}:{})},body:method==='GET'?undefined:JSON.stringify(body||{})});
   }catch(e){throw new Error('Could not reach the suggestions service. Check your connection and try again.')}
   let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&admin&&token){clearSession();syncAdminUI();toast('Your sign-in has ended. Please sign in again.')}
   if(!r.ok){const er=new Error(j.error||'Something went wrong ('+r.status+').');er.status=r.status;throw er}
   return j;
 }
@@ -340,20 +348,13 @@ function mergeLists(base,mine,remote,preferMine){
 /* ---- photos are kept as files in photos/; the data holds only the path ---- */
 const SHOWN=new Map();   /* path -> picture just uploaded, shown until the site has rebuilt */
 const RAW=`https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/`;
-function photoRetry(img){img.onerror=null;img.src=RAW+img.getAttribute('src')}
-function photoPath(p){
-  let h=2166136261;for(let i=0;i<p.photo.length;i++)h=Math.imul(h^p.photo.charCodeAt(i),16777619);
-  return `photos/${String(p.id).replace(/[^A-Za-z0-9-]/g,'')}-${(h>>>0).toString(16)}.jpg`;
-}
-/* uploads every photo still held inside the data; returns '' or the error */
+function photoRetry(img){img.onerror=null;const s=img.getAttribute('src');if(s.startsWith('photos/'))img.src=RAW+s}
+/* stores every photo still held inside the data in the database; returns '' or the error */
 async function uploadPhotos(list,done){
   for(const p of list){
     if(!p.photo||!p.photo.startsWith('data:')||done.has(p.photo))continue;
-    const path=photoPath(p), url=`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
-    const r=await fetch(url,{method:'PUT',headers:ghHeaders({'Content-Type':'application/json'}),
-      body:JSON.stringify({message:'Add photo',content:p.photo.slice(p.photo.indexOf(',')+1),branch:REPO.branch})});
-    /* 422: the file may be there from an earlier try */
-    if(!r.ok&&!(r.status===422&&(await fetch(url+'?ref='+REPO.branch,{headers:ghHeaders(),cache:'no-store'})).ok))return 'photo '+r.status;
+    let j;try{j=await api('/admin/photo',{admin:true,body:{data:p.photo}})}catch(e){return 'photo '+(e.status||'')}
+    const path=WORKER_URL.replace(/\/$/,'')+'/photo/'+j.name;
     done.set(p.photo,path);SHOWN.set(path,p.photo);
   }
   return '';
@@ -385,7 +386,7 @@ async function commit(){
       throw new Error('This save would remove more than half of the people in the family tree, so it was stopped. Nothing was saved. Reload the page and check.');
     }
     const done=new Map(), failed=await uploadPhotos(out,done);
-    if(failed){lastErr=failed;if(failed==='photo 409')continue;break}
+    if(failed){lastErr=failed;break}
     const swap=p=>done.has(p.photo)?{...p,photo:done.get(p.photo)}:p;
     out=out.map(swap);
     try{
@@ -407,7 +408,7 @@ async function commit(){
     }
   }
   dirty=true;
-  throw new Error(/ 401| 403/.test(lastErr)?'The save was refused. Open Sign in and check your suggestions key and token.':'Could not save ('+lastErr+'). Your change is shown here but is not saved yet. Make any change again to retry.');
+  throw new Error(/ 401| 403/.test(lastErr)?'The save was refused. Please sign in again.':'Could not save ('+lastErr+'). Your change is shown here but is not saved yet. Make any change again to retry.');
   }finally{saving=false}
 }
 /* an admin page that was left open gets the newest tree when it is used again, if nothing is waiting to be saved */
@@ -434,6 +435,7 @@ addEventListener('beforeunload',e=>{ if(dirty){e.preventDefault();e.returnValue=
 async function boot(){
   syncAdminUI();
   document.getElementById('list').innerHTML='<p class="empty">Loading the family tree…</p>';
+  await checkSession();
   try{await loadData()}
   catch(e){
     document.getElementById('list').innerHTML='<div class="empty"><b>The family tree could not load</b>Check your internet connection and reload. Open the site from its web address; it can’t load when opened as a file.</div>';
@@ -937,13 +939,24 @@ const menu=document.getElementById('menu');
 function replaceAll(list,sample){if(!isAdmin())return;P=list.map(norm);reindex();cleanLinks();isSample=sample;persist();location.hash='#/';route()}
 document.getElementById('menuBtn').onclick=()=>menu.showModal();
 menu.querySelector('[data-close]').onclick=()=>menu.close();
-document.getElementById('mExport').onclick=()=>{
+const asData=async url=>{
+  const r=await fetch(url);if(!r.ok)throw 0;
+  const blob=await r.blob();
+  return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(blob)});
+};
+document.getElementById('mExport').onclick=async()=>{
   if(!isAdmin())return;
-  const blob=new Blob([JSON.stringify({app:'itoo-family-tree',version:1,people:P},null,1)],{type:'application/json'});
+  let missed=0;const people=[];
+  for(const p of P){
+    let photo=p.photo;
+    if(photo&&!photo.startsWith('data:'))try{photo=SHOWN.get(photo)||await asData(photo)}catch(e){missed++}
+    people.push({...p,photo});
+  }
+  const blob=new Blob([JSON.stringify({app:'itoo-family-tree',version:1,people},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download='family-tree-backup-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  menu.close();toast('Backup downloaded.');
+  menu.close();toast(missed?`Backup downloaded, but ${missed} photos could not be included.`:'Backup downloaded.');
 };
 document.getElementById('mImport').onclick=()=>document.getElementById('importFile').click();
 document.getElementById('importFile').onchange=async e=>{
@@ -967,35 +980,63 @@ const memberDlg=document.getElementById('memberDlg'), reviewDlg=document.getElem
 [adminDlg,memberDlg,reviewDlg,codesDlg].forEach(d=>d.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>d.close()));
 const $id=id=>document.getElementById(id);
 
-/* admin sign-in */
-const openAdminDlg=()=>{menu.close();$id('adToken').value='';$id('adKey').value='';$id('adErr').textContent='';adminDlg.showModal();$id('adToken').focus()};
-$id('mAdminKey').onclick=openAdminDlg;
+/* admin sign-in with Google */
+const GOOGLE_CLIENT_ID='396629349659-csbvj1b1o4dlmojj0u4c252jo0gogdcr.apps.googleusercontent.com';
+const ROLE_KEY=TOKEN_KEY+'-role';
+let role='';try{role=localStorage.getItem(ROLE_KEY)||''}catch(e){}
+if(!token.startsWith('s_'))token='';   /* drops an old GitHub token */
+adminKey=token;
+function clearSession(){token='';adminKey='';role='';pending=[];try{[TOKEN_KEY,KEY_KEY,ROLE_KEY].forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function setSession(t,r){token=adminKey=t;role=r;try{localStorage.setItem(TOKEN_KEY,t);localStorage.setItem(ROLE_KEY,r);localStorage.removeItem(KEY_KEY)}catch(e){}}
+async function checkSession(){
+  if(!token){clearSession();return}
+  try{const j=await api('/auth/me',{method:'GET',admin:true});setSession(token,j.role)}catch(e){}
+  syncAdminUI();
+}
+let gsi;
+const loadGoogle=()=>gsi||(gsi=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gsi=null;no()};document.head.appendChild(s)}));
+async function onGoogle({credential}){
+  const err=$id('adErr');err.textContent='Checking…';
+  try{
+    const j=await api('/auth/google',{body:{credential}});
+    setSession(j.token,j.role);adminDlg.close();syncAdminUI();
+    try{await loadData()}catch(_){}
+    route();toast('Signed in as '+j.role+'.');loadPending();
+  }catch(ex){err.textContent=ex.message}
+}
+const openAdminDlg=async()=>{
+  menu.close();$id('adErr').textContent='';adminDlg.showModal();
+  try{
+    await loadGoogle();
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogle});
+    google.accounts.id.renderButton($id('gBtn'),{theme:'outline',size:'large',width:260});
+  }catch(e){$id('adErr').textContent='Could not reach Google. Check your connection.'}
+};
+adminDlg.querySelector('form').onsubmit=e=>e.preventDefault();
 $id('mAdminOut').onclick=async()=>{
-  token='';adminKey='';pending=[];try{localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(KEY_KEY)}catch(e){}
-  menu.close();syncAdminUI();updateBadge();
+  try{await api('/auth/out',{admin:true})}catch(e){}
+  clearSession();menu.close();syncAdminUI();updateBadge();
   try{await loadData()}catch(e){}
   route();toast('Signed out of admin.');
 };
-adminDlg.querySelector('form').onsubmit=async e=>{
-  e.preventDefault();
-  const t=$id('adToken').value.trim(), k=$id('adKey').value.trim(), err=$id('adErr');
-  if(!t&&!(isAdmin()&&k)){err.textContent=isAdmin()?'Enter the suggestions key.':'Paste the token first.';return}
-  if(t){
-    err.textContent='Checking…';
-    try{
-      const r=await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}`,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});
-      if(r.status===401){err.textContent='GitHub did not accept this token. Check that you copied all of it and that it has not expired.';return}
-      if(!r.ok){err.textContent='Could not check the token ('+r.status+'). Try again.';return}
-      const j=await r.json();
-      if(!(j.permissions&&j.permissions.push)){err.textContent='This token can read the repository but cannot change it. Create it again with “Contents: Read and write” for this repository.';return}
-    }catch(_){err.textContent='Could not reach GitHub. Check your connection.';return}
-    token=t;try{localStorage.setItem(TOKEN_KEY,t)}catch(_){}
-  }
-  if(k){adminKey=k;try{localStorage.setItem(KEY_KEY,k)}catch(_){}}
-  adminDlg.close();syncAdminUI();
-  if(t){try{await loadData()}catch(_){} route();toast('Signed in as admin.')} else toast('Suggestions key saved.');
-  loadPending();
-};
+/* owner: add and remove admins */
+const ownDlg=$id('ownDlg');
+ownDlg.querySelector('[data-close]').onclick=()=>ownDlg.close();
+async function admins(path,email){
+  const err=$id('owErr');err.textContent='';
+  try{
+    const j=await api(path,{method:email?'POST':'GET',admin:true,body:{email}});
+    $id('owList').replaceChildren(...j.admins.map(a=>{
+      const row=document.createElement('p'),b=document.createElement('button');
+      b.type='button';b.className='btn ghost';b.textContent='Remove';
+      b.onclick=()=>{if(b.textContent==='Remove'){b.textContent='Tap again to remove';return}admins('/owner/admins/delete',a)};
+      row.append(a+' ',b);return row;
+    }));
+    return true;
+  }catch(e){err.textContent=e.message}
+}
+$id('mAdmins').onclick=()=>{menu.close();$id('owEmail').value='';$id('owList').textContent='';ownDlg.showModal();admins('/owner/admins')};
+ownDlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=$id('owEmail').value.trim();if(v&&await admins('/owner/admins',v))$id('owEmail').value=''};
 
 /* member sign-in */
 $id('mGuestName').onclick=async()=>{menu.close();const n=await askGuestName(true);if(n)toast(`Your name is now ${n}.`)};
