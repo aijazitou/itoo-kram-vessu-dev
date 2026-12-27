@@ -4,9 +4,10 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Moved the Daily quiz code from `tree.html` to `quiz.js`. Nothing should look or behave differently.
 - Fixed: `tools/build_worker.py` copied page code into `worker/worker.js`, which broke the Daily quiz. It now stops without writing if that happens.
 - Worker: rebuilt, so it includes the adoption changes. Redeploy it.
-- Tests: `t_daily.mjs` added to `run_all.py`.
+- Tests: `t_daily.mjs`, `t_me.py`, `t_new.py` and `t_concurrency.py` added to `run_all.py`. Fixed the outdated menu check in `t_new.py`. `TESTING.md` updated.
 - Adoption is recorded for each parent. A parent's Edit window lists their children with a tick for those adopted.
 - Adopted brothers and sisters with the same parents and birth parents are shown together.
 - Older adoption entries are converted on load.

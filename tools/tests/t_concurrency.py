@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 SRC = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.getcwd()
 SITE = tempfile.mkdtemp()
-for f in ('tree.html', 'style.css', 'index.html', 'install.js', 'manifest.webmanifest'):
+for f in ('tree.html', 'style.css', 'quiz.js', 'index.html', 'install.js', 'manifest.webmanifest'):
     if os.path.exists(os.path.join(SRC, f)): shutil.copy(os.path.join(SRC, f), SITE)
 os.makedirs(SITE + '/data')
 

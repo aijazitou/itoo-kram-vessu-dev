@@ -4,6 +4,7 @@ Current state and open items only. Rules go in `PROJECT_RULES.md`, finished work
 
 To start a new chat, upload `CONTEXT.md`, `PROJECT_RULES.md` and `tree.html`. Add only what the task needs:
 
+- `quiz.js` for the Daily quiz.
 - `style.css` for look and layout.
 - `RULES_PEOPLE.md` for adding, linking, years, deleting or names. `RULES_SAVING.md` for saving, the admin or suggestions.
 - `TESTING.md` and `tools/tests/pt.py` plus the one test script for the area, only when new checks must be written.
@@ -17,6 +18,29 @@ Run the tests yourself (`python tools/tests/run_all.py`) and paste only the FAIL
 - Before publishing: run `build_worker.py`, redeploy the Worker, run `run_all.py` with the real `data/tree.json`. Update or remove the Family quiz tests (`t_quiz.py`) and tests that expect the old Divorced button, delete rules or solid Daily quiz menu colour.
 - After publishing: check on real phones, then tick adoption for adopted children already in the tree.
 - Open the data file for current counts. Many people still have no year of birth.
+
+## Splitting `tree.html` (one file per chat, move code only)
+
+Done: `quiz.js` (not yet released).
+
+Before publishing `quiz.js`: copy the updated `build_worker.py` into `tools/`, run it, and check that `worker/worker.js` does not change.
+
+Next, in this order:
+
+1. `related.js` (How are we related?; the quiz builder must read it too).
+2. `links.js` (linking people already in the tree).
+3. `admin.js` (menu, backup, review, history, member codes).
+4. `editor.js` (the edit window).
+5. `data.js` (loading and saving). Keep the five dev/live values where `make_live.py` and `pt.py` read them, or update both.
+
+For each file: add it to `make_live.py`, `t_concurrency.py`, `DEPLOY.md`, `TESTING.md` and `PROJECT_RULES.md`, give its script tag `?v=VERSION`, and run all tests.
+
+## Other optimising (after the split)
+
+- Move photos out of `data/tree.json` into a `photos/` folder. Test saving when the file is over 1 MB.
+- Run the tests on each push with GitHub Actions.
+- Move the quiz and menu rules out of `PROJECT_RULES.md`.
+- Consider Claude Code instead of uploading files to chats.
 
 ## To do
 

@@ -30,7 +30,7 @@ import re
 import sys
 
 # The text files that make up a release. data/tree.json is never part of it.
-FILES = ["tree.html", "style.css", "index.html", os.path.join("worker", "worker.js"), "install.js", "manifest.webmanifest"]
+FILES = ["tree.html", "style.css", "quiz.js", "index.html", os.path.join("worker", "worker.js"), "install.js", "manifest.webmanifest"]
 
 # The icons/ folder is not copied: the live repository already has its own pictures.
 SITE_DEV, SITE_LIVE = "aijazitou.github.io/itoo-kram-vessu-dev/", "aijazitou.github.io/itoo-kram-vessu/"

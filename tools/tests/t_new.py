@@ -1,6 +1,6 @@
 import sys,os,datetime;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pt import *
-"""New in the tree: the day a person is added, the menu list, the dot and the "New" tag in the list."""
+"""Recently added people: the day a person is added, the menu list, the dot and the "New" tag in the list."""
 def day(n):return (datetime.date.today()-datetime.timedelta(days=n)).isoformat()
 def world(dates):
     """dates: id -> days ago (None = no date). Everyone else has no date."""
@@ -20,7 +20,10 @@ with sync_playwright() as pw:
     w=world({'kida':3,'kidb':0,'kidc':1,'kidd':30,'kide':31,'bach':None})
     w.data['people'][[x['id'] for x in w.data['people']].index('kidb')]['added']=day(0)
     ctx,p=start(b,w)
-    ck('menu: Recently added people is there, after How are we related? and before Find myself',(lambda t:'Recently added people' in t and t.index('Recently added people')==t.index('How are we related?')+3 and t[t.index('Recently added people')+1]=='Find myself')(p.evaluate("[...document.querySelectorAll('#menu .menuitems > :not(.quizpair), #menu .quizpair > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>(e.matches('details')?e.querySelector('summary'):e).textContent.trim())") if p.click('#menuBtn') is None else []))
+    p.click('#menuBtn')
+    t=p.evaluate("[...document.querySelectorAll('#menu .menuitems > *')].filter(e=>e.offsetParent!==null&&e.textContent.trim()).map(e=>(e.matches('details')?e.querySelector('summary'):e).textContent.trim())")
+    i=t.index('How are we related?') if 'How are we related?' in t else -1
+    ck('menu: How are we related?, Daily quiz, Recently added people, Find myself, in that order',i>=0 and t[i:i+4]==['How are we related?','Daily quiz','Recently added people','Find myself'],t)
     p.click('#menu [data-close]');p.wait_for_timeout(100)
     open_new(p);r=rows(p);ids=[x[-1] for x in r]
     ck('list: added in the last 30 days, newest first; 31 days and no date left out',ids==['kidb','kidc','kida','kidd'],ids)
@@ -90,4 +93,4 @@ with sync_playwright() as pw:
     s=[x for x in w.data['people'] if x['name']=='Suggested Itoo']
     ck('approving a suggested person gives them today\u2019s date',len(s)==1 and s[0].get('added')==day(0),s);ctx.close()
     b.close()
-sys.exit(summary('New in the tree'))
+sys.exit(summary('Recently added people'))

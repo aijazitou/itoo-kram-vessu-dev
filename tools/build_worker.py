@@ -1,7 +1,9 @@
-"""Copies the quiz code from tree.html into worker/worker.js. Run after any change to the quiz or relation code."""
+"""Copies the quiz code from tree.html and quiz.js into worker/worker.js. Run after any change to the quiz or relation code."""
 import re,sys,pathlib
 root=pathlib.Path(__file__).resolve().parent.parent
 html=(root/'tree.html').read_text(encoding='utf-8').replace('\r\n','\n')
+# quiz.js loads right after the page's own script: read the two as one
+html=re.sub(r'</script>\s*<script src="quiz\.js[^"]*"></script>',lambda m:(root/'quiz.js').read_text(encoding='utf-8').replace('\r\n','\n')+'</script>',html)
 js=html[html.rindex('<script>')+8:] if 'function qzBuild' in html[html.rindex('<script>'):] else html[:html.index('function qzBuild')].rsplit('<script>',1)[1]+html[html.index('function qzBuild'):].split('</script>')[0]
 def declared(line):
     """The further names a const or let line declares (the b in const a=1, b=2), not names used inside a function or string."""
