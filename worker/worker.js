@@ -719,11 +719,13 @@ async function roleOf(env, email) {
 const bearer = req => (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
 async function who(env, req) {
   if (isAdmin(env, req)) return { role: 'owner', email: '' };   /* emergency key: remove after one release */
-  if (!env.DB || !bearer(req)) return null;
+  if (!env.DB) return { why: 'the database is not connected' };
+  if (!bearer(req)) return { why: 'no sign-in was received' };
   await authSetup(env);
   const s = await q(env, 'SELECT email FROM sessions WHERE hash=? AND exp>?', await hex(bearer(req)), Date.now()).first();
-  const role = s && await roleOf(env, s.email);
-  return role ? { role, email: s.email } : null;
+  if (!s) return { why: 'this sign-in was not found' };
+  const role = await roleOf(env, s.email);
+  return role ? { role, email: s.email } : { why: 'this email is not the owner or an admin' };
 }
 async function signIn(env, req, body) {
   if (!env.DB) return reply(env, req, { error: 'Sign-in is not set up yet.' }, 500);
@@ -865,7 +867,7 @@ export default {
     /* ----- admin ----- */
     if (path.startsWith('/admin')) {
       const me = await who(env, req);
-      if (!me) return reply(env, req, { error: 'Please sign in again.' }, 401);
+      if (!me.role) return reply(env, req, { error: 'Please sign in again: ' + me.why + '.' }, 401);
       if (path === '/admin/me') return reply(env, req, { ok: true, role: me.role, email: me.email });
       if (path === '/admin/admins') return admins(env, req, body, me);
       if (path === '/admin/photo' && req.method === 'POST') {

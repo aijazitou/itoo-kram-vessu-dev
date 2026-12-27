@@ -308,7 +308,7 @@ async function api(path,{method='POST',body,admin=false}={}){
     r=await fetch(WORKER_URL.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json',...(admin?{Authorization:'Bearer '+(sess?sess.s:'')}:{})},body:method==='GET'?undefined:JSON.stringify(body||{})});
   }catch(e){throw new Error('Could not reach the suggestions service. Check your connection and try again.')}
   let j={};try{j=await r.json()}catch(e){}
-  if(admin&&r.status===401&&sess){setSess(null);syncAdminUI();toast('Please sign in again.')}
+  if(admin&&r.status===401&&sess){setSess(null);syncAdminUI();toast(j.error||'Please sign in again.')}
   if(!r.ok){const er=new Error(j.error||'Something went wrong ('+r.status+').');er.status=r.status;throw er}
   return j;
 }
@@ -1057,7 +1057,7 @@ function updateBadge(){
 async function loadPending(){
   if(!(WORKER_URL&&isAdmin())){pending=[];updateBadge();return}
   try{pending=(await api('/admin/pending',{method:'GET',admin:true})).items||[]}
-  catch(e){pending=[];if(e.status===401)toast('Please sign in again.')}
+  catch(e){pending=[];if(e.status===401)toast(e.message)}
   updateBadge();
 }
 const nameOf=id=>BY[id]?BY[id].name:'someone no longer in the tree';
