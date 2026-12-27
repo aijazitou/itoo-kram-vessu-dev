@@ -583,9 +583,7 @@ const dayOf = t => new Date(t - 2.5 * 3600000).toISOString().slice(0, 10);   /* 
 let ready = false, tree = null, treeAt = 0;
 async function people(env) {
   if (!tree || Date.now() - treeAt > 60000) {
-    const r = await fetch(env.TREE_URL + '?v=' + Date.now());
-    if (!r.ok) throw new Error('tree');
-    tree = (await r.json()).people; treeAt = Date.now();
+    tree = JSON.parse((await treeRow(env)).data); treeAt = Date.now();
   }
   return tree;
 }
@@ -654,6 +652,37 @@ async function quiz(env, req, path, body) {
   return say({ error: 'Not found.' }, 404);
 }
 
+/* ---------- the family tree, kept in D1 ---------- */
+async function treeRow(env) {
+  await env.DB.batch([
+    q(env, 'CREATE TABLE IF NOT EXISTS trees (id TEXT PRIMARY KEY, ver INTEGER, data TEXT, at TEXT)'),
+    q(env, 'CREATE TABLE IF NOT EXISTS tree_old (id TEXT, ver INTEGER, data TEXT, at TEXT)')
+  ]);
+  const read = () => q(env, "SELECT ver, data FROM trees WHERE id='itoo'").first();
+  let row = await read();
+  if (!row) {                                  /* first use: copy data/tree.json in */
+    const r = await fetch(env.TREE_URL + '?v=' + Date.now());
+    if (!r.ok) throw new Error('no tree');
+    const j = await r.json();
+    await q(env, "INSERT OR IGNORE INTO trees VALUES ('itoo', 1, ?, ?)", JSON.stringify(j.people || j), new Date().toISOString()).run();
+    row = await read();
+  }
+  return row;
+}
+async function saveTree(env, req, body) {
+  const list = body.people;
+  if (!Array.isArray(list) || !list.length || !list.every(p => p && ID.test(p.id))) return reply(env, req, { error: 'That is not a family tree.' }, 400);
+  const row = await treeRow(env), old = JSON.parse(row.data);
+  if (old.length >= 20 && list.length < old.length / 2) return reply(env, req, { error: 'This would remove more than half of the people, so it was stopped.' }, 400);
+  const done = await env.DB.batch([
+    q(env, "INSERT INTO tree_old SELECT id, ver, data, at FROM trees WHERE id='itoo' AND ver=?", body.ver),
+    q(env, "UPDATE trees SET ver=ver+1, data=?, at=? WHERE id='itoo' AND ver=?", JSON.stringify(list), new Date().toISOString(), body.ver)
+  ]);
+  if (!done[1].meta.changes) return reply(env, req, { error: 'The tree changed. Try again.' }, 409);
+  await q(env, "DELETE FROM tree_old WHERE id='itoo' AND ver<=?", body.ver - 100).run();
+  return reply(env, req, { ok: true, ver: body.ver + 1 });
+}
+
 /* ---------- the Worker ---------- */
 export default {
   async fetch(req, env) {
@@ -665,7 +694,7 @@ export default {
     let body = {};
     if (req.method === 'POST') {
       const text = await req.text();
-      if (text.length > MAX_BODY) return reply(env, req, { error: 'That is too large to send.' }, 413);
+      if (text.length > (path === '/admin/tree' ? 1800000 : MAX_BODY)) return reply(env, req, { error: 'That is too large to send.' }, 413);
       try { body = text ? JSON.parse(text) : {}; } catch (e) { return reply(env, req, { error: 'Unreadable request.' }, 400); }
     }
 
@@ -673,6 +702,11 @@ export default {
 
     if (path.startsWith('/quiz/') && req.method === 'POST') {
       try { return await quiz(env, req, path, body); } catch (e) { return reply(env, req, { error: 'The daily quiz had a problem. Please try again.' }, 500); }
+    }
+
+    if (path === '/tree' && req.method === 'GET') {
+      try { const row = await treeRow(env); return reply(env, req, { ver: row.ver, people: JSON.parse(row.data) }); }
+      catch (e) { return reply(env, req, { error: 'The family tree is not available.' }, 500); }
     }
 
     /* ----- members ----- */
@@ -751,6 +785,8 @@ export default {
     /* ----- admin ----- */
     if (path.startsWith('/admin')) {
       if (!isAdmin(env, req)) return reply(env, req, { error: 'Not allowed.' }, 401);
+
+      if (path === '/admin/tree' && req.method === 'POST') return saveTree(env, req, body);
 
       if (path === '/admin/quiz' && env.DB) {
         await setup(env);

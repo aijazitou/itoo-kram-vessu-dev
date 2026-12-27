@@ -61,6 +61,12 @@ def setup(ctx,w,admin=False,member=False,worker=True,patch=None,me='-'):
         path=req.url.replace(WURL,'')
         body=json.loads(req.post_data) if req.post_data else {}
         def J(d,st=200):route.fulfill(status=st,content_type='application/json',headers=cors,body=json.dumps(d))
+        if path=='/tree': return J({'ver':len(w.puts),'people':w.data['people'] if isinstance(w.data,dict) else w.data})
+        if path=='/admin/tree':
+            import base64
+            d={'app':'itoo-family-tree','version':1,'people':body['people']}
+            w.puts.append({'message':'Update family tree','content':base64.b64encode(json.dumps(d).encode()).decode()}); w.data=d
+            return J({'ok':True,'ver':len(w.puts)})
         if path=='/check': return J({'ok':True,'name':'Test','me':w.me})
         if path=='/me': return J({'ok':True,'me':w.me})
         if path=='/me/set': w.mebodies.append(body);w.me=body.get('me','');return J({'ok':True,'me':w.me})

@@ -44,6 +44,17 @@ def github(route):
     gh.set(json.loads(base64.b64decode(body["content"]).decode())["people"])
     route.fulfill(status=200, content_type="application/json", body=json.dumps({"content": {"sha": gh.sha}}))
 
+def worker(route):
+    r = route.request
+    def J(d, st=200): route.fulfill(status=st, content_type="application/json", headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body=json.dumps(d))
+    if r.method == "OPTIONS": return J({})
+    if r.url.endswith("/tree") and r.method == "GET": return J({"ver": gh.n, "people": gh.people})
+    if r.url.endswith("/admin/tree"):
+        b = json.loads(r.post_data)
+        if b["ver"] != gh.n: gh.rejected += 1; return J({}, 409)
+        gh.puts += 1; gh.set(b["people"]); return J({"ver": gh.n})
+    J([])
+
 fails = []
 def check(name, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + name + ((" - " + str(extra)) if (extra and not ok) else ""))
@@ -53,7 +64,7 @@ def session(br):
     ctx = br.new_context()
     ctx.add_init_script("localStorage.setItem('itoo-dev-admin-token','test-token')")
     ctx.route("https://api.github.com/**", github)
-    ctx.route("**/*workers.dev/**", lambda rt: rt.fulfill(status=200, content_type="application/json", body="[]"))
+    ctx.route("**/*workers.dev/**", worker)
     ctx.route("**/fonts.g*", lambda rt: rt.abort())
     pg = ctx.new_page(); pg.goto("http://127.0.0.1:%d/tree.html" % PORT)
     pg.wait_for_function("typeof P!=='undefined' && P.length>0")

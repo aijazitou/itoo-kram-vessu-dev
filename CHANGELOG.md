@@ -4,6 +4,8 @@ All notable changes are listed here, newest first.
 
 ## Unreleased
 
+- Family tree kept in the database (D1). Needs the new Worker; admin needs both the token and the suggestions key. data/tree.json is no longer updated by saves.
+
 - Photos are saved as files in `photos/` instead of inside `data/tree.json`.
 - Moved the Daily quiz code from `tree.html` to `quiz.js`. Nothing should look or behave differently.
 - Fixed: `tools/build_worker.py` copied page code into `worker/worker.js`, which broke the Daily quiz. It now stops without writing if that happens.

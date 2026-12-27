@@ -95,9 +95,9 @@ with sync_playwright() as pw:
     # ---------- saving to GitHub fails, then works ----------
     w=fx_world();ctx,p=fx_page(b,w,admin=True);fail=[True]
     def gh(route,req):
-        if req.method=='PUT' and fail[0]:return route.fulfill(status=500,content_type='application/json',body='{}')
+        if fail[0]:return route.fulfill(status=500,content_type='application/json',body='{}')
         route.fallback()
-    ctx.route('https://api.github.com/**',gh)
+    ctx.route('**/admin/tree',gh)
     open_add(p,'bach','Add spouse');p.click('#pkList [data-pk=ext]')
     try:p.wait_for_function("document.querySelector('#toast').textContent.includes('Could not save')",timeout=5000);ok=True
     except Exception:ok=False

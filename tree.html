@@ -287,16 +287,8 @@ const pkey=p=>JSON.stringify(norm(p));
 const snap=list=>new Map(list.map(p=>[p.id,pkey(p)]));
 async function fetchPublished(){
   remoteSha=null;
-  if(isAdmin()){ /* the admin reads through the API so edits show at once, without waiting for the site to rebuild */
-    try{
-      /* the version number is read first: if the file changes in between, the next save notices */
-      let sha=null;
-      const s=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
-      if(s.ok) sha=(await s.json()).sha;
-      const r=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});
-      if(r.ok){const j=await r.json();remoteSha=sha;return j}
-      if(r.status===401||s.status===401){token='';try{localStorage.removeItem(TOKEN_KEY)}catch(e){}syncAdminUI();toast('Your admin sign-in has expired. Sign in again from the menu.')}
-    }catch(e){}
+  if(WORKER_URL){
+    try{const j=await api('/tree',{method:'GET'});remoteSha=j.ver;return j}catch(e){}
   }
   const r=await fetch('data/tree.json?v='+Date.now(),{cache:'no-store'});
   if(!r.ok) throw new Error('HTTP '+r.status);
@@ -374,15 +366,11 @@ async function commit(){
   let lastErr='';
   for(let attempt=0;attempt<4;attempt++){
     const sent=P.map(norm), sentBase=BASE;      /* what this save is about */
-    const g=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
-    let sha;
-    if(g.ok) sha=(await g.json()).sha; else if(g.status!==404){lastErr='read '+g.status;break}
+    let now;try{now=await api('/tree',{method:'GET'})}catch(e){lastErr='read';break}
     let out=sent, merged=false, remoteCount=0;
-    if(sha&&sha!==remoteSha){
+    if(now.ver!==remoteSha){
       /* the file is not the one this page read: someone saved from another device. Merge, never overwrite. */
-      const r=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});
-      if(!r.ok){lastErr='read '+r.status;break}
-      const j=await r.json(), rl=(Array.isArray(j)?j:j.people||[]).map(norm);
+      const rl=now.people.map(norm);
       remoteCount=rl.length;
       const m=mergeLists(sentBase,sent,rl);
       if(m.conflicts.length){
@@ -400,11 +388,8 @@ async function commit(){
     if(failed){lastErr=failed;if(failed==='photo 409')continue;break}
     const swap=p=>done.has(p.photo)?{...p,photo:done.get(p.photo)}:p;
     out=out.map(swap);
-    const put=await fetch(API,{method:'PUT',headers:ghHeaders({'Content-Type':'application/json'}),
-      body:JSON.stringify({message:`Update family tree (${out.length} people)`,content:b64(serialize(out)),sha,branch:REPO.branch})});
-    if(put.ok){
-      let ns=null;try{ns=(await put.json()).content.sha}catch(e){}
-      remoteSha=ns||null;
+    try{
+      remoteSha=(await api('/admin/tree',{admin:true,body:{ver:now.ver,people:out}})).ver;
       BASE=snap(out);
       P.forEach(p=>{if(done.has(p.photo))p.photo=done.get(p.photo)});
       const was=sent.map(swap);
@@ -413,16 +398,16 @@ async function commit(){
         P=mergeLists(snap(was),P.map(norm),out,true).list;reindex();
         try{route()}catch(e){}
         toast('Saved. Changes made on another device were kept too.');
-      }else toast('Saved to the family tree on GitHub.');
+      }else toast('Saved to the family tree.');
       return;
+    }catch(e){
+      lastErr='write '+(e.status||'');
+      if(e.status===409) continue;   /* someone saved first: read again and merge */
+      break;
     }
-    lastErr='write '+put.status;
-    if(put.status===409||put.status===422) continue;   /* the file changed while saving: read it again and merge */
-    break;
   }
   dirty=true;
-  const bad=/ 401| 403/.test(lastErr);
-  throw new Error(bad?'GitHub refused the save. Check that your token is valid and allowed to write to this repository.':'Could not save to GitHub ('+lastErr+'). Your change is shown here but is not saved yet. Make any change again to retry.');
+  throw new Error(/ 401| 403/.test(lastErr)?'The save was refused. Open Sign in and check your suggestions key and token.':'Could not save ('+lastErr+'). Your change is shown here but is not saved yet. Make any change again to retry.');
   }finally{saving=false}
 }
 /* an admin page that was left open gets the newest tree when it is used again, if nothing is waiting to be saved */
@@ -431,9 +416,8 @@ async function refreshIfStale(){
   if(checking||saving||dirty||!isAdmin()||!remoteSha||document.hidden||document.querySelector('dialog[open]'))return;
   checking=true;
   try{
-    const g=await fetch(API+'?ref='+REPO.branch+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
-    if(!g.ok)return;
-    const s=(await g.json()).sha;
+    const g=await api('/tree',{method:'GET'});
+    const s=g.ver;
     if(s&&s!==remoteSha&&!saving&&!dirty&&!document.querySelector('dialog[open]')){await loadData();route();toast('The family tree was updated from another device.')}
   }catch(e){}finally{checking=false}
 }
